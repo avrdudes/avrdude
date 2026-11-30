@@ -552,6 +552,17 @@ const char *const *silent_locate_isrtable(const AVRPART *p, int *nip) {
   return uP_table[idx].isrtable;
 }
 
+// Silently return pointer to register file for the part and set number of registers (or NULL if unknown)
+const Register_file *silent_locate_register_file(const AVRPART *p, int *nrp) {
+  int idx = silent_locate_upidx(p);
+
+  if(idx < 0)
+    return NULL;
+
+  *nrp = uP_table[idx].nregisters;
+  return uP_table[idx].regf;
+}
+
 // Return index in uP_table for part p or -1 if unknown (and complain)
 int avr_locate_upidx(const AVRPART *p) {
   int idx = silent_locate_upidx(p);
