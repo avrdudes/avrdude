@@ -541,6 +541,17 @@ const Configitem *silent_locate_configitems(const AVRPART *p, int *ncp) {
   return uP_table[idx].cfgtable;
 }
 
+// Silently return pointer to ISR table for the part and set number of interrupts (or NULL if unknown)
+const char *const *silent_locate_isrtable(const AVRPART *p, int *nip) {
+  int idx = silent_locate_upidx(p);
+
+  if(idx < 0)
+    return NULL;
+
+  *nip = uP_table[idx].ninterrupts;
+  return uP_table[idx].isrtable;
+}
+
 // Return index in uP_table for part p or -1 if unknown (and complain)
 int avr_locate_upidx(const AVRPART *p) {
   int idx = silent_locate_upidx(p);

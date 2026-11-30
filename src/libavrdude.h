@@ -1710,6 +1710,7 @@ extern "C" {
   int silent_locate_upidx(const AVRPART *p);
   const Avrintel *silent_locate_uP(const AVRPART *p);
   const Configitem *silent_locate_configitems(const AVRPART *p, int *ncp);
+  const char *const *silent_locate_isrtable(const AVRPART *p, int *nip);
   int avr_locate_upidx(const AVRPART *p);
   const Avrintel *avr_locate_uP(const AVRPART *p);
   const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp);
