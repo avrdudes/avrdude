@@ -629,13 +629,11 @@ AVRPART *dryrun_part(const char *partid, int *bootsizep, int init, int random, i
   if(!me.random && !me.init)  // OK, no further initialisation needed
     goto finished;
 
-  int nc, bakverb = verbose;
+  // Silently retrieve uP_table[] entry and config list
+  int nc;
+  const Avrintel *up = silent_locate_uP(q);
+  const Configitem *cp = silent_locate_configitems(q, &nc);
 
-  verbose = -123;               // Silently retrieve uP_table[] entry and config list
-  const Avrintel *up = avr_locate_uP(q);
-  const Configitem *cp = avr_locate_configitems(q, &nc);
-
-  verbose = bakverb;
   AVRMEM *flm = avr_locate_flash(q);
   AVRMEM *ee = avr_locate_eeprom(q);
   int incons = flm && up && (up->flashsize != flm->size || flm->size <= 0 ||

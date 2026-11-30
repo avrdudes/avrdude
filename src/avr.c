@@ -618,7 +618,6 @@ int avr_read_byte_silent(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *
 
   verbose = -123;
   int ret = pgm->read_byte(pgm, p, mem, addr, datap);
-
   verbose = bakverb;
 
   return ret;
