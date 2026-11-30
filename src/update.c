@@ -507,6 +507,8 @@ static int update_avr_write(const PROGRAMMER *pgm, const AVRPART *p, const AVRME
   }
   msg_notice("\n");
 
+  if(pgm->flash_readhook && mem_is_application(mem))
+    pmsg_notice("skipping flash_readhook() as this is an application upload, not a flash upload\n");
   // Patch flash input, eg, for vector bootloaders
   if(pgm->flash_readhook && mem_is_flash(mem)) {
     if((size = pgm->flash_readhook(pgm, p, mem, upd->filename, size)) < 0) {
