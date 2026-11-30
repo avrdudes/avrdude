@@ -522,6 +522,8 @@ int set_resetvector(int blstart, int flsize, uint8_t *reset, int vecsz, int isur
 static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *flm,
   const char *fname, int size) { // Size is max memory address + 1
 
+  pmsg_debug("%s(%s, %s, %s, %s, %d)\n", __func__, pgmid, p->desc, flm->desc, fname, size);
+
   int nmdata, maxsize, firstbeg, firstlen;
   const int vecsz = ur.uP.flashsize <= 8192? 2: 4; // Small parts use rjmp, large a 4-byte jmp
 
