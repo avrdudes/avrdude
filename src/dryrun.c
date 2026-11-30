@@ -252,6 +252,9 @@ static int dryrun_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const 
         uint32tobuf(flm->buf+appvecloc, jmp_opcode(appstart));
       else
         uint16tobuf(flm->buf+appvecloc, rjmp_opcode(appstart - appvecloc, flm->size));
+      char *vn = str_vectorname(silent_locate_uP(p), ur.vectornum);
+      pmsg_notice2("patching reset and %s vectors\n", vn);
+      mmt_free(vn);
     }
   }
 
