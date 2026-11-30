@@ -530,6 +530,17 @@ const Avrintel *silent_locate_uP(const AVRPART *p) {
   return idx < 0? NULL: uP_table + idx;
 }
 
+// Silently return pointer to config table for the part and set number of config bitfields (or NULL if unknown)
+const Configitem *silent_locate_configitems(const AVRPART *p, int *ncp) {
+  int idx = silent_locate_upidx(p);
+
+  if(idx < 0)
+    return NULL;
+
+  *ncp = uP_table[idx].nconfigs;
+  return uP_table[idx].cfgtable;
+}
+
 // Return index in uP_table for part p or -1 if unknown (and complain)
 int avr_locate_upidx(const AVRPART *p) {
   int idx = silent_locate_upidx(p);
@@ -547,7 +558,7 @@ const Avrintel *avr_locate_uP(const AVRPART *p) {
   return idx < 0? NULL: uP_table + idx;
 }
 
-// Return pointer to config table for the part and set number of config bitfields (or NULL and complain of unknown)
+// Return pointer to config table for the part and set number of config bitfields (or NULL and complain if unknown)
 const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp) {
   int idx = avr_locate_upidx(p);
 
@@ -558,7 +569,7 @@ const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp) {
   return uP_table[idx].cfgtable;
 }
 
-// Return pointer to ISR table for the part and set number of interrupts (or NULL and compain if unknown)
+// Return pointer to ISR table for the part and set number of interrupts (or NULL and complain if unknown)
 const char *const *avr_locate_isrtable(const AVRPART *p, int *nip) {
   int idx = avr_locate_upidx(p);
 
