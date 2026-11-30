@@ -956,17 +956,6 @@ static int prog_modes_in_flags(int prog_modes, const char *flags) {
   return (prog_modes == 0 && quirky) || !pm || (prog_modes & pm);
 }
 
-// Return pointer to uP_table entry for part p
-static const Avrintel *silent_locate_uP(const AVRPART *p) {
-  int bakverb = verbose, idx;
-
-  verbose = -123;
-  idx = avr_locate_upidx(p);
-  verbose = bakverb;
-
-  return idx < 0? NULL: uP_table + idx;
-}
-
 // -p <wildcard>/[dsASRvcreow*tiBCUPTIJWHQM]
 void dev_output_part_defs(char *partdesc) {
   bool cmdok, waits, opspi, descs, vtabs, confs, regis, astrc, strct, cmpst, injct, raw, all, tsv, mcus;

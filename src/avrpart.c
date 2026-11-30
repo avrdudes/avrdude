@@ -509,7 +509,7 @@ AVRMEM_ALIAS *avr_find_memalias(const AVRPART *p, const AVRMEM *m_orig) {
   return NULL;
 }
 
-// Silently return index in uP_table for part p or -1 if not present
+// Silently return index in uP_table for part p or -1 if unknown
 int silent_locate_upidx(const AVRPART *p) {
   int idx = -1;
 
@@ -523,7 +523,14 @@ int silent_locate_upidx(const AVRPART *p) {
   return idx;
 }
 
-// Return index in uP_table for part p or -1 if not present
+// Silently return pointer to uP_table entry for part p or NULL if unknown
+const Avrintel *silent_locate_uP(const AVRPART *p) {
+  int idx = silent_locate_upidx(p);
+
+  return idx < 0? NULL: uP_table + idx;
+}
+
+// Return index in uP_table for part p or -1 if unknown (and complain)
 int avr_locate_upidx(const AVRPART *p) {
   int idx = silent_locate_upidx(p);
 
@@ -533,14 +540,14 @@ int avr_locate_upidx(const AVRPART *p) {
   return idx;
 }
 
-// Return pointer to uP_table entry for part p
+// Return pointer to uP_table entry for part p or NULL if unknown (and complain)
 const Avrintel *avr_locate_uP(const AVRPART *p) {
   int idx = avr_locate_upidx(p);
 
   return idx < 0? NULL: uP_table + idx;
 }
 
-// Return pointer to config table for the part and set number of config bitfields
+// Return pointer to config table for the part and set number of config bitfields (or NULL and complain of unknown)
 const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp) {
   int idx = avr_locate_upidx(p);
 
@@ -551,7 +558,7 @@ const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp) {
   return uP_table[idx].cfgtable;
 }
 
-// Return pointer to ISR table for the part and set number of interrupts
+// Return pointer to ISR table for the part and set number of interrupts (or NULL and compain if unknown)
 const char *const *avr_locate_isrtable(const AVRPART *p, int *nip) {
   int idx = avr_locate_upidx(p);
 
@@ -562,7 +569,7 @@ const char *const *avr_locate_isrtable(const AVRPART *p, int *nip) {
   return uP_table[idx].isrtable;
 }
 
-// Return pointer to register file for the part and set number of registers
+// Return pointer to register file for the part and set number of registers (or NULL and complain if unknown)
 const Register_file *avr_locate_register_file(const AVRPART *p, int *nrp) {
   int idx = avr_locate_upidx(p);
 
