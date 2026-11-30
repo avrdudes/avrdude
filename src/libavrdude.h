@@ -1707,6 +1707,7 @@ typedef struct {
 extern "C" {
 #endif
 
+  int silent_locate_upidx(const AVRPART *p);
   int avr_locate_upidx(const AVRPART *p);
   const Avrintel *avr_locate_uP(const AVRPART *p);
   const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp);

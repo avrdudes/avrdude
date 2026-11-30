@@ -509,8 +509,8 @@ AVRMEM_ALIAS *avr_find_memalias(const AVRPART *p, const AVRMEM *m_orig) {
   return NULL;
 }
 
-// Return index in uP_table for part or -1
-int avr_locate_upidx(const AVRPART *p) {
+// Silently return index in uP_table for part p or -1 if not present
+int silent_locate_upidx(const AVRPART *p) {
   int idx = -1;
 
   if(!p)
@@ -520,7 +520,14 @@ int avr_locate_upidx(const AVRPART *p) {
   if(idx < 0 && p->desc && *p->desc)
     idx = upidxname(p->desc);
 
-  if(idx < 0)
+  return idx;
+}
+
+// Return index in uP_table for part p or -1 if not present
+int avr_locate_upidx(const AVRPART *p) {
+  int idx = silent_locate_upidx(p);
+
+  if(p && idx < 0)
     pmsg_error("uP_table neither knows mcuid %d nor part %s\n", p->mcuid, p->desc && *p->desc? p->desc: "???");
 
   return idx;
