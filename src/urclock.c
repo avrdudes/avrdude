@@ -664,6 +664,9 @@ static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const
           uint32tobuf(flm->buf+appvecloc, jmp_opcode(appstart));
         else
           uint16tobuf(flm->buf+appvecloc, rjmp_opcode(appstart - appvecloc, ur.uP.flashsize));
+        char *vn = str_vectorname(&ur.uP, ur.vblvectornum);
+        pmsg_notice2("patching reset and %s vector\n", vn);
+        mmt_free(vn);
       }
     }
   }
