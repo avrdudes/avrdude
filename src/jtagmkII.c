@@ -904,6 +904,70 @@ static void jtagmkII_set_devdescr(const PROGRAMMER *pgm, const AVRPART *p) {
   }
 }
 
+/*
+ * Parts whose page erase clears 4 pages at once (ATtiny441/841/1634) cannot be
+ * written correctly in debugWIRE mode with the device descriptor alone, as it
+ * has no field for that: the ICE writes each page into a freshly erased block,
+ * so only the last page of each block survives. Firmware 7 accepts the device
+ * data of the EDBG probes through CMND_SET_XMEGA_PARAMS (section 0x02), which
+ * carry the number of page buffers per flash block; Microchip Studio 7 sends
+ * them this way. The value persists when the device descriptor is sent
+ * afterwards, which keeps the I/O register handling of the descriptor.
+ */
+static void jtagmkII_set_tiny_params(const PROGRAMMER *pgm, const AVRPART *p) {
+  int status;
+  unsigned char *resp, c, *dd;
+  unsigned char sendbuf[4 + 31];
+  AVRMEM *flm = avr_locate_flash(p), *eem = avr_locate_eeprom(p), *ram = avr_locate_sram(p);
+  int eecr = (p->eecr? p->eecr: 0x3f) - 0x20; // I/O address of EECR, followed by EEDR, EEARL, EEARH
+
+  if(!flm)
+    return;
+
+  memset(sendbuf, 0, sizeof sendbuf);
+  sendbuf[0] = CMND_SET_XMEGA_PARAMS;
+  sendbuf[1] = 0x02;            // Section: device data
+  sendbuf[2] = 0;               // Length, big endian
+  sendbuf[3] = sizeof sendbuf - 4;
+  dd = sendbuf + 4;
+  u16_to_b2(dd + 0x00, flm->page_size);
+  u32_to_b4(dd + 0x02, flm->size);
+  u32_to_b4(dd + 0x06, 0);      // Flash base
+  u32_to_b4(dd + 0x0a, flm->size - flm->page_size);     // Boot base
+  u16_to_b2(dd + 0x0e, ram? ram->offset: 0);
+  if(eem) {
+    u16_to_b2(dd + 0x10, eem->size);
+    dd[0x12] = eem->page_size;
+  }
+  dd[0x13] = p->ocdrev > 0? p->ocdrev: 0;
+  dd[0x14] = p->n_page_erase;   // Page buffers per flash block
+  dd[0x18] = p->idr;            // Address of the debugWIRE data register
+  dd[0x19] = eecr + 3;          // EEARH
+  dd[0x1a] = eecr + 2;          // EEARL
+  dd[0x1b] = eecr;              // EECR
+  dd[0x1c] = eecr + 1;          // EEDR
+  dd[0x1d] = p->spmcr;          // SPMCSR, data address
+
+  pmsg_notice2("%s(): sending set device data command: ", __func__);
+  jtagmkII_send(pgm, sendbuf, sizeof sendbuf);
+
+  status = jtagmkII_recv(pgm, &resp);
+  if(status <= 0) {
+    msg_notice2("\n");
+    pmsg_error("timeout/error communicating with programmer (status %d)\n", status);
+    return;
+  }
+  if(verblevel >= MSG_DEBUG) {
+    msg_debug("\n");
+    jtagmkII_prmsg(pgm, resp, status);
+  } else
+    msg_notice2("0x%02x (%d bytes msg)\n", resp[0], status);
+  c = resp[0];
+  mmt_free(resp);
+  if(c != RSP_OK)
+    pmsg_error("bad response to set device data command: %s\n", jtagmkII_get_rc(pgm, c));
+}
+
 static void jtagmkII_set_xmega_params(const PROGRAMMER *pgm, const AVRPART *p) {
   int status, fuseinit = 0;
   unsigned char *resp, c;
@@ -1236,8 +1300,15 @@ static int jtagmkII_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
   // Must set the device descriptor before entering programming mode
   if(my.fwver >= 0x700 && (p->prog_modes & (PM_PDI | PM_UPDI)) != 0)
     jtagmkII_set_xmega_params(pgm, p);
-  else
+  else {
+    if((pgm->flag & PGM_FL_IS_DW) && p->n_page_erase > 1) {
+      if(my.fwver >= 0x700)
+        jtagmkII_set_tiny_params(pgm, p);
+      else
+        pmsg_warning("writing flash of %s in debugWIRE mode needs firmware 7 or later\n", p->desc);
+    }
     jtagmkII_set_devdescr(pgm, p);
+  }
 
   my.boot_start = ULONG_MAX;
   if((p->prog_modes & (PM_PDI | PM_UPDI))) {
