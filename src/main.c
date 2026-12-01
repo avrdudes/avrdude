@@ -1656,7 +1656,7 @@ init_again:
     } else {
       exitrc = avr_chip_erase(mpgm, pt);
       if(exitrc == LIBAVRDUDE_SOFTFAIL) {
-        pmsg_notice("delaying chip erase until first -U upload to flash\n");
+        pmsg_notice("delaying chip erase until first -U programming of flash\n");
         ce_delayed = 1;
         exitrc = 0;
       } else if(exitrc) {
