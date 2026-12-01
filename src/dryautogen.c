@@ -307,7 +307,7 @@ int dryautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) {
     }
   }
   const Segment seg = { 0, mem->size };
-  ret = fileio_any2mem(dp, mem, &seg, any, any->size);
+  ret = fileio_any2mem(dp, mem, &seg, any, any->size, filename);
 
   if(pp.save) {
     if(!pp.savefname)

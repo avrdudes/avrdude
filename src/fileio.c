@@ -453,23 +453,64 @@ static int ihex_readrec(struct ihexsrec *ihex, char *rec) {
   return -cksum & 0xff;
 }
 
-// Extract correct memory from large any memory assuming multi-memory model
-int fileio_any2mem(const AVRPART *p, const AVRMEM *mem, const Segment *segp, const AVRMEM *any, unsigned maxsize) {
-  // Compute location for multi-memory file input
-  unsigned location = maxsize > MEND(FLASH) + 1? fileio_mem_offset(p, mem): 0;
+// Extract memory from large any memory assuming multi-memory model
+int fileio_any2mem(const AVRPART *p, const AVRMEM *mem, const Segment *segp, const AVRMEM *any, int maxsize, const char *infile) {
+  int ret = 0, anyflashsize = MEND(FLASH) + 1;  // 8 MiB
+
+  // Compute location of memory mem in multi-memory input file
+  unsigned location = maxsize > anyflashsize? fileio_mem_offset(p, mem): 0;
 
   if(location == ~0U)
     return -1;
 
-  unsigned ret = 0;
+  /*
+   * Copy over memory to right place and return highest written address plus one
+   *
+   * The right place depends on context. Multi-memory files map memories into a virtual linear
+   * address space as defined by mulmem[] above: the first 8 MiB belong to flash space as this is
+   * what AVRs can theoretically address using jmp/call; this is followed by 64 KiB blocks for
+   * EEPROM, fuses, lock, sigrow, userrow and bootrow in that order. This concept was introduced
+   * in .elf files for AVRs and used by Microchip for .hex files, too. Any input file with an
+   * address above 8 MiB (symbolically rendered as MEND(FLASH)+1 above) must be a multi-memory
+   * file, where position of all of the part's memories is clear. All other input files could well
+   * be multi-memory files containing one or more of application, apptable, boot or flash
+   * memories. But they could also be, and here lies an ambiguity, a traditional single-memory
+   * file of any memory of the part, which AVRDUDE always deemed to be based at address 0 with
+   * mem->size bytes contents. AVRDUDE resolves the ambiguity by using the former interpretation
+   * if the destination memory is a so-called any memory (an intermediate memory format for memory
+   * lists) and the latter if it is a specific single memory of the part.
+   */
 
-  // Copy over memory to right place and return highest written address plus one
   for(unsigned i = segp->addr, end = segp->addr + segp->len; i < end; i++)
     if(any->tags[location + i]) {
       mem->buf[i] = any->buf[location + i];
       mem->tags[i] = any->tags[location + i];
       ret = i + 1;
     }
+
+  // Warn if an input file appears to be single-memory and has contents beyond mem's size
+
+  if(maxsize > anyflashsize)    // No further checks needed if input file is multi-memory
+    return ret;
+
+  // Check against flash space if mem is an any memory designed for memory lists
+  if(mem_is_any(mem))
+    mem = avr_locate_flash(p);
+
+  // Fast check whether tags are clear in interval [mem->size, anyflashsize)
+  if(!mem || is_memset(any->tags + mem->size, 0, anyflashsize - mem->size))
+    return ret;
+
+  int beg, end;                 // Compute interval with sine data outside mem's capacity
+  for(beg = mem->size; beg < anyflashsize; beg++)
+    if(any->tags[beg])
+      break;
+  for(end = anyflashsize-1; end >= beg; end--)
+    if(any->tags[end])
+      break;
+
+  pmsg_warning("%s contains data in %s outside %s %s; not copied\n",
+    infile, str_ccinterval(beg, end), mem->desc, str_ccinterval(0, mem->size-1));
 
   return ret;
 }
@@ -625,7 +666,7 @@ static int ihex2b(const char *infile, FILE *inf, const AVRPART *p, const AVRMEM 
   pmsg_warning("no end of file record found for Intel Hex file %s\n", infile);
 
 done:
-  rc = fileio_any2mem(p, mem, segp, any, maxaddr);
+  rc = fileio_any2mem(p, mem, segp, any, maxaddr, infile);
   avr_free_mem(any);
   if(!rc)
     pmsg_warning("no %s data found in Intel Hex file %s\n", mem->desc, infile);
@@ -952,8 +993,9 @@ static int srec2b(const char *infile, FILE *inf, const AVRPART *p,
   }
 
   pmsg_warning("no end of file record found for Motorola S-Records file %s\n", infile);
+
 done:
-  rc = fileio_any2mem(p, mem, segp, any, maxaddr);
+  rc = fileio_any2mem(p, mem, segp, any, maxaddr, infile);
   avr_free_mem(any);
   if(!rc)
     pmsg_warning("no %s data found in Motorola S-Record file %s\n", mem->desc, infile);

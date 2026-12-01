@@ -606,7 +606,6 @@ error:
 }
 
 static int update_mem_from_all(const UPDATE *upd, const AVRPART *p, const AVRMEM *m, const AVRMEM *all, int allsize) {
-
   const char *m_name = avr_mem_name(p, m);
   int off = fileio_mem_offset(p, m);
 
