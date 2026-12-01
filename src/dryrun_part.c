@@ -299,6 +299,13 @@ static int flashlayout(Testpart_data *mep, const AVRPART *p, const AVRMEM *flm,
         str_ccinterval(me.bootstart, me.bootstart + me.bootsize - 1));
   }
 
+  pmsg_notice2("flash layout: app=[0x%05x, 0x%04x]", me.appstart, me.appstart+me.appsize-1);
+  if(me.datasize)
+    msg_notice2(" data=[0x%05x, 0x%04x]", me.datastart, me.datastart+me.datasize-1);
+  if(me.bootsize)
+    msg_notice2(" boot=[0x%05x, 0x%04x]", me.bootstart, me.bootstart+me.bootsize-1);
+  msg_notice2("\n");
+
   return 0;
 }
 
