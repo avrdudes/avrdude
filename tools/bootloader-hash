@@ -22,7 +22,7 @@
 
 progname=$(basename $0)
 
-hash srec_cat 2>/dev/null || { echo $progname: package srecord is needed, try apt install srecord; exit; }
+hash srec_cat 2>/dev/null || { echo $progname: package srecord is needed, try apt install srecord or zypper install srecord; exit; }
 hash cc 2>/dev/null || { echo $progname: need a C compiler; exit; }
 
 tmp=$(mktemp "$progname.XXXXXX")
