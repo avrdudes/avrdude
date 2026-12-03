@@ -1109,12 +1109,17 @@ int avr_write_mem(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *m, int 
      * can be 4 times the page size for SPM writing (eg, ATtiny1634). Thus
      * ensure the holes cover the effective page size for SPM programming.
      * Benefits -c arduino with input files with holes on 4-page-erase parts.
+     * The same holds for debugWIRE, where the programmer writes flash through
+     * SPM: the JTAGICE mkII erases a block of 4 pages when the first page of
+     * the block is written, so a lone page elsewhere in the block would be
+     * written over old contents.
      */
 
     AVRMEM *cm = avr_dup_mem(m);
 
     // Establish and sanity check effective page size
-    int pgsize = is_spm(pgm) && p->n_page_erase > 0? p->n_page_erase*cm->page_size: cm->page_size;
+    int pgsize = (is_spm(pgm) || is_debugwire(pgm)) && p->n_page_erase > 0?
+      p->n_page_erase*cm->page_size: cm->page_size;
 
     if((pgsize & (pgsize - 1)) || pgsize < 1) {
       pmsg_error("effective page size %d implausible\n", pgsize);
