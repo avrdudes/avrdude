@@ -453,13 +453,20 @@ static int usbOpenDevice(const PROGRAMMER *pgm, libusb_device_handle **device, i
   int r;
 
   if(!my.USB_init) {
+    if((r = libusb_init(&my.ctx)) < 0) {
+      pmsg_error("cannot initialise libusb: %s\n", libusb_error_name(r));
+      return USB_ERROR_ACCESS;
+    }
     my.USB_init = 1;
-    libusb_init(&my.ctx);
   }
 
   libusb_device **dev_list;
   int dev_list_len = libusb_get_device_list(my.ctx, &dev_list);
 
+  if(dev_list_len < 0) {
+    pmsg_error("cannot get USB device list: %s\n", libusb_error_name(dev_list_len));
+    return USB_ERROR_ACCESS;
+  }
   for(j = 0; j < dev_list_len; ++j) {
     libusb_device *dev = dev_list[j];
     struct libusb_device_descriptor descriptor;
@@ -638,6 +645,8 @@ static int usbasp_open(PROGRAMMER *pgm, const char *port) {
   }
   vid = pgm->usbvid? pgm->usbvid: USBASP_SHARED_VID;
   if(usbOpenDevice(pgm, &my.usbhandle, vid, pgm->usbvendor, pid, pgm->usbproduct, port) != 0) {
+    if(!my.USB_init)            // libusb could not be initialised; usbOpenDevice() said so
+      return -1;
     if(pgmid_is("usbasp")) {
       // Check if device with old VID/PID is available
       if(usbOpenDevice(pgm, &my.usbhandle, USBASP_OLD_VID, "www.fischl.de",
