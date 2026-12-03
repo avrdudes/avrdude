@@ -373,7 +373,6 @@ static int silent_page_erase(const PROGRAMMER *pgm, const AVRPART *p, const AVRM
 
   verbose = -123;
   int ret = pgm->page_erase? pgm->page_erase(pgm, p, m, a): -1;
-
   verbose = bakverb;
 
   return ret;

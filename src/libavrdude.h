@@ -1310,7 +1310,7 @@ extern "C" {
   FILE *fileio_fopenr(const char *fname);
   int is_generated_fname(const char *filename);
   int generated_file_has_contents(const AVRPART *part, const char *filename);
-  int fileio_any2mem(const AVRPART *p, const AVRMEM *mem, const Segment *segp, const AVRMEM *any, unsigned maxsize);
+  int fileio_any2mem(const AVRPART *p, const AVRMEM *mem, const Segment *segp, const AVRMEM *any, int maxsize, const char *infile);
   int fileio_fmt_autodetect_fp(FILE *f);
   int fileio_fmt_autodetect(const char *fname);
   int fileio_mem(int oprwv, const char *filename, FILEFMT format, const AVRPART *p, const AVRMEM *mem, int size);
@@ -1707,6 +1707,11 @@ typedef struct {
 extern "C" {
 #endif
 
+  int silent_locate_upidx(const AVRPART *p);
+  const Avrintel *silent_locate_uP(const AVRPART *p);
+  const Configitem *silent_locate_configitems(const AVRPART *p, int *ncp);
+  const char *const *silent_locate_isrtable(const AVRPART *p, int *nip);
+  const Register_file *silent_locate_register_file(const AVRPART *p, int *nrp);
   int avr_locate_upidx(const AVRPART *p);
   const Avrintel *avr_locate_uP(const AVRPART *p);
   const Configitem *avr_locate_configitems(const AVRPART *p, int *ncp);

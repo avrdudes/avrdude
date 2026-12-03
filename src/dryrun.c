@@ -252,6 +252,9 @@ static int dryrun_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const 
         uint32tobuf(flm->buf+appvecloc, jmp_opcode(appstart));
       else
         uint16tobuf(flm->buf+appvecloc, rjmp_opcode(appstart - appvecloc, flm->size));
+      char *vn = str_vectorname(silent_locate_uP(p), ur.vectornum);
+      pmsg_notice2("patching reset and %s vectors\n", vn);
+      mmt_free(vn);
     }
   }
 
@@ -346,14 +349,11 @@ static int dryrun_chip_erase(const PROGRAMMER *pgm, const AVRPART *punused) {
 
   memset(mem->buf, 0xff, mem->size);
 
-  int eesave, bakverb = verbose;
-
-  verbose = -123;
+  int eesave;
   if((mem = avr_locate_eeprom(dry.dp))) // Check whether EEPROM needs erasing
     if(dry_get_config_value(pgm, dry.dp, "eesave", &eesave) == 0 && eesave == !is_updi(dry.dp))
       if(mem->size > 0)
         memset(mem->buf, 0xff, mem->size);
-  verbose = bakverb;
 
   if((mem = avr_locate_bootrow(dry.dp)))        // Also erase bootrow if it's there
     if(mem->size > 0)

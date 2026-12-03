@@ -507,6 +507,8 @@ static int update_avr_write(const PROGRAMMER *pgm, const AVRPART *p, const AVRME
   }
   msg_notice("\n");
 
+  if(pgm->flash_readhook && mem_is_application(mem))
+    pmsg_notice("skipping flash_readhook() as the used memory is application not flash\n");
   // Patch flash input, eg, for vector bootloaders
   if(pgm->flash_readhook && mem_is_flash(mem)) {
     if((size = pgm->flash_readhook(pgm, p, mem, upd->filename, size)) < 0) {
@@ -604,7 +606,6 @@ error:
 }
 
 static int update_mem_from_all(const UPDATE *upd, const AVRPART *p, const AVRMEM *m, const AVRMEM *all, int allsize) {
-
   const char *m_name = avr_mem_name(p, m);
   int off = fileio_mem_offset(p, m);
 

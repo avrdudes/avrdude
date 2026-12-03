@@ -299,6 +299,13 @@ static int flashlayout(Testpart_data *mep, const AVRPART *p, const AVRMEM *flm,
         str_ccinterval(me.bootstart, me.bootstart + me.bootsize - 1));
   }
 
+  pmsg_notice2("flash layout: app=[0x%05x, 0x%04x]", me.appstart, me.appstart+me.appsize-1);
+  if(me.datasize)
+    msg_notice2(" data=[0x%05x, 0x%04x]", me.datastart, me.datastart+me.datasize-1);
+  if(me.bootsize)
+    msg_notice2(" boot=[0x%05x, 0x%04x]", me.bootstart, me.bootstart+me.bootsize-1);
+  msg_notice2("\n");
+
   return 0;
 }
 
@@ -629,13 +636,11 @@ AVRPART *dryrun_part(const char *partid, int *bootsizep, int init, int random, i
   if(!me.random && !me.init)  // OK, no further initialisation needed
     goto finished;
 
-  int nc, bakverb = verbose;
+  // Silently retrieve uP_table[] entry and config list
+  int nc;
+  const Avrintel *up = silent_locate_uP(q);
+  const Configitem *cp = silent_locate_configitems(q, &nc);
 
-  verbose = -123;               // Silently retrieve uP_table[] entry and config list
-  const Avrintel *up = avr_locate_uP(q);
-  const Configitem *cp = avr_locate_configitems(q, &nc);
-
-  verbose = bakverb;
   AVRMEM *flm = avr_locate_flash(q);
   AVRMEM *ee = avr_locate_eeprom(q);
   int incons = flm && up && (up->flashsize != flm->size || flm->size <= 0 ||
