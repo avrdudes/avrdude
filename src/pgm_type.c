@@ -111,6 +111,7 @@ const PROGRAMMER_TYPE programmers_types[] = {   // Name(s) the programmers call 
   {"stk600", stk600_initpgm, stk600_desc},      // "STK600"
   {"stk600hvsp", stk600hvsp_initpgm, stk600hvsp_desc},  // "STK600HVSP"
   {"stk600pp", stk600pp_initpgm, stk600pp_desc},        // "STK600PP"
+  {"stk600jtag", stk600_initpgm, stk600_desc},          // "STK600JTAG"
   {"teensy", teensy_initpgm, teensy_desc},      // "teensy"
   {"urclock", urclock_initpgm, urclock_desc},   // "Urclock"
   {"usbasp", usbasp_initpgm, usbasp_desc},      // "usbasp"
