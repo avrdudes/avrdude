@@ -4202,7 +4202,7 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   AVRMEM *mem = NULL;
 
   int use_tpi = is_tpi(p);
-  int use_xmegajtag = is_xmegajtag(p) && !is_xmegajtag(pgm);
+  int use_xmegajtag = is_xmegajtag(p) && is_xmegajtag(pgm);
   unsigned char xmode = use_tpi? XPRG_MODE_TPI: use_xmegajtag? XPRG_MODE_JTAG: XPRG_MODE_PDI;
   const char *xmode_str = use_tpi? "TPI": use_xmegajtag? "JTAG": "PDI";
 
