@@ -4200,9 +4200,11 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   unsigned int eepagesize = 42;
   unsigned int nvm_base;
   AVRMEM *mem = NULL;
-  int use_tpi;
 
-  use_tpi = is_tpi(p) != 0;
+  int use_tpi = is_tpi(p);
+  int use_xmegajtag = is_xmegajtag(p) && is_xmegajtag(pgm);
+  unsigned char xmode = use_tpi? XPRG_MODE_TPI: use_xmegajtag? XPRG_MODE_JTAG: XPRG_MODE_PDI;
+  const char *xmode_str = use_tpi? "TPI": use_xmegajtag? "JTAG": "PDI";
 
   if(!use_tpi) {
     if(p->nvm_base == 0) {
@@ -4219,9 +4221,10 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   }
 
   buf[0] = CMD_XPROG_SETMODE;
-  buf[1] = use_tpi? XPRG_MODE_TPI: XPRG_MODE_PDI;
+  buf[1] = xmode;
+  pmsg_notice2("%s(): using XPROG mode %s\n", __func__, xmode_str);
   if(stk500v2_command(pgm, buf, 2, sizeof(buf)) < 0) {
-    pmsg_error("CMD_XPROG_SETMODE(XPRG_MODE_%s) failed\n", use_tpi? "TPI": "PDI");
+    pmsg_error("CMD_XPROG_SETMODE(XPRG_MODE_%s) failed\n", xmode_str);
     return -1;
   }
 
@@ -4284,7 +4287,7 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   }
 
   // Read XMEGA chip silicon revision
-  if(is_pdi(p)) {
+  if(is_pdi(p) || is_xmegajtag(p)) {
     AVRMEM *m = avr_locate_io(p);
     unsigned char chip_rev[AVR_CHIP_REVLEN];
 
