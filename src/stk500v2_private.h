@@ -302,8 +302,7 @@ struct pdata {
   // STK600 UPDI: -x hvupdi given, device found locked, cached SIB
   bool updi_hv;
   bool updi_locked;
-  bool updi_sib_valid;
-  unsigned char updi_sib[32];
+  char sib_string[AVR_SIBLEN];
 
   /*
    * Chained pdata for the JTAG ICE mkII backend.  This is used when calling

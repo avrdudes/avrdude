@@ -4287,82 +4287,50 @@ static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
   return 0;
 }
 
-/*
- * The firmware ignores the address when reading the SIB (memory type 8) and
- * always returns it from its start: read it in one go and serve bytes from a cache
- */
-static int stk600_updi_read_sib(const PROGRAMMER *pgm, const AVRMEM *mem, unsigned long addr,
-  unsigned char *value) {
+static int stk600_updi_read_sib(const PROGRAMMER *pgm, const AVRPART *p, char *sib) {
+  unsigned char b[2 + AVR_SIBLEN];
 
-  unsigned int n = mem->size < (int) sizeof my.updi_sib? (unsigned int) mem->size: sizeof my.updi_sib;
-
-  if(addr >= n) {
-    pmsg_error("SIB address 0x%02lx out of range\n", addr);
+  b[0] = XPRG_CMD_READ_MEM;
+  b[1] = XPRG_MEM_TYPE_SIB;
+  b[2] = b[3] = b[4] = b[5] = 0;
+  b[6] = AVR_SIBLEN >> 8;
+  b[7] = AVR_SIBLEN & 0xff;
+  if(stk600_xprog_command(pgm, b, 8, 2 + AVR_SIBLEN) < 0)
     return -1;
-  }
-  if(!my.updi_sib_valid) {
-    unsigned char b[2 + sizeof my.updi_sib + 6];
 
-    b[0] = XPRG_CMD_READ_MEM;
-    b[1] = XPRG_MEM_TYPE_SIB;
-    b[2] = b[3] = b[4] = b[5] = 0;
-    b[6] = n >> 8;
-    b[7] = n;
-    if(stk600_xprog_command(pgm, b, 8, 2 + n) < 0) {
-      pmsg_error("XPRG_CMD_READ_MEM(SIB) failed\n");
-      return -1;
-    }
-    memcpy(my.updi_sib, b + 2, n);
-    my.updi_sib_valid = true;
-  }
-  *value = my.updi_sib[addr];
-
+  memcpy(sib, b + 2, AVR_SIBLEN);
+  sib[AVR_SIBLEN - 1] = 0;      // Zero terminate string
+  pmsg_debug("%s(): received SIB: %s\n", __func__, sib);
   return 0;
 }
 
-// XPROG memory type for reading a UPDI memory: plain data space (type 0) except for the SIB
-static unsigned char stk600_updi_read_mtype(const AVRMEM *mem) {
-  return mem_is_sib(mem)? XPRG_MEM_TYPE_SIB: XPRG_MEM_TYPE_DATA;
-}
-
-// XPROG memory type for writing a UPDI memory
-static int stk600_updi_mtype(const AVRMEM *mem, unsigned char *mtype) {
+static int stk600_updi_mtype(const AVRMEM *mem) {
   if(mem_is_in_flash(mem))
-    *mtype = XPRG_MEM_TYPE_APPL;
+    return XPRG_MEM_TYPE_APPL;
   else if(mem_is_eeprom(mem))
-    *mtype = XPRG_MEM_TYPE_EEPROM;
+    return XPRG_MEM_TYPE_EEPROM;
   else if(mem_is_a_fuse(mem) || mem_is_fuses(mem))
-    *mtype = XPRG_MEM_TYPE_FUSE;
+    return XPRG_MEM_TYPE_FUSE;
   else if(mem_is_lock(mem))
-    *mtype = XPRG_MEM_TYPE_LOCKBITS;
+    return XPRG_MEM_TYPE_LOCKBITS;
   else if(mem_is_userrow(mem))
-    *mtype = XPRG_MEM_TYPE_USERSIG;
+    return XPRG_MEM_TYPE_USERSIG;
   else if(mem_is_io(mem) || mem_is_sram(mem))
-    *mtype = XPRG_MEM_TYPE_DATA;
-  else
-    return -1;
+    return XPRG_MEM_TYPE_DATA;
 
-  return 0;
+  return -1;
 }
 
-// Enter UPDI programming mode; returns LIBAVRDUDE_DEVICE_LOCKED for a locked device
 static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   unsigned char buf[2];
   const AVRMEM *fl = avr_locate_flash(p), *ee = avr_locate_eeprom(p);
 
-  // Microchip Studio 7 offers STK600 UPDI for tinyAVR 0/1/2 parts only
-  if(!str_eq(p->family_id, "tinyAVR")) {
+  if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR")) {
     if(!ovsigck) {
-      pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 parts only;\n");
+      pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
       imsg_error("use -F to try %s anyway\n", p->desc);
       return -1;
     }
-    pmsg_warning("the STK600 supports UPDI for tinyAVR 0/1/2 parts only;\n");
-    imsg_warning("trying %s anyway as -F was given\n", p->desc);
-  }
-  if(p->nvm_base == 0 || !fl) {
-    pmsg_error("no nvm_base parameter or flash memory for UPDI device\n");
-    return -1;
   }
   if(stk600_updi_setup(pgm, 0) < 0)
     return -1;
@@ -4376,13 +4344,19 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
     pmsg_error("XPRG_CMD_ENTER_PROGMODE failed\n");
     return -1;
   }
+
   my.updi_locked = false;
-  my.updi_sib_valid = false;
 
   if(stk600_updi_setparam(pgm, XPRG_PARAM_NVMCMD_ADDRX, p->nvm_base, 2, "XPRG_PARAM_NVMCMD_ADDRX") < 0 ||
     stk600_updi_setparam(pgm, XPRG_PARAM_FLPAGESIZE, fl->page_size, 2, "XPRG_PARAM_FLPAGESIZE") < 0 ||
     (ee && stk600_updi_setparam(pgm, XPRG_PARAM_EEPPAGESIZE, ee->page_size, 2, "XPRG_PARAM_EEPPAGESIZE") < 0))
     return -1;
+
+  if(pgm->read_sib) {
+    if(pgm->read_sib(pgm, p, my.sib_string) < 0) {
+      pmsg_warning("cannot read SIB string from target %s\n", p->desc);
+    }
+  }
 
   return 0;
 }
@@ -4540,10 +4514,13 @@ static int stk600_xprog_write_byte(const PROGRAMMER *pgm, const AVRPART *p, cons
   memset(b, 0, sizeof(b));
 
   if(is_updi(p) && !mem_is_in_flash(mem) && !mem_is_readonly(mem)) {
-    if(stk600_updi_mtype(mem, &memcode) < 0) {
+    int mt = stk600_updi_mtype(mem);
+
+    if(mt < 0) {
       pmsg_error("unsupported memory %s\n", mem->desc);
       return -1;
     }
+    memcode = mt;
   } else if(mem_is_flash(mem)) {
     memcode = stk600_xprog_mtype(pgm, addr);
   } else if(mem_is_application(mem) || mem_is_apptable(mem)) {
@@ -4619,11 +4596,22 @@ static int stk600_xprog_read_byte(const PROGRAMMER *pgm, const AVRPART *p, const
   unsigned long addr, unsigned char *value) {
   unsigned char b[8];
 
-  if(is_updi(p) && mem_is_sib(mem))
-    return stk600_updi_read_sib(pgm, mem, addr, value);
+  if(is_updi(p) && mem_is_sib(mem)) {
+    if(addr >= AVR_SIBLEN) {
+      pmsg_error("cannot read byte from %s sib as address 0x%04lx outside range [0, 0x%04x]\n",
+        p->desc, addr, AVR_SIBLEN - 1);
+      return -1;
+    }
+    if(!*my.sib_string) {
+      pmsg_error("cannot read byte from %s sib as memory not initialised\n", p->desc);
+      return -1;
+    }
+    *value = my.sib_string[addr];
+    return 0;
+  }
 
   if(is_updi(p)) {
-    b[1] = stk600_updi_read_mtype(mem);
+    b[1] = XPRG_MEM_TYPE_DATA;
   } else if(mem_is_flash(mem)) {
     b[1] = stk600_xprog_mtype(pgm, addr);
   } else if(mem_is_application(mem) || mem_is_apptable(mem)) {
@@ -4683,7 +4671,7 @@ static int stk600_xprog_paged_load(const PROGRAMMER *pgm, const AVRPART *p, cons
    * about the "TIF address space".
    */
   if(is_updi(p)) {
-    mtype = stk600_updi_read_mtype(mem);
+    mtype = mem_is_sib(mem)? XPRG_MEM_TYPE_SIB: XPRG_MEM_TYPE_DATA;
   } else if(mem_is_flash(mem)) {
     mtype = 0;
     dynamic_mtype = 1;
@@ -4777,10 +4765,13 @@ static int stk600_xprog_paged_write(const PROGRAMMER *pgm, const AVRPART *p, con
    * about the "TIF address space".
    */
   if(is_updi(p) && !mem_is_in_flash(mem)) {
-    if(stk600_updi_mtype(mem, &mtype) < 0) {
+    int mt = stk600_updi_mtype(mem);
+
+    if(mt < 0) {
       pmsg_error("unsupported memory %s\n", mem->desc);
       return -1;
     }
+    mtype = mt;
     writemode = (1 << XPRG_MEM_WRITE_WRITE);
     if(mem_is_eeprom(mem))
       writemode |= (1 << XPRG_MEM_WRITE_ERASE);
@@ -4987,6 +4978,7 @@ static void stk600_setup_xprog(PROGRAMMER *pgm) {
   pgm->paged_write = stk600_xprog_paged_write;
   pgm->page_erase = stk600_xprog_page_erase;
   pgm->chip_erase = stk600_xprog_chip_erase;
+  pgm->read_sib = stk600_updi_read_sib;
 }
 
 // Modify pgm's methods for ISP operation
@@ -4999,6 +4991,7 @@ static void stk600_setup_isp(PROGRAMMER *pgm) {
   pgm->paged_write = stk500v2_paged_write;
   pgm->page_erase = NULL;
   pgm->chip_erase = stk500v2_chip_erase;
+  pgm->read_sib = NULL;
 }
 
 const char stk500v2_desc[] = "Atmel STK500 Version 2.x firmware";
