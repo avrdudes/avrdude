@@ -334,6 +334,7 @@
 #define XPRG_ERR_UNKNOWN_COMMAND            0x10
 
 // TPI Memories
+#define XPRG_MEM_TYPE_DATA                  0x00 // STK600 UPDI: data space (seen from Microchip Studio)
 #define XPRG_MEM_TYPE_APPL                  0x01
 #define XPRG_MEM_TYPE_BOOT                  0x02
 #define XPRG_MEM_TYPE_EEPROM                0x03

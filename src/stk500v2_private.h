@@ -298,7 +298,6 @@ struct pdata {
 
   // STK600 XPROG: status byte of the last failed XPROG command (XPRG_ERR_*)
   unsigned char xprog_status;
-  bool xprog_quiet;             // Report XPROG errors as notices (probing)
 
   // STK600 UPDI: -x hvupdi given, device found locked
   bool updi_hv;
