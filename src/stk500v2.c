@@ -4287,6 +4287,39 @@ static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
   return 0;
 }
 
+/*
+ * The firmware ignores the address when reading the SIB (memory type 8) and
+ * always returns it from its start: read it in one go and serve bytes from a cache
+ */
+static int stk600_updi_read_sib(const PROGRAMMER *pgm, const AVRMEM *mem, unsigned long addr,
+  unsigned char *value) {
+
+  unsigned int n = mem->size < (int) sizeof my.updi_sib? (unsigned int) mem->size: sizeof my.updi_sib;
+
+  if(addr >= n) {
+    pmsg_error("SIB address 0x%02lx out of range\n", addr);
+    return -1;
+  }
+  if(!my.updi_sib_valid) {
+    unsigned char b[2 + sizeof my.updi_sib + 6];
+
+    b[0] = XPRG_CMD_READ_MEM;
+    b[1] = XPRG_MEM_TYPE_SIB;
+    b[2] = b[3] = b[4] = b[5] = 0;
+    b[6] = n >> 8;
+    b[7] = n;
+    if(stk600_xprog_command(pgm, b, 8, 2 + n) < 0) {
+      pmsg_error("XPRG_CMD_READ_MEM(SIB) failed\n");
+      return -1;
+    }
+    memcpy(my.updi_sib, b + 2, n);
+    my.updi_sib_valid = true;
+  }
+  *value = my.updi_sib[addr];
+
+  return 0;
+}
+
 // XPROG memory type for reading a UPDI memory: plain data space (type 0) except for the SIB
 static unsigned char stk600_updi_read_mtype(const AVRMEM *mem) {
   return mem_is_sib(mem)? XPRG_MEM_TYPE_SIB: XPRG_MEM_TYPE_DATA;
@@ -4344,6 +4377,7 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
     return -1;
   }
   my.updi_locked = false;
+  my.updi_sib_valid = false;
 
   if(stk600_updi_setparam(pgm, XPRG_PARAM_NVMCMD_ADDRX, p->nvm_base, 2, "XPRG_PARAM_NVMCMD_ADDRX") < 0 ||
     stk600_updi_setparam(pgm, XPRG_PARAM_FLPAGESIZE, fl->page_size, 2, "XPRG_PARAM_FLPAGESIZE") < 0 ||
@@ -4584,6 +4618,9 @@ static int stk600_xprog_write_byte(const PROGRAMMER *pgm, const AVRPART *p, cons
 static int stk600_xprog_read_byte(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
   unsigned long addr, unsigned char *value) {
   unsigned char b[8];
+
+  if(is_updi(p) && mem_is_sib(mem))
+    return stk600_updi_read_sib(pgm, mem, addr, value);
 
   if(is_updi(p)) {
     b[1] = stk600_updi_read_mtype(mem);

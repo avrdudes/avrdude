@@ -299,9 +299,11 @@ struct pdata {
   // STK600 XPROG: status byte of the last failed XPROG command (XPRG_ERR_*)
   unsigned char xprog_status;
 
-  // STK600 UPDI: -x hvupdi given, device found locked
+  // STK600 UPDI: -x hvupdi given, device found locked, cached SIB
   bool updi_hv;
   bool updi_locked;
+  bool updi_sib_valid;
+  unsigned char updi_sib[32];
 
   /*
    * Chained pdata for the JTAG ICE mkII backend.  This is used when calling
