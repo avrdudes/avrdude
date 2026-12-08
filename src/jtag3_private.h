@@ -329,6 +329,8 @@
 #define XPRG_ERR_COLLISION                  0x02
 #define XPRG_ERR_TIMEOUT                    0x03
 #define XPRG_ERR_ILLEGAL_PARAM              0x04
+#define XPRG_ERR_LOCKED                     0x05 // STK600 firmware
+#define XPRG_ERR_CRC                        0x06 // STK600 firmware
 #define XPRG_ERR_UNKNOWN_COMMAND            0x10
 
 // TPI Memories
@@ -339,6 +341,7 @@
 #define XPRG_MEM_TYPE_LOCKBITS              0x05
 #define XPRG_MEM_TYPE_USERSIG               0x06
 #define XPRG_MEM_TYPE_FACTORY_CALIBRATION   0x07
+#define XPRG_MEM_TYPE_SIB                   0x08 // STK600 firmware, UPDI
 
 // TPI Erase modes
 #define XPRG_ERASE_CHIP                     0x01
@@ -361,6 +364,12 @@
 // Tiny TPI, 1-byte address
 #define XPRG_PARAM_NVMCMD_ADDR              0x03
 #define XPRG_PARAM_NVMCSR_ADDR              0x04
+// STK600 firmware (not in AVR079): XMEGA flash page size (2 bytes), UPDI
+// NVM controller address (2 bytes), UPDI HV activation, UPDI chip erase to enter (1 byte)
+#define XPRG_PARAM_FLPAGESIZE               0x05
+#define XPRG_PARAM_NVMCMD_ADDRX             0x06
+#define XPRG_PARAM_12V_UPDI_ACTIVATION      0x07
+#define XPRG_PARAM_CHIP_ERASE_TO_ENTER      0x08
 
 #define TPI_NVMCMD_ADDRESS                  0x33
 #define TPI_NVMCSR_ADDRESS                  0x32
