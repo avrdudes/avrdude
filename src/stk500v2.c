@@ -4218,27 +4218,28 @@ static int stk600_xprog_command(const PROGRAMMER *pgm, unsigned char *b,
   return rv;
 }
 
-static int stk600_updi_setparm(const PROGRAMMER *pgm, unsigned char param, unsigned int value, int size, const char *name) {
+static int stk600_xprog_setparm(const PROGRAMMER *pgm, unsigned char param, const unsigned char *value, int len) {
+  unsigned char buf[6];
 
-  unsigned char buf[4];
+  if(len < 1 || len > 4) {
+    pmsg_error("%s(): invalid length %d for parameter 0x%02x\n", __func__, len, param);
+    return -1;
+  }
 
   buf[0] = XPRG_CMD_SET_PARAM;
   buf[1] = param;
-  if(size == 2) {
-    buf[2] = value >> 8;
-    buf[3] = value;
-  } else {
-    buf[2] = value;
-  }
-  if(stk600_xprog_command(pgm, buf, 2 + size, 2) < 0) {
-    pmsg_error("XPRG_CMD_SET_PARAM(%s) failed\n", name);
+  memcpy(buf + 2, value, len);
+  if(stk600_xprog_command(pgm, buf, 2 + len, 2) < 0) {
+    pmsg_notice2("%s(): unable to set parameter 0x%02x\n", __func__, param);
     return -1;
   }
+
   return 0;
 }
 
 static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
   unsigned char buf[2];
+  const unsigned char xprog_param = 1;
 
   buf[0] = CMD_XPROG_SETMODE;
   buf[1] = XPRG_MODE_UPDI;
@@ -4255,12 +4256,16 @@ static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
 
   if(my.use_hvupdi) {
     pmsg_notice("requesting 12 V UPDI activation\n");
-    if(stk600_updi_setparm(pgm, XPRG_PARAM_12V_UPDI_ACTIVATION, 1, 1, "XPRG_PARAM_12V_UPDI_ACTIVATION") < 0)
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_12V_UPDI_ACTIVATION, &xprog_param, sizeof xprog_param) < 0) {
+      pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_12V_UPDI_ACTIVATION) failed\n");
       return -1;
+    }
   }
 
-  if(chip_erase_to_enter && stk600_updi_setparm(pgm, XPRG_PARAM_CHIP_ERASE_TO_ENTER, 1, 1, "XPRG_PARAM_CHIP_ERASE_TO_ENTER") < 0)
+  if(chip_erase_to_enter && stk600_xprog_setparm(pgm, XPRG_PARAM_CHIP_ERASE_TO_ENTER, &xprog_param, sizeof xprog_param) < 0) {
+    pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_CHIP_ERASE_TO_ENTER) failed\n");
     return -1;
+  }
 
   return 0;
 }
@@ -4325,10 +4330,25 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
 
   my.updi_locked = false;
 
-  if(stk600_updi_setparm(pgm, XPRG_PARAM_NVMCMD_ADDRX, p->nvm_base, 2, "XPRG_PARAM_NVMCMD_ADDRX") < 0 ||
-    stk600_updi_setparm(pgm, XPRG_PARAM_FLPAGESIZE, fl->page_size, 2, "XPRG_PARAM_FLPAGESIZE") < 0 ||
-    (ee && stk600_updi_setparm(pgm, XPRG_PARAM_EEPPAGESIZE, ee->page_size, 2, "XPRG_PARAM_EEPPAGESIZE") < 0))
+  unsigned char xprog_param[2] = { p->nvm_base >> 8, p->nvm_base };
+  if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMCMD_ADDRX, xprog_param, sizeof xprog_param) < 0) {
+    pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMCMD_ADDRX) failed\n");
     return -1;
+  }
+  xprog_param[0] = fl->page_size >> 8;
+  xprog_param[1] = fl->page_size;
+  if(stk600_xprog_setparm(pgm, XPRG_PARAM_FLPAGESIZE, xprog_param, sizeof xprog_param) < 0) {
+    pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_FLPAGESIZE) failed\n");
+    return -1;
+  }
+  if(ee) {
+    xprog_param[0] = ee->page_size >> 8;
+    xprog_param[1] = ee->page_size;
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_EEPPAGESIZE, xprog_param, sizeof xprog_param) < 0) {
+      pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_EEPPAGESIZE) failed\n");
+      return -1;
+    }
+  }
 
   if(pgm->read_sib) {
     if(pgm->read_sib(pgm, p, my.sib_string) < 0) {
@@ -4403,47 +4423,34 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
     if(stk500v2_setparm_real(pgm, PARAM_DISCHARGEDELAY, 232) < 0)
       return -1;
 
-    buf[0] = XPRG_CMD_SET_PARAM;
-    buf[1] = XPRG_PARAM_NVMCMD_ADDR;
-    buf[2] = 51;
-    if(stk600_xprog_command(pgm, buf, 3, 2) < 0) {
+    unsigned char xprog_param = 51;
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMCMD_ADDR, &xprog_param, sizeof xprog_param) < 0) {
       pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMCMD_ADDR) failed\n");
       return -1;
     }
 
-    buf[0] = XPRG_CMD_SET_PARAM;
-    buf[1] = XPRG_PARAM_NVMCSR_ADDR;
-    buf[2] = 50;
-    if(stk600_xprog_command(pgm, buf, 3, 2) < 0) {
+    xprog_param = 50;
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMCSR_ADDR, &xprog_param, sizeof xprog_param) < 0) {
       pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMCSR_ADDR) failed\n");
       return -1;
     }
   } else {
-    buf[0] = XPRG_CMD_SET_PARAM;
-    buf[1] = XPRG_PARAM_NVMBASE;
-    nvm_base = p->nvm_base;
     /*
      * The 0x01000000 appears to be an indication to the programmer that the
      * respective address is located in IO (i.e., SRAM) memory address space
      * rather than flash.  This is not documented anywhere in AVR079 but
      * matches what AVR Studio does.
      */
-    nvm_base |= 0x01000000;
-    buf[2] = nvm_base >> 24;
-    buf[3] = nvm_base >> 16;
-    buf[4] = nvm_base >> 8;
-    buf[5] = nvm_base;
-    if(stk600_xprog_command(pgm, buf, 6, 2) < 0) {
+    nvm_base = p->nvm_base | 0x01000000;
+    const unsigned char xprog_param_nvmbase[] = { nvm_base >> 24, nvm_base >> 16, nvm_base >> 8, nvm_base };
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMBASE, xprog_param_nvmbase, sizeof xprog_param_nvmbase) < 0) {
       pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMBASE) failed\n");
       return -1;
     }
 
     if(mem != NULL) {
-      buf[0] = XPRG_CMD_SET_PARAM;
-      buf[1] = XPRG_PARAM_EEPPAGESIZE;
-      buf[2] = eepagesize >> 8;
-      buf[3] = eepagesize;
-      if(stk600_xprog_command(pgm, buf, 4, 2) < 0) {
+      const unsigned char xprog_param_eepagesize[] = { eepagesize >> 8, eepagesize };
+      if(stk600_xprog_setparm(pgm, XPRG_PARAM_EEPPAGESIZE, xprog_param_eepagesize, sizeof xprog_param_eepagesize) < 0) {
         pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_EEPPAGESIZE) failed\n");
         return -1;
       }
@@ -4649,7 +4656,7 @@ static int stk600_xprog_paged_load(const PROGRAMMER *pgm, const AVRPART *p, cons
    * about the "TIF address space".
    */
   if(is_updi(p)) {
-    mtype = mem_is_sib(mem)? XPRG_MEM_TYPE_SIB: XPRG_MEM_TYPE_DATA;
+    mtype = XPRG_MEM_TYPE_DATA;
   } else if(mem_is_flash(mem)) {
     mtype = 0;
     dynamic_mtype = 1;
