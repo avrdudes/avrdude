@@ -4237,7 +4237,8 @@ static int stk600_xprog_setparm(const PROGRAMMER *pgm, unsigned char param, cons
   return 0;
 }
 
-static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
+// Set up UPDI mode and enter programming mode, optionally with chip erase to unlock the device
+static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_enter) {
   unsigned char buf[2];
   const unsigned char xprog_param = 1;
 
@@ -4264,6 +4265,14 @@ static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
 
   if(chip_erase_to_enter && stk600_xprog_setparm(pgm, XPRG_PARAM_CHIP_ERASE_TO_ENTER, &xprog_param, sizeof xprog_param) < 0) {
     pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_CHIP_ERASE_TO_ENTER) failed\n");
+    return -1;
+  }
+
+  buf[0] = XPRG_CMD_ENTER_PROGMODE;
+  if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
+    if(my.xprog_status == XPRG_ERR_LOCKED && !chip_erase_to_enter)
+      return LIBAVRDUDE_DEVICE_LOCKED;
+    pmsg_error("XPRG_CMD_ENTER_PROGMODE%s failed\n", chip_erase_to_enter? " with chip erase": "");
     return -1;
   }
 
@@ -4305,29 +4314,20 @@ static int stk600_updi_mtype(const AVRMEM *mem) {
 }
 
 static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
-  unsigned char buf[2];
   const AVRMEM *fl = avr_locate_flash(p), *ee = avr_locate_eeprom(p);
+  int rc;
 
-  if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR")) {
-    if(!ovsigck) {
-      pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
-      imsg_error("use -F to try %s anyway\n", p->desc);
-      return -1;
-    }
-  }
-  if(stk600_updi_setup(pgm, 0) < 0)
-    return -1;
-
-  buf[0] = XPRG_CMD_ENTER_PROGMODE;
-  if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
-    if(my.xprog_status == XPRG_ERR_LOCKED) {
-      my.updi_locked = true;
-      return LIBAVRDUDE_DEVICE_LOCKED;
-    }
-    pmsg_error("XPRG_CMD_ENTER_PROGMODE failed\n");
+  if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR") && !ovsigck) {
+    pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
+    imsg_error("use -F to try %s anyway\n", p->desc);
     return -1;
   }
 
+  rc = stk600_updi_enter_progmode(pgm, 0);
+  if(rc == LIBAVRDUDE_DEVICE_LOCKED)
+    my.updi_locked = true;
+  if(rc < 0)
+    return rc;
   my.updi_locked = false;
 
   unsigned char xprog_param[2] = { p->nvm_base >> 8, p->nvm_base };
@@ -4361,17 +4361,9 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
 
 // Unlock a locked UPDI device: enter programming mode with chip erase
 static int stk600_updi_unlock(const PROGRAMMER *pgm, const AVRPART *p) {
-  unsigned char buf[2];
-
   pmsg_notice("entering UPDI programming mode with chip erase to unlock device\n");
-  if(stk600_updi_setup(pgm, 1) < 0)
+  if(stk600_updi_enter_progmode(pgm, 1) < 0)
     return -1;
-
-  buf[0] = XPRG_CMD_ENTER_PROGMODE;
-  if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
-    pmsg_error("XPRG_CMD_ENTER_PROGMODE with chip erase failed\n");
-    return -1;
-  }
   stk600_xprog_disable(pgm);
   my.updi_locked = false;
 
