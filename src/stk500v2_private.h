@@ -220,7 +220,7 @@
 #define XPRG_MODE_PDI                       0
 #define XPRG_MODE_JTAG                      1
 #define XPRG_MODE_TPI                       2
-#define XPRG_MODE_UPDI                      3 // STK600 firmware, not in AVR079
+#define XPRG_MODE_UPDI                      3
 
 // Write mode flags
 #define XPRG_MEM_WRITE_ERASE                0
@@ -300,7 +300,7 @@ struct pdata {
   unsigned char xprog_status;
 
   // STK600 UPDI: -x hvupdi given, device found locked, cached SIB
-  bool updi_hv;
+  bool use_hvupdi;
   bool updi_locked;
   char sib_string[AVR_SIBLEN];
 

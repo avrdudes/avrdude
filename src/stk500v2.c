@@ -279,6 +279,7 @@ static double stk500v2_sck_duration_value(const PROGRAMMER *pgm);
 static void stk600_setup_xprog(PROGRAMMER *pgm);
 static void stk600_setup_isp(PROGRAMMER *pgm);
 static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p);
+static void stk600_xprog_disable(const PROGRAMMER *pgm);
 
 void stk500v2_setup(PROGRAMMER *pgm) {
   pgm->cookie = mmt_malloc(sizeof(struct pdata));
@@ -1165,11 +1166,10 @@ static int stk500hvsp_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   return stk500v2_command(pgm, buf, 9, sizeof(buf));
 }
 
-// Does this programmer/part combination use the XPROG protocol (PDI, TPI or, on the STK600, UPDI)?
+// Does this programmer/part combination use the XPROG protocol?
 static int stk500v2_use_xprog(const PROGRAMMER *pgm, const AVRPART *p) {
   if(my.pgmtype != PGMTYPE_STK600 && my.pgmtype != PGMTYPE_AVRISP_MKII && my.pgmtype != PGMTYPE_JTAGICE_MKII)
     return 0;
-
   return (p->prog_modes & (PM_PDI | PM_TPI)) || (my.pgmtype == PGMTYPE_STK600 && is_updi(p));
 }
 
@@ -1179,7 +1179,6 @@ static int stk500v2_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
   AVRMEM *m;
 
   if(stk500v2_use_xprog(pgm, p)) {
-    // This is an ATxmega, TPI or (STK600 only) UPDI device: use XPROG protocol for the remaining actions
     if(is_pdi(p)) {
       // Find the border between application and boot area
       AVRMEM *bootmem = avr_locate_boot(p);
@@ -1871,7 +1870,7 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
     }
 
     if(str_eq(extended_param, "hvupdi") && str_eq(pgm->ptyp, "STK600") && is_updi(pgm)) {
-      my.updi_hv = true;
+      my.use_hvupdi = true;
       continue;
     }
 
@@ -1939,7 +1938,7 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       msg_error("  -x fosc=off       Switch the oscillator clock off\n");
     }
     if(str_eq(pgm->ptyp, "STK600") && is_updi(pgm))
-      msg_error("  -x hvupdi         Request 12 V UPDI activation (UPDI parts)\n");
+      msg_error("  -x hvupdi         Enable high-voltage UPDI initialization\n");
     msg_error("  -x xtal=<n>[unit] Set programmer xtal frequency to <n> Hz (or kHz/MHz)\n");
     msg_error("  -x help           Show this help menu and exit\n");
     return rv;
@@ -4219,26 +4218,7 @@ static int stk600_xprog_command(const PROGRAMMER *pgm, unsigned char *b,
   return rv;
 }
 
-static void stk600_xprog_disable(const PROGRAMMER *pgm);
-
-/*
- * STK600 UPDI (XPROG mode 3)
- *
- * Not in AVR079. Based on the STK600 firmware's XPROG command handler
- * (xprog.c/xprog.h, courtesy of Microchip) and a USB capture of Microchip
- * Studio 7 reading an ATtiny3217 signature with firmware 2.45:
- *
- *   CMD_XPROG_SETMODE(UPDI), CMD_SET_PARAMETER(PARAM_RESET_POLARITY, 1),
- *   XPRG_CMD_ENTER_PROGMODE, then XPRG_CMD_SET_PARAM NVMCMD_ADDRX (0x1000),
- *   FLPAGESIZE and EEPPAGESIZE (2 bytes each, big endian), then
- *   XPRG_CMD_READ_MEM with memory type 0 at UPDI data space addresses
- *
- * SETMODE(UPDI) clears the HV activation and chip-erase-to-enter options, so
- * these are set between SETMODE and ENTER_PROGMODE. Memory types for writes
- * are not yet confirmed by a capture.
- */
-static int stk600_updi_setparam(const PROGRAMMER *pgm, unsigned char param, unsigned int value, int size,
-  const char *name) {
+static int stk600_updi_setparm(const PROGRAMMER *pgm, unsigned char param, unsigned int value, int size, const char *name) {
 
   unsigned char buf[4];
 
@@ -4257,7 +4237,6 @@ static int stk600_updi_setparam(const PROGRAMMER *pgm, unsigned char param, unsi
   return 0;
 }
 
-// SETMODE(UPDI) and settings that Studio makes before ENTER_PROGMODE
 static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
   unsigned char buf[2];
 
@@ -4274,14 +4253,13 @@ static int stk600_updi_setup(const PROGRAMMER *pgm, int chip_erase_to_enter) {
     return -1;
   }
 
-  if(my.updi_hv) {
+  if(my.use_hvupdi) {
     pmsg_notice("requesting 12 V UPDI activation\n");
-    if(stk600_updi_setparam(pgm, XPRG_PARAM_12V_UPDI_ACTIVATION, 1, 1, "XPRG_PARAM_12V_UPDI_ACTIVATION") < 0)
+    if(stk600_updi_setparm(pgm, XPRG_PARAM_12V_UPDI_ACTIVATION, 1, 1, "XPRG_PARAM_12V_UPDI_ACTIVATION") < 0)
       return -1;
   }
 
-  if(chip_erase_to_enter &&
-    stk600_updi_setparam(pgm, XPRG_PARAM_CHIP_ERASE_TO_ENTER, 1, 1, "XPRG_PARAM_CHIP_ERASE_TO_ENTER") < 0)
+  if(chip_erase_to_enter && stk600_updi_setparm(pgm, XPRG_PARAM_CHIP_ERASE_TO_ENTER, 1, 1, "XPRG_PARAM_CHIP_ERASE_TO_ENTER") < 0)
     return -1;
 
   return 0;
@@ -4347,9 +4325,9 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
 
   my.updi_locked = false;
 
-  if(stk600_updi_setparam(pgm, XPRG_PARAM_NVMCMD_ADDRX, p->nvm_base, 2, "XPRG_PARAM_NVMCMD_ADDRX") < 0 ||
-    stk600_updi_setparam(pgm, XPRG_PARAM_FLPAGESIZE, fl->page_size, 2, "XPRG_PARAM_FLPAGESIZE") < 0 ||
-    (ee && stk600_updi_setparam(pgm, XPRG_PARAM_EEPPAGESIZE, ee->page_size, 2, "XPRG_PARAM_EEPPAGESIZE") < 0))
+  if(stk600_updi_setparm(pgm, XPRG_PARAM_NVMCMD_ADDRX, p->nvm_base, 2, "XPRG_PARAM_NVMCMD_ADDRX") < 0 ||
+    stk600_updi_setparm(pgm, XPRG_PARAM_FLPAGESIZE, fl->page_size, 2, "XPRG_PARAM_FLPAGESIZE") < 0 ||
+    (ee && stk600_updi_setparm(pgm, XPRG_PARAM_EEPPAGESIZE, ee->page_size, 2, "XPRG_PARAM_EEPPAGESIZE") < 0))
     return -1;
 
   if(pgm->read_sib) {
