@@ -4364,8 +4364,8 @@ static int stk600_updi_unlock(const PROGRAMMER *pgm, const AVRPART *p) {
   pmsg_notice("entering UPDI programming mode with chip erase to unlock device\n");
   if(stk600_updi_enter_progmode(pgm, 1) < 0)
     return -1;
-  stk600_xprog_disable(pgm);
   my.updi_locked = false;
+  stk600_xprog_disable(pgm);
 
   return 0;
 }
@@ -4472,6 +4472,9 @@ static unsigned char stk600_xprog_mtype(const PROGRAMMER *pgm, unsigned long add
 
 static void stk600_xprog_disable(const PROGRAMMER *pgm) {
   unsigned char buf[2];
+
+  if(my.updi_locked)
+    return;
 
   buf[0] = XPRG_CMD_LEAVE_PROGMODE;
   if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
