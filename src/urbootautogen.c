@@ -106,6 +106,7 @@ static void autogen_help(const Avrintel *up) {
     );
   if(part && part->n_page_erase <= 1) // Not ATtiny441/841/1634/1634R
     msg_error("%s",
+    "               u0  Bootloader does not read flash for flash page writes\n"
     "               u1  Generate bootloader that skips redundant flash page writes\n"
     "               u2  ... and skips redundant flash page erases during emulated CE\n"
     "               u3  ... and skips not needed flash page erases during page write\n"
@@ -698,7 +699,7 @@ static char *urboot_filename(const Urbootparams *ppp, const char *ext) {
     strcpy((p+=strlen(p)), ppp->lednop? "_lednop": "_no-led");
 
   if(ppp->ut) {
-    if(!ppp->ut->features && !ppp->ut->update_level)
+    if(ppp->ut->features == URFEATURE_U0)
       strcpy((p+=strlen(p)), "_min");
     if(ppp->ut->features & URFEATURE_EE)
       strcpy((p+=strlen(p)), "_ee");
@@ -855,6 +856,8 @@ static const char *ccselection(int dfeat, int ulevel) {
     strcpy((p+=strlen(p)), "_ee");
   if(dfeat & URFEATURE_CE)
     strcpy((p+=strlen(p)), "_ce");
+  if(dfeat & URFEATURE_U0)
+    strcpy((p+=strlen(p)), "_u0");
   if(dfeat & URFEATURE_U4)
     strcpy((p+=strlen(p)), "_u4");
   else if(ulevel)
@@ -878,7 +881,7 @@ static int urmatch(Urboot_template *ut, int req_feats, int req_ulevel) {
     rf &= ~URFEATURE_PR;
   if(rf != uf)
     return 0;
-  return ru == 0 || ru == 4? 1: ut->update_level == ru;
+  return ru <= 0 || ru == 4? 1: ut->update_level == ru;
 }
 
 static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *ppp, int silent) {
@@ -892,6 +895,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
   ppp->rx = ppp->tx = PNA;      // Invalidate rx/tx pins
   ppp->cs = PNA;                // Invalidate cs pin
   ppp->led = PNA;               // Invalidate led pin
+  ppp->req_ulevel = -1;         // Not requested a specific level
   ppp->savefmt = FMT_IHXC;      // Saved file defaults to Intel Hex with comments
 
   if((idx = upidxmcuid(part->mcuid)) < 0)
@@ -1221,6 +1225,8 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
   if(ppp->req_ulevel == 4)
     ppp->req_feats |= URFEATURE_U4;
+  else if(ppp->req_ulevel == 0)
+    ppp->req_feats |= URFEATURE_U0;
 
   if(ppp->req_feats & URFEATURE_HW)
     ppp->req_feats &= ~URFEATURE_PR;
@@ -1393,7 +1399,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
   if(ppp->list && !silent) {
     size_t maxtype = 0, maxver = 14, maxuse = 3;
-    int add[32] = { 0 }, maxd = 0, addone = 0, alldiff = 0;
+    int add[64] = { 0 }, maxd = 0, addone = 0, alldiff = 0;
     int sw=0, se=0, sU=0, sd=0, sj=0, sh=0, sP=0, sr=0, sa=0, sc=0, sp=0, sm=0;
 
     for(int n = 0; n < nut; n++) {
@@ -1404,7 +1410,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
         maxver = strlen(urlist[n]->urversion);
       if(urlist[n]->usage > 999)
         maxuse = 4 + (urlist[n]->usage > 9999);
-      int fdiff = (ppp->req_feats ^ urlist[n]->features) & 31;
+      int fdiff = (ppp->req_feats ^ urlist[n]->features) & 63;
       if((int) bitcount(fdiff) > maxd)
         maxd = bitcount(fdiff);
       if(add[fdiff]++)
@@ -1437,7 +1443,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       ppp->ut = urlist[n];
       char *p = urboot_filename(ppp, ".hex");
       char *t = ppp->vectorstr && !(urlist[n]->features & URFEATURE_HW)? "vector": urlist[n]->type;
-      int fdiff = (ppp->req_feats ^ urlist[n]->features) & 31;
+      int fdiff = (ppp->req_feats ^ urlist[n]->features) & 63;
       term_out("%*.*s %c%3d %*d %*s %-*s %s\n",
         maxd, maxd, ccselection(fdiff, add[fdiff] > 1? urlist[n]->update_level: 0),
         use != urlist[n]->usage? '*': ' ', urlist[n]->size,
@@ -1501,6 +1507,8 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
           term_out("  _ee Bootloader must handle EEPROM r/w\n");
         if(alldiff & URFEATURE_CE)
           term_out("  _ce Bootloader must handle Chip Erase commands\n");
+        if(alldiff & URFEATURE_U0)
+          term_out("  _u0  Bootloader does not read flash for flash page writes\n");
         if(alldiff & URFEATURE_U4)
           term_out(
             "  _u1  Bootloader skips redundant flash page writes\n"
