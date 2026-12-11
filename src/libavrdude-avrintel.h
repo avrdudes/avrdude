@@ -11,8 +11,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.57
- * 25.10.2026
+ * v 1.58
+ * 10.12.2026
  *
  */
 
@@ -1006,420 +1006,420 @@ extern const Avrintel uP_table[431];
 
 // Suggested vector bootloader interrupt: first unused vector or slot just above vector table
 
-#define vbu_attiny4          10
-#define vbu_attiny5          11
-#define vbu_attiny9          10
-#define vbu_attiny10         11
-#define vbu_attiny20         17
-#define vbu_attiny40         18
-#define vbu_attiny102        16
-#define vbu_attiny104        16
-#define vbu_at90s1200         4
-#define vbu_at90s2313        11
-#define vbu_at90s2323         3
-#define vbu_at90s2333        14
-#define vbu_at90s2343         3
-#define vbu_at90s4414        13
-#define vbu_at90s4433        14
-#define vbu_at90s4434        17
-#define vbu_at90s8515        13
-#define vbu_at90s8535        17
-#define vbu_at90can32        37
-#define vbu_at90can64        37
-#define vbu_at90can128       37
-#define vbu_at90pwm1         14
-#define vbu_at90pwm81        20
-#define vbu_at90pwm161       20
-#define vbu_at90pwm2         14
-#define vbu_at90pwm2b        14
-#define vbu_at90pwm216       14
-#define vbu_at90pwm3         14
-#define vbu_at90pwm3b        14
-#define vbu_at90pwm316       14
-#define vbu_at90usb82        29
-#define vbu_at90usb162       29
-#define vbu_at90usb646       38
-#define vbu_at90usb1286      38
-#define vbu_at90usb647       38
-#define vbu_at90usb1287      38
-#define vbu_at90scr100       24
-#define vbu_at90scr100h      24
-#define vbu_at86rf401         3
-#define vbu_attiny11          5
-#define vbu_attiny12          6
-#define vbu_attiny22          3
-#define vbu_attiny13         10
-#define vbu_attiny13a        10
-#define vbu_attiny43u        16
-#define vbu_attiny24         17
-#define vbu_attiny24a        17
-#define vbu_attiny44         17
-#define vbu_attiny44a        17
-#define vbu_attiny84         17
-#define vbu_attiny84a        17
-#define vbu_attiny15          9
-#define vbu_attiny25         15
-#define vbu_attiny45         15
-#define vbu_attiny85         15
-#define vbu_attiny26         12
-#define vbu_attiny87         20
-#define vbu_attiny167        20
-#define vbu_attiny28          6
-#define vbu_attiny48         20
-#define vbu_attiny88         20
-#define vbu_attiny828        26
-#define vbu_attiny828r       26
-#define vbu_attiny1634       28
-#define vbu_attiny1634r      28
-#define vbu_attiny441        30
-#define vbu_attiny841        30
-#define vbu_attiny261        19
-#define vbu_attiny261a       19
-#define vbu_attiny461        19
-#define vbu_attiny461a       19
-#define vbu_attiny861        19
-#define vbu_attiny861a       19
-#define vbu_attiny2313       19
-#define vbu_attiny2313a      21
-#define vbu_attiny4313       21
-#define vbu_atmega8          19
-#define vbu_atmega8a         19
-#define vbu_atmega16         21
-#define vbu_atmega16a        21
-#define vbu_atmega32         21
-#define vbu_atmega32a        21
-#define vbu_atmega64         35
-#define vbu_atmega64a        35
-#define vbu_atmega128        35
-#define vbu_atmega128a       35
-#define vbu_atmegas128       35
-#define vbu_atmega640        57
-#define vbu_atmega1280       57
-#define vbu_atmega2560       57
-#define vbu_atmega32c1       31
-#define vbu_atmega64c1       31
-#define vbu_atmega16m1       31
-#define vbu_atmega32m1       31
-#define vbu_atmega64m1       31
-#define vbu_atmegas64m1      31
-#define vbu_atmega128rfa1    51
-#define vbu_atmega64rfr2     51
-#define vbu_atmega128rfr2    51
-#define vbu_atmega256rfr2    51
-#define vbu_atmega8u2        29
-#define vbu_atmega16u2       29
-#define vbu_atmega32u2       29
-#define vbu_atmega16u4        5
-#define vbu_atmega32u4        5
-#define vbu_atmega32u6       38
-#define vbu_atmega161        21
-#define vbu_atmega1281       51
-#define vbu_atmega2561       51
-#define vbu_atmega162        28
-#define vbu_atmega163        18
-#define vbu_atmega323        21
-#define vbu_atmega164a       31
-#define vbu_atmega164p       31
-#define vbu_atmega164pa      31
-#define vbu_atmega324a       31
-#define vbu_atmega324p       31
-#define vbu_atmega324pa      31
-#define vbu_atmega644        28
-#define vbu_atmega644a       31
-#define vbu_atmega644p       31
-#define vbu_atmega644pa      31
-#define vbu_atmega1284       35
-#define vbu_atmega1284p      35
-#define vbu_atmega324pb      51
-#define vbu_atmega644rfr2    51
-#define vbu_atmega1284rfr2   51
-#define vbu_atmega2564rfr2   51
-#define vbu_atmega165        22
-#define vbu_atmega165a       22
-#define vbu_atmega165p       22
-#define vbu_atmega165pa      22
-#define vbu_atmega325        22
-#define vbu_atmega325a       22
-#define vbu_atmega325p       22
-#define vbu_atmega325pa      22
-#define vbu_atmega645        22
-#define vbu_atmega645a       22
-#define vbu_atmega645p       22
-#define vbu_atmega3250       22
-#define vbu_atmega3250a      22
-#define vbu_atmega3250p      22
-#define vbu_atmega3250pa     22
-#define vbu_atmega6450       22
-#define vbu_atmega6450a      22
-#define vbu_atmega6450p      22
-#define vbu_atmega8515       17
-#define vbu_atmega8535       21
-#define vbu_atmega48         26
-#define vbu_atmega48a        26
-#define vbu_atmega48p        26
-#define vbu_atmega48pa       26
-#define vbu_atmega88         26
-#define vbu_atmega88a        26
-#define vbu_atmega88p        26
-#define vbu_atmega88pa       26
-#define vbu_atmega168        26
-#define vbu_atmega168a       26
-#define vbu_atmega168p       26
-#define vbu_atmega168pa      26
-#define vbu_atmega328        26
-#define vbu_atmega328p       26
-#define vbu_atmega48pb       27
-#define vbu_atmega88pb       27
-#define vbu_atmega168pb      27
-#define vbu_atmega328pb      45
-#define vbu_atmega169        23
-#define vbu_atmega169a       23
-#define vbu_atmega169p       23
-#define vbu_atmega169pa      23
-#define vbu_atmega329        23
-#define vbu_atmega329a       23
-#define vbu_atmega329p       23
-#define vbu_atmega329pa      23
-#define vbu_atmega649        23
-#define vbu_atmega649a       23
-#define vbu_atmega649p       23
-#define vbu_atmega3290       25
-#define vbu_atmega3290a      25
-#define vbu_atmega3290p      25
-#define vbu_atmega3290pa     25
-#define vbu_atmega6490       25
-#define vbu_atmega6490a      25
-#define vbu_atmega6490p      25
-#define vbu_lgt8f88p         26
-#define vbu_lgt8f168p        26
-#define vbu_lgt8f328p        26
-#define vbu_atmega103        24
-#define vbu_atmega103comp    24
-#define vbu_atmega8hva       21
-#define vbu_atmega16hva      21
-#define vbu_atmega16hva2     22
-#define vbu_atmega16hvb      29
-#define vbu_atmega16hvbrevb  29
-#define vbu_atmega32hvb      29
-#define vbu_atmega32hvbrevb  29
-#define vbu_atmega64hve      25
-#define vbu_atmega32hve2     25
-#define vbu_atmega64hve2     25
-#define vbu_atmega406        23
-#define vbu_ata5272          17
-#define vbu_ata5505          20
-#define vbu_ata5700m322      51
-#define vbu_ata5702m322      51
-#define vbu_ata5781          42
-#define vbu_ata5782          42
-#define vbu_ata5783          42
-#define vbu_ata5787          44
-#define vbu_ata5790          30
-#define vbu_ata5790n         31
-#define vbu_ata5791          31
-#define vbu_ata5795          23
-#define vbu_ata5831          42
-#define vbu_ata5832          42
-#define vbu_ata5833          42
-#define vbu_ata5835          44
-#define vbu_ata6285          27
-#define vbu_ata6286          27
-#define vbu_ata6289          27
-#define vbu_ata6612c         26
-#define vbu_ata6613c         26
-#define vbu_ata6614q         26
-#define vbu_ata6616c         20
-#define vbu_ata6617c         20
-#define vbu_ata664251        20
-#define vbu_ata8210          42
-#define vbu_ata8215          42
-#define vbu_ata8510          42
-#define vbu_ata8515          42
-#define vbu_atxmega64a1     102
-#define vbu_atxmega128a1    102
-#define vbu_atxmega128a1revd 102
-#define vbu_atxmega64a1u    102
-#define vbu_atxmega128a1u   102
-#define vbu_atxmega64a3      75
-#define vbu_atxmega128a3     75
-#define vbu_atxmega192a3     75
-#define vbu_atxmega256a3     75
-#define vbu_atxmega256a3b    57
-#define vbu_atxmega64a3u     75
-#define vbu_atxmega128a3u    75
-#define vbu_atxmega192a3u    75
-#define vbu_atxmega256a3bu   57
-#define vbu_atxmega256a3u    75
-#define vbu_atxmega16a4      36
-#define vbu_atxmega32a4      36
-#define vbu_atxmega16a4u     36
-#define vbu_atxmega32a4u     36
-#define vbu_atxmega64a4u     36
-#define vbu_atxmega128a4u    36
-#define vbu_atxmega64b1       8
-#define vbu_atxmega128b1      8
-#define vbu_atxmega64b3       8
-#define vbu_atxmega128b3      8
-#define vbu_atxmega32c3       6
-#define vbu_atxmega64c3       6
-#define vbu_atxmega128c3      6
-#define vbu_atxmega192c3      6
-#define vbu_atxmega256c3      6
-#define vbu_atxmega384c3      8
-#define vbu_atxmega16c4       6
-#define vbu_atxmega32c4       6
-#define vbu_atxmega32d3       6
-#define vbu_atxmega64d3       6
-#define vbu_atxmega128d3      6
-#define vbu_atxmega192d3      6
-#define vbu_atxmega256d3      6
-#define vbu_atxmega384d3      6
-#define vbu_atxmega16d4       6
-#define vbu_atxmega32d4       6
-#define vbu_atxmega64d4       6
-#define vbu_atxmega128d4      6
-#define vbu_atxmega8e5       43
-#define vbu_atxmega16e5      43
-#define vbu_atxmega32e5      43
-#define vbu_attiny202         4
-#define vbu_attiny204         5
-#define vbu_attiny402         4
-#define vbu_attiny404         5
-#define vbu_attiny406        14
-#define vbu_attiny804        14
-#define vbu_attiny806        14
-#define vbu_attiny807        14
-#define vbu_attiny1604       14
-#define vbu_attiny1606       14
-#define vbu_attiny1607       14
-#define vbu_attiny212         4
-#define vbu_attiny214         5
-#define vbu_attiny412         4
-#define vbu_attiny414         5
-#define vbu_attiny416        26
-#define vbu_attiny416auto    26
-#define vbu_attiny417        26
-#define vbu_attiny417auto    26
-#define vbu_attiny814         5
-#define vbu_attiny814auto     5
-#define vbu_attiny816        26
-#define vbu_attiny816auto    26
-#define vbu_attiny817        26
-#define vbu_attiny817auto    26
-#define vbu_attiny1614        5
-#define vbu_attiny1614auto    5
-#define vbu_attiny1616       31
-#define vbu_attiny1616auto   31
-#define vbu_attiny1617       31
-#define vbu_attiny1617auto   31
-#define vbu_attiny3214       31
-#define vbu_attiny3216       31
-#define vbu_attiny3216auto   31
-#define vbu_attiny3217       31
-#define vbu_attiny3217auto   31
-#define vbu_attiny424        30
-#define vbu_attiny426        30
-#define vbu_attiny427        30
-#define vbu_attiny824        30
-#define vbu_attiny826        30
-#define vbu_attiny827        30
-#define vbu_attiny1624       30
-#define vbu_attiny1626       30
-#define vbu_attiny1627       30
-#define vbu_attiny3224       30
-#define vbu_attiny3226       30
-#define vbu_attiny3227       30
-#define vbu_atmega808        36
-#define vbu_atmega809        40
-#define vbu_atmega1608       36
-#define vbu_atmega1609       40
-#define vbu_atmega3208       36
-#define vbu_atmega3209       40
-#define vbu_atmega4808       36
-#define vbu_atmega4809       40
-#define vbu_avr32da28        41
-#define vbu_avr32da28s       41
-#define vbu_avr32da32        41
-#define vbu_avr32da32s       41
-#define vbu_avr32da48        58
-#define vbu_avr32da48s       58
-#define vbu_avr64da28        41
-#define vbu_avr64da28s       41
-#define vbu_avr64da32        41
-#define vbu_avr64da32s       41
-#define vbu_avr64da48        58
-#define vbu_avr64da48s       58
-#define vbu_avr64da64        64
-#define vbu_avr64da64s       64
-#define vbu_avr128da28       41
-#define vbu_avr128da28s      41
-#define vbu_avr128da32       41
-#define vbu_avr128da32s      41
-#define vbu_avr128da48       58
-#define vbu_avr128da48s      58
-#define vbu_avr128da64       64
-#define vbu_avr128da64s      64
-#define vbu_avr32db28        42
-#define vbu_avr32db32        44
-#define vbu_avr32db48        59
-#define vbu_avr64db28        42
-#define vbu_avr64db32        44
-#define vbu_avr64db48        59
-#define vbu_avr64db64        65
-#define vbu_avr128db28       42
-#define vbu_avr128db32       44
-#define vbu_avr128db48       59
-#define vbu_avr128db64       65
-#define vbu_avr16dd14        30
-#define vbu_avr16dd20        30
-#define vbu_avr16dd28        36
-#define vbu_avr16dd32        36
-#define vbu_avr32dd14        30
-#define vbu_avr32dd20        30
-#define vbu_avr32dd28        36
-#define vbu_avr32dd32        36
-#define vbu_avr64dd14        30
-#define vbu_avr64dd20        30
-#define vbu_avr64dd28        36
-#define vbu_avr64dd32        36
-#define vbu_avr16du14        34
-#define vbu_avr16du20        34
-#define vbu_avr16du28        34
-#define vbu_avr16du32        34
-#define vbu_avr32du14        34
-#define vbu_avr32du20        34
-#define vbu_avr32du28        34
-#define vbu_avr32du32        34
-#define vbu_avr64du28        34
-#define vbu_avr64du32        34
-#define vbu_avr16ea28        43
-#define vbu_avr16ea32        43
-#define vbu_avr16ea48        45
-#define vbu_avr32ea28        43
-#define vbu_avr32ea32        43
-#define vbu_avr32ea48        45
-#define vbu_avr64ea28        43
-#define vbu_avr64ea32        43
-#define vbu_avr64ea48        45
-#define vbu_avr16eb14        31
-#define vbu_avr16eb20        31
-#define vbu_avr16eb28        31
-#define vbu_avr16eb32        31
-#define vbu_avr32eb14        31
-#define vbu_avr32eb20        31
-#define vbu_avr32eb28        31
-#define vbu_avr32eb32        31
-#define vbu_avr16la14        29
-#define vbu_avr16la20        29
-#define vbu_avr16la28        29
-#define vbu_avr16la32        29
-#define vbu_avr32la14        29
-#define vbu_avr32la20        29
-#define vbu_avr32la28        29
-#define vbu_avr32la32        29
-#define vbu_avr32sd20        50
-#define vbu_avr32sd28        54
-#define vbu_avr32sd32        56
+#define vbu_attiny4          10 // Additional vector
+#define vbu_attiny5          11 // Additional vector
+#define vbu_attiny9          10 // Additional vector
+#define vbu_attiny10         11 // Additional vector
+#define vbu_attiny20         17 // Additional vector
+#define vbu_attiny40         18 // Additional vector
+#define vbu_attiny102        16 // Additional vector
+#define vbu_attiny104        16 // Additional vector
+#define vbu_at90s1200         4 // Additional vector
+#define vbu_at90s2313        11 // Additional vector
+#define vbu_at90s2323         3 // Additional vector
+#define vbu_at90s2333        14 // Additional vector
+#define vbu_at90s2343         3 // Additional vector
+#define vbu_at90s4414        13 // Additional vector
+#define vbu_at90s4433        14 // Additional vector
+#define vbu_at90s4434        17 // Additional vector
+#define vbu_at90s8515        13 // Additional vector
+#define vbu_at90s8535        17 // Additional vector
+#define vbu_at90can32        37 // Additional vector
+#define vbu_at90can64        37 // Additional vector
+#define vbu_at90can128       37 // Additional vector
+#define vbu_at90pwm1         14 // Unused vector
+#define vbu_at90pwm81        20 // Additional vector
+#define vbu_at90pwm161       20 // Additional vector
+#define vbu_at90pwm2         14 // Unused vector
+#define vbu_at90pwm2b        14 // Unused vector
+#define vbu_at90pwm216       14 // Unused vector
+#define vbu_at90pwm3         14 // Unused vector
+#define vbu_at90pwm3b        14 // Unused vector
+#define vbu_at90pwm316       14 // Unused vector
+#define vbu_at90usb82        29 // Additional vector
+#define vbu_at90usb162       29 // Additional vector
+#define vbu_at90usb646       38 // Additional vector
+#define vbu_at90usb1286      38 // Additional vector
+#define vbu_at90usb647       38 // Additional vector
+#define vbu_at90usb1287      38 // Additional vector
+#define vbu_at90scr100       24 // Unused vector
+#define vbu_at90scr100h      24 // Unused vector
+#define vbu_at86rf401         3 // Additional vector
+#define vbu_attiny11          5 // Additional vector
+#define vbu_attiny12          6 // Additional vector
+#define vbu_attiny22          3 // Additional vector
+#define vbu_attiny13         10 // Additional vector
+#define vbu_attiny13a        10 // Additional vector
+#define vbu_attiny43u        16 // Additional vector
+#define vbu_attiny24         17 // Additional vector
+#define vbu_attiny24a        17 // Additional vector
+#define vbu_attiny44         17 // Additional vector
+#define vbu_attiny44a        17 // Additional vector
+#define vbu_attiny84         17 // Additional vector
+#define vbu_attiny84a        17 // Additional vector
+#define vbu_attiny15          9 // Additional vector
+#define vbu_attiny25         15 // Additional vector
+#define vbu_attiny45         15 // Additional vector
+#define vbu_attiny85         15 // Additional vector
+#define vbu_attiny26         12 // Additional vector
+#define vbu_attiny87         20 // Additional vector
+#define vbu_attiny167        20 // Additional vector
+#define vbu_attiny28          6 // Additional vector
+#define vbu_attiny48         20 // Additional vector
+#define vbu_attiny88         20 // Additional vector
+#define vbu_attiny828        26 // Additional vector
+#define vbu_attiny828r       26 // Additional vector
+#define vbu_attiny1634       28 // Additional vector
+#define vbu_attiny1634r      28 // Additional vector
+#define vbu_attiny441        30 // Additional vector
+#define vbu_attiny841        30 // Additional vector
+#define vbu_attiny261        19 // Additional vector
+#define vbu_attiny261a       19 // Additional vector
+#define vbu_attiny461        19 // Additional vector
+#define vbu_attiny461a       19 // Additional vector
+#define vbu_attiny861        19 // Additional vector
+#define vbu_attiny861a       19 // Additional vector
+#define vbu_attiny2313       19 // Additional vector
+#define vbu_attiny2313a      21 // Additional vector
+#define vbu_attiny4313       21 // Additional vector
+#define vbu_atmega8          19 // Additional vector
+#define vbu_atmega8a         19 // Additional vector
+#define vbu_atmega16         21 // Additional vector
+#define vbu_atmega16a        21 // Additional vector
+#define vbu_atmega32         21 // Additional vector
+#define vbu_atmega32a        21 // Additional vector
+#define vbu_atmega64         35 // Additional vector
+#define vbu_atmega64a        35 // Additional vector
+#define vbu_atmega128        35 // Additional vector
+#define vbu_atmega128a       35 // Additional vector
+#define vbu_atmegas128       35 // Additional vector
+#define vbu_atmega640        57 // Additional vector
+#define vbu_atmega1280       57 // Additional vector
+#define vbu_atmega2560       57 // Additional vector
+#define vbu_atmega32c1       31 // Additional vector
+#define vbu_atmega64c1       31 // Additional vector
+#define vbu_atmega16m1       31 // Additional vector
+#define vbu_atmega32m1       31 // Additional vector
+#define vbu_atmega64m1       31 // Additional vector
+#define vbu_atmegas64m1      31 // Additional vector
+#define vbu_atmega128rfa1    51 // Unused vector
+#define vbu_atmega64rfr2     51 // Unused vector
+#define vbu_atmega128rfr2    51 // Unused vector
+#define vbu_atmega256rfr2    51 // Unused vector
+#define vbu_atmega8u2        29 // Additional vector
+#define vbu_atmega16u2       29 // Additional vector
+#define vbu_atmega32u2       29 // Additional vector
+#define vbu_atmega16u4        5 // Unused vector
+#define vbu_atmega32u4        5 // Unused vector
+#define vbu_atmega32u6       38 // Additional vector
+#define vbu_atmega161        21 // Additional vector
+#define vbu_atmega1281       51 // Unused vector
+#define vbu_atmega2561       51 // Unused vector
+#define vbu_atmega162        28 // Additional vector
+#define vbu_atmega163        18 // Additional vector
+#define vbu_atmega323        21 // Additional vector
+#define vbu_atmega164a       31 // Additional vector
+#define vbu_atmega164p       31 // Additional vector
+#define vbu_atmega164pa      31 // Additional vector
+#define vbu_atmega324a       31 // Additional vector
+#define vbu_atmega324p       31 // Additional vector
+#define vbu_atmega324pa      31 // Additional vector
+#define vbu_atmega644        28 // Additional vector
+#define vbu_atmega644a       31 // Additional vector
+#define vbu_atmega644p       31 // Additional vector
+#define vbu_atmega644pa      31 // Additional vector
+#define vbu_atmega1284       35 // Additional vector
+#define vbu_atmega1284p      35 // Additional vector
+#define vbu_atmega324pb      51 // Additional vector
+#define vbu_atmega644rfr2    51 // Unused vector
+#define vbu_atmega1284rfr2   51 // Unused vector
+#define vbu_atmega2564rfr2   51 // Unused vector
+#define vbu_atmega165        22 // Additional vector
+#define vbu_atmega165a       22 // Additional vector
+#define vbu_atmega165p       22 // Additional vector
+#define vbu_atmega165pa      22 // Additional vector
+#define vbu_atmega325        22 // Additional vector
+#define vbu_atmega325a       22 // Additional vector
+#define vbu_atmega325p       22 // Additional vector
+#define vbu_atmega325pa      22 // Additional vector
+#define vbu_atmega645        22 // Additional vector
+#define vbu_atmega645a       22 // Additional vector
+#define vbu_atmega645p       22 // Additional vector
+#define vbu_atmega3250       22 // Unused vector
+#define vbu_atmega3250a      22 // Unused vector
+#define vbu_atmega3250p      22 // Unused vector
+#define vbu_atmega3250pa     22 // Unused vector
+#define vbu_atmega6450       22 // Unused vector
+#define vbu_atmega6450a      22 // Unused vector
+#define vbu_atmega6450p      22 // Unused vector
+#define vbu_atmega8515       17 // Additional vector
+#define vbu_atmega8535       21 // Additional vector
+#define vbu_atmega48         26 // Additional vector
+#define vbu_atmega48a        26 // Additional vector
+#define vbu_atmega48p        26 // Additional vector
+#define vbu_atmega48pa       26 // Additional vector
+#define vbu_atmega88         26 // Additional vector
+#define vbu_atmega88a        26 // Additional vector
+#define vbu_atmega88p        26 // Additional vector
+#define vbu_atmega88pa       26 // Additional vector
+#define vbu_atmega168        26 // Additional vector
+#define vbu_atmega168a       26 // Additional vector
+#define vbu_atmega168p       26 // Additional vector
+#define vbu_atmega168pa      26 // Additional vector
+#define vbu_atmega328        26 // Additional vector
+#define vbu_atmega328p       26 // Additional vector
+#define vbu_atmega48pb       27 // Additional vector
+#define vbu_atmega88pb       27 // Additional vector
+#define vbu_atmega168pb      27 // Additional vector
+#define vbu_atmega328pb      45 // Additional vector
+#define vbu_atmega169        23 // Additional vector
+#define vbu_atmega169a       23 // Additional vector
+#define vbu_atmega169p       23 // Additional vector
+#define vbu_atmega169pa      23 // Additional vector
+#define vbu_atmega329        23 // Additional vector
+#define vbu_atmega329a       23 // Additional vector
+#define vbu_atmega329p       23 // Additional vector
+#define vbu_atmega329pa      23 // Additional vector
+#define vbu_atmega649        23 // Additional vector
+#define vbu_atmega649a       23 // Additional vector
+#define vbu_atmega649p       23 // Additional vector
+#define vbu_atmega3290       25 // Additional vector
+#define vbu_atmega3290a      25 // Additional vector
+#define vbu_atmega3290p      25 // Additional vector
+#define vbu_atmega3290pa     25 // Additional vector
+#define vbu_atmega6490       25 // Additional vector
+#define vbu_atmega6490a      25 // Additional vector
+#define vbu_atmega6490p      25 // Additional vector
+#define vbu_lgt8f88p         26 // Additional vector
+#define vbu_lgt8f168p        26 // Additional vector
+#define vbu_lgt8f328p        26 // Additional vector
+#define vbu_atmega103        24 // Additional vector
+#define vbu_atmega103comp    24 // Additional vector
+#define vbu_atmega8hva       21 // Additional vector
+#define vbu_atmega16hva      21 // Additional vector
+#define vbu_atmega16hva2     22 // Additional vector
+#define vbu_atmega16hvb      29 // Additional vector
+#define vbu_atmega16hvbrevb  29 // Additional vector
+#define vbu_atmega32hvb      29 // Additional vector
+#define vbu_atmega32hvbrevb  29 // Additional vector
+#define vbu_atmega64hve      25 // Additional vector
+#define vbu_atmega32hve2     25 // Additional vector
+#define vbu_atmega64hve2     25 // Additional vector
+#define vbu_atmega406        23 // Additional vector
+#define vbu_ata5272          17 // Unused vector
+#define vbu_ata5505          20 // Additional vector
+#define vbu_ata5700m322      51 // Additional vector
+#define vbu_ata5702m322      51 // Additional vector
+#define vbu_ata5781          42 // Additional vector
+#define vbu_ata5782          42 // Additional vector
+#define vbu_ata5783          42 // Additional vector
+#define vbu_ata5787          44 // Additional vector
+#define vbu_ata5790          30 // Additional vector
+#define vbu_ata5790n         31 // Additional vector
+#define vbu_ata5791          31 // Additional vector
+#define vbu_ata5795          23 // Additional vector
+#define vbu_ata5831          42 // Additional vector
+#define vbu_ata5832          42 // Additional vector
+#define vbu_ata5833          42 // Additional vector
+#define vbu_ata5835          44 // Additional vector
+#define vbu_ata6285          27 // Additional vector
+#define vbu_ata6286          27 // Additional vector
+#define vbu_ata6289          27 // Additional vector
+#define vbu_ata6612c         26 // Additional vector
+#define vbu_ata6613c         26 // Additional vector
+#define vbu_ata6614q         26 // Additional vector
+#define vbu_ata6616c         20 // Additional vector
+#define vbu_ata6617c         20 // Additional vector
+#define vbu_ata664251        20 // Additional vector
+#define vbu_ata8210          42 // Additional vector
+#define vbu_ata8215          42 // Additional vector
+#define vbu_ata8510          42 // Additional vector
+#define vbu_ata8515          42 // Additional vector
+#define vbu_atxmega64a1     102 // Unused vector
+#define vbu_atxmega128a1    102 // Unused vector
+#define vbu_atxmega128a1revd 102 // Unused vector
+#define vbu_atxmega64a1u    102 // Unused vector
+#define vbu_atxmega128a1u   102 // Unused vector
+#define vbu_atxmega64a3      75 // Unused vector
+#define vbu_atxmega128a3     75 // Unused vector
+#define vbu_atxmega192a3     75 // Unused vector
+#define vbu_atxmega256a3     75 // Unused vector
+#define vbu_atxmega256a3b    57 // Unused vector
+#define vbu_atxmega64a3u     75 // Unused vector
+#define vbu_atxmega128a3u    75 // Unused vector
+#define vbu_atxmega192a3u    75 // Unused vector
+#define vbu_atxmega256a3bu   57 // Unused vector
+#define vbu_atxmega256a3u    75 // Unused vector
+#define vbu_atxmega16a4      36 // Unused vector
+#define vbu_atxmega32a4      36 // Unused vector
+#define vbu_atxmega16a4u     36 // Unused vector
+#define vbu_atxmega32a4u     36 // Unused vector
+#define vbu_atxmega64a4u     36 // Unused vector
+#define vbu_atxmega128a4u    36 // Unused vector
+#define vbu_atxmega64b1       8 // Unused vector
+#define vbu_atxmega128b1      8 // Unused vector
+#define vbu_atxmega64b3       8 // Unused vector
+#define vbu_atxmega128b3      8 // Unused vector
+#define vbu_atxmega32c3       6 // Unused vector
+#define vbu_atxmega64c3       6 // Unused vector
+#define vbu_atxmega128c3      6 // Unused vector
+#define vbu_atxmega192c3      6 // Unused vector
+#define vbu_atxmega256c3      6 // Unused vector
+#define vbu_atxmega384c3      8 // Unused vector
+#define vbu_atxmega16c4       6 // Unused vector
+#define vbu_atxmega32c4       6 // Unused vector
+#define vbu_atxmega32d3       6 // Unused vector
+#define vbu_atxmega64d3       6 // Unused vector
+#define vbu_atxmega128d3      6 // Unused vector
+#define vbu_atxmega192d3      6 // Unused vector
+#define vbu_atxmega256d3      6 // Unused vector
+#define vbu_atxmega384d3      6 // Unused vector
+#define vbu_atxmega16d4       6 // Unused vector
+#define vbu_atxmega32d4       6 // Unused vector
+#define vbu_atxmega64d4       6 // Unused vector
+#define vbu_atxmega128d4      6 // Unused vector
+#define vbu_atxmega8e5       43 // Additional vector
+#define vbu_atxmega16e5      43 // Additional vector
+#define vbu_atxmega32e5      43 // Additional vector
+#define vbu_attiny202         4 // Unused vector
+#define vbu_attiny204         5 // Unused vector
+#define vbu_attiny402         4 // Unused vector
+#define vbu_attiny404         5 // Unused vector
+#define vbu_attiny406        14 // Unused vector
+#define vbu_attiny804        14 // Unused vector
+#define vbu_attiny806        14 // Unused vector
+#define vbu_attiny807        14 // Unused vector
+#define vbu_attiny1604       14 // Unused vector
+#define vbu_attiny1606       14 // Unused vector
+#define vbu_attiny1607       14 // Unused vector
+#define vbu_attiny212         4 // Unused vector
+#define vbu_attiny214         5 // Unused vector
+#define vbu_attiny412         4 // Unused vector
+#define vbu_attiny414         5 // Unused vector
+#define vbu_attiny416        26 // Additional vector
+#define vbu_attiny416auto    26 // Additional vector
+#define vbu_attiny417        26 // Additional vector
+#define vbu_attiny417auto    26 // Additional vector
+#define vbu_attiny814         5 // Unused vector
+#define vbu_attiny814auto     5 // Unused vector
+#define vbu_attiny816        26 // Additional vector
+#define vbu_attiny816auto    26 // Additional vector
+#define vbu_attiny817        26 // Additional vector
+#define vbu_attiny817auto    26 // Additional vector
+#define vbu_attiny1614        5 // Unused vector
+#define vbu_attiny1614auto    5 // Unused vector
+#define vbu_attiny1616       31 // Additional vector
+#define vbu_attiny1616auto   31 // Additional vector
+#define vbu_attiny1617       31 // Additional vector
+#define vbu_attiny1617auto   31 // Additional vector
+#define vbu_attiny3214       31 // Additional vector
+#define vbu_attiny3216       31 // Additional vector
+#define vbu_attiny3216auto   31 // Additional vector
+#define vbu_attiny3217       31 // Additional vector
+#define vbu_attiny3217auto   31 // Additional vector
+#define vbu_attiny424        30 // Additional vector
+#define vbu_attiny426        30 // Additional vector
+#define vbu_attiny427        30 // Additional vector
+#define vbu_attiny824        30 // Additional vector
+#define vbu_attiny826        30 // Additional vector
+#define vbu_attiny827        30 // Additional vector
+#define vbu_attiny1624       30 // Additional vector
+#define vbu_attiny1626       30 // Additional vector
+#define vbu_attiny1627       30 // Additional vector
+#define vbu_attiny3224       30 // Additional vector
+#define vbu_attiny3226       30 // Additional vector
+#define vbu_attiny3227       30 // Additional vector
+#define vbu_atmega808        36 // Additional vector
+#define vbu_atmega809        40 // Additional vector
+#define vbu_atmega1608       36 // Additional vector
+#define vbu_atmega1609       40 // Additional vector
+#define vbu_atmega3208       36 // Additional vector
+#define vbu_atmega3209       40 // Additional vector
+#define vbu_atmega4808       36 // Additional vector
+#define vbu_atmega4809       40 // Additional vector
+#define vbu_avr32da28        41 // Additional vector
+#define vbu_avr32da28s       41 // Additional vector
+#define vbu_avr32da32        41 // Unused vector
+#define vbu_avr32da32s       41 // Unused vector
+#define vbu_avr32da48        58 // Unused vector
+#define vbu_avr32da48s       58 // Unused vector
+#define vbu_avr64da28        41 // Additional vector
+#define vbu_avr64da28s       41 // Additional vector
+#define vbu_avr64da32        41 // Unused vector
+#define vbu_avr64da32s       41 // Unused vector
+#define vbu_avr64da48        58 // Additional vector
+#define vbu_avr64da48s       58 // Additional vector
+#define vbu_avr64da64        64 // Additional vector
+#define vbu_avr64da64s       64 // Additional vector
+#define vbu_avr128da28       41 // Additional vector
+#define vbu_avr128da28s      41 // Additional vector
+#define vbu_avr128da32       41 // Unused vector
+#define vbu_avr128da32s      41 // Unused vector
+#define vbu_avr128da48       58 // Additional vector
+#define vbu_avr128da48s      58 // Additional vector
+#define vbu_avr128da64       64 // Additional vector
+#define vbu_avr128da64s      64 // Additional vector
+#define vbu_avr32db28        42 // Additional vector
+#define vbu_avr32db32        44 // Additional vector
+#define vbu_avr32db48        59 // Unused vector
+#define vbu_avr64db28        42 // Additional vector
+#define vbu_avr64db32        44 // Additional vector
+#define vbu_avr64db48        59 // Unused vector
+#define vbu_avr64db64        65 // Additional vector
+#define vbu_avr128db28       42 // Additional vector
+#define vbu_avr128db32       44 // Additional vector
+#define vbu_avr128db48       59 // Unused vector
+#define vbu_avr128db64       65 // Additional vector
+#define vbu_avr16dd14        30 // Unused vector
+#define vbu_avr16dd20        30 // Unused vector
+#define vbu_avr16dd28        36 // Additional vector
+#define vbu_avr16dd32        36 // Additional vector
+#define vbu_avr32dd14        30 // Unused vector
+#define vbu_avr32dd20        30 // Unused vector
+#define vbu_avr32dd28        36 // Additional vector
+#define vbu_avr32dd32        36 // Additional vector
+#define vbu_avr64dd14        30 // Unused vector
+#define vbu_avr64dd20        30 // Unused vector
+#define vbu_avr64dd28        36 // Additional vector
+#define vbu_avr64dd32        36 // Additional vector
+#define vbu_avr16du14        34 // Additional vector
+#define vbu_avr16du20        34 // Additional vector
+#define vbu_avr16du28        34 // Additional vector
+#define vbu_avr16du32        34 // Additional vector
+#define vbu_avr32du14        34 // Additional vector
+#define vbu_avr32du20        34 // Additional vector
+#define vbu_avr32du28        34 // Additional vector
+#define vbu_avr32du32        34 // Additional vector
+#define vbu_avr64du28        34 // Additional vector
+#define vbu_avr64du32        34 // Additional vector
+#define vbu_avr16ea28        43 // Additional vector
+#define vbu_avr16ea32        43 // Additional vector
+#define vbu_avr16ea48        45 // Additional vector
+#define vbu_avr32ea28        43 // Additional vector
+#define vbu_avr32ea32        43 // Additional vector
+#define vbu_avr32ea48        45 // Additional vector
+#define vbu_avr64ea28        43 // Additional vector
+#define vbu_avr64ea32        43 // Additional vector
+#define vbu_avr64ea48        45 // Additional vector
+#define vbu_avr16eb14        31 // Additional vector
+#define vbu_avr16eb20        31 // Additional vector
+#define vbu_avr16eb28        31 // Additional vector
+#define vbu_avr16eb32        31 // Additional vector
+#define vbu_avr32eb14        31 // Additional vector
+#define vbu_avr32eb20        31 // Additional vector
+#define vbu_avr32eb28        31 // Additional vector
+#define vbu_avr32eb32        31 // Additional vector
+#define vbu_avr16la14        29 // Additional vector
+#define vbu_avr16la20        29 // Additional vector
+#define vbu_avr16la28        29 // Additional vector
+#define vbu_avr16la32        29 // Additional vector
+#define vbu_avr32la14        29 // Additional vector
+#define vbu_avr32la20        29 // Additional vector
+#define vbu_avr32la28        29 // Additional vector
+#define vbu_avr32la32        29 // Additional vector
+#define vbu_avr32sd20        50 // Additional vector
+#define vbu_avr32sd28        54 // Additional vector
+#define vbu_avr32sd32        56 // Additional vector
 
 
 // Interrupt vector table interrupt names
@@ -2177,7 +2177,7 @@ extern const Configitem      cfgtab_atmega1284[14];
 
 extern const Configitem      cfgtab_atmega324pb[15];
 
-extern const Configitem      cfgtab_atmega165[15];
+extern const Configitem      cfgtab_atmega165[14];
 #define cfgtab_atmega169     cfgtab_atmega165
 
 extern const Configitem      cfgtab_atmega165a[15];

@@ -8,8 +8,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.57
- * 25.10.2026
+ * v 1.58
+ * 10.12.2026
  *
  */
 
@@ -1119,7 +1119,7 @@ const Avrintel uP_table[431] = { // Value of -1 typically means unknown
   //ATmega165        xml, avr-gcc 12.2.0, avrdude, boot size (manual) // Sources
   {"ATmega165",         95,  F_AVR8, {0x1E, 0x94, 0x07}, // ID
   /*ATmega165*/          0, 0x04000, 0x080,  4, 0x0100,       0, 0x0200,  4, 0x0100, 0x0400, // Mem
-  /*ATmega165*/          3,  1,  22, vtab_atmega165,       15, cfgtab_atmega165, // ISRs, Config
+  /*ATmega165*/          3,  1,  22, vtab_atmega165,       14, cfgtab_atmega165, // ISRs, Config
   /*ATmega165*/          0, NULL,                   1, UART_CLASSIC_2x12,  1, uarts_atmega165, // Register file, UART
   /*ATmega165*/          7, ports_at90can32, WDT_CLASSIC3}, // Ports, WDT
 
@@ -1385,7 +1385,7 @@ const Avrintel uP_table[431] = { // Value of -1 typically means unknown
   //ATmega169        xml, avr-gcc 12.2.0, avrdude, boot size (manual) // Sources
   {"ATmega169",        104,  F_AVR8, {0x1E, 0x94, 0x05}, // ID
   /*ATmega169*/          0, 0x04000, 0x080,  4, 0x0100,       0, 0x0200,  4, 0x0100, 0x0400, // Mem
-  /*ATmega169*/          3,  1,  23, vtab_atmega169,       15, cfgtab_atmega165, // ISRs, Config
+  /*ATmega169*/          3,  1,  23, vtab_atmega169,       14, cfgtab_atmega165, // ISRs, Config
   /*ATmega169*/          0, NULL,                   1, UART_CLASSIC_2x12,  1, uarts_atmega165, // Register file, UART
   /*ATmega169*/          7, ports_atmega165a, WDT_CLASSIC3}, // Ports, WDT
 
@@ -8955,21 +8955,6 @@ static const Configvalue _values_rstdisbl_attiny828[2] = {
 };
 
 /*
- * ATmega165 ATmega169 ATxmega64A1 ATxmega128A1 ATxmega128A1revD ATxmega192A1 ATxmega256A1
- * ATxmega64A1U ATxmega128A1U ATxmega64A3 ATxmega128A3 ATxmega192A3 ATxmega256A3 ATxmega256A3B
- * ATxmega64A3U ATxmega128A3U ATxmega192A3U ATxmega256A3BU ATxmega256A3U ATxmega16A4 ATxmega32A4
- * ATxmega64A4 ATxmega128A4 ATxmega16A4U ATxmega32A4U ATxmega64A4U ATxmega128A4U ATxmega64B1
- * ATxmega128B1 ATxmega64B3 ATxmega128B3 ATxmega32C3 ATxmega64C3 ATxmega128C3 ATxmega192C3
- * ATxmega256C3 ATxmega384C3 ATxmega16C4 ATxmega32C4 ATxmega32D3 ATxmega64D3 ATxmega128D3
- * ATxmega192D3 ATxmega256D3 ATxmega384D3 ATxmega16D4 ATxmega32D4 ATxmega64D4 ATxmega128D4
- * ATxmega8E5 ATxmega16E5 ATxmega32E5
- */
-static const Configvalue _values_rstdisbl_atmega165[2] = {
-  {0, "rst_disabled", "external reset disabled"},
-  {1, "rst_enabled", "external reset enabled"},
-};
-
-/*
  * ATmega165A ATmega165P ATmega165PA ATmega325 ATmega325A ATmega325P ATmega325PA ATmega645
  * ATmega645A ATmega645P ATmega3250 ATmega3250A ATmega3250P ATmega3250PA ATmega6450 ATmega6450A
  * ATmega6450P ATmega169A ATmega169P ATmega169PA ATmega329 ATmega329A ATmega329P ATmega329PA
@@ -8991,6 +8976,21 @@ static const Configvalue _values_rstdisbl_ata5781[2] = {
 static const Configvalue _values_rstdisbl_ata5787[2] = {
   {0, "gpio_warning_external_reset_disabled", "reset pin configured as GPIO (warning: external reset disabled)"},
   {1, "external_reset", "reset pin configured as external reset"},
+};
+
+/*
+ * ATxmega64A1 ATxmega128A1 ATxmega128A1revD ATxmega192A1 ATxmega256A1 ATxmega64A1U ATxmega128A1U
+ * ATxmega64A3 ATxmega128A3 ATxmega192A3 ATxmega256A3 ATxmega256A3B ATxmega64A3U ATxmega128A3U
+ * ATxmega192A3U ATxmega256A3BU ATxmega256A3U ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4
+ * ATxmega16A4U ATxmega32A4U ATxmega64A4U ATxmega128A4U ATxmega64B1 ATxmega128B1 ATxmega64B3
+ * ATxmega128B3 ATxmega32C3 ATxmega64C3 ATxmega128C3 ATxmega192C3 ATxmega256C3 ATxmega384C3
+ * ATxmega16C4 ATxmega32C4 ATxmega32D3 ATxmega64D3 ATxmega128D3 ATxmega192D3 ATxmega256D3
+ * ATxmega384D3 ATxmega16D4 ATxmega32D4 ATxmega64D4 ATxmega128D4 ATxmega8E5 ATxmega16E5
+ * ATxmega32E5
+ */
+static const Configvalue _values_rstdisbl_atxmega64a1[2] = {
+  {0, "rst_disabled", "external reset disabled"},
+  {1, "rst_enabled", "external reset enabled"},
 };
 
 /*
@@ -13347,7 +13347,7 @@ const Configitem cfgtab_atmega324pb[15] = {
 };
 
 // ATmega165 ATmega169
-const Configitem cfgtab_atmega165[15] = {
+const Configitem cfgtab_atmega165[14] = {
   {"sut_cksel", 44, _values_sut_cksel_atmega165, "lfuse", 0, 0x3f, 0, 0x22, "clock source"},
   {"ckout", 2, _values_ckout_atmega640, "lfuse", 0, 0x40, 6, 1, "clock output"},
   {"ckdiv8", 2, _values_ckdiv8_at90can32, "lfuse", 0, 0x80, 7, 0, "clock prescaled"},
@@ -13358,7 +13358,6 @@ const Configitem cfgtab_atmega165[15] = {
   {"spien", 2, _values_spien_at90s1200, "hfuse", 1, 0x20, 5, 0, "serial programming"},
   {"jtagen", 2, _values_jtagen_at90can32, "hfuse", 1, 0x40, 6, 0, "JTAG interface"},
   {"ocden", 2, _values_ocden_at90can32, "hfuse", 1, 0x80, 7, 1, "on-chip debug"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "efuse", 2, 0x01, 0, 1, "reset configuration"},
   {"bodlevel", 4, _values_bodlevel_attiny20, "efuse", 2, 0x0e, 1, 7, "brownout detection trigger level"},
   {"lb", 3, _values_lb_attiny4, "lock", 0, 0x03, 0, 3, "lock bits"},
   {"blb0", 4, _values_blb0_at90s8515comp, "lock", 0, 0x0c, 2, 3, "boot lock bits: application section"},
@@ -13921,7 +13920,7 @@ const Configitem cfgtab_atxmega64a1[16] = {
   {"jtagen", 2, _values_jtagen_at90can32, "fuse4", 4, 0x01, 0, 0, "JTAG interface"},
   {"wdlock", 2, _values_wdlock_atxmega64a1, "fuse4", 4, 0x02, 1, 1, "watchdog timer"},
   {"startuptime", 3, _values_startuptime_atxmega64a1, "fuse4", 4, 0x0c, 2, 3, "startup time"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
+  {"rstdisbl", 2, _values_rstdisbl_atxmega64a1, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
   {"bodlevel", 8, _values_bodlevel_atxmega64a1, "fuse5", 5, 0x07, 0, 7, "brownout detection trigger level"},
   {"eesave", 2, _values_eesave_at90s8515comp, "fuse5", 5, 0x08, 3, 1, "EEPROM after chip erase"},
   {"bodact", 3, _values_bodact_atxmega64a1, "fuse5", 5, 0x30, 4, 3, "brownout detection in active/idle mode"},
@@ -13945,7 +13944,7 @@ const Configitem cfgtab_atxmega64a1u[17] = {
   {"jtagen", 2, _values_jtagen_at90can32, "fuse4", 4, 0x01, 0, 0, "JTAG interface"},
   {"wdlock", 2, _values_wdlock_atxmega64a1, "fuse4", 4, 0x02, 1, 1, "watchdog timer"},
   {"startuptime", 3, _values_startuptime_atxmega64a1, "fuse4", 4, 0x0c, 2, 3, "startup time"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
+  {"rstdisbl", 2, _values_rstdisbl_atxmega64a1, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
   {"bodlevel", 8, _values_bodlevel_atxmega64a1u, "fuse5", 5, 0x07, 0, 7, "brownout detection trigger level"},
   {"eesave", 2, _values_eesave_at90s8515comp, "fuse5", 5, 0x08, 3, 1, "EEPROM after chip erase"},
   {"bodact", 3, _values_bodact_atxmega64a1, "fuse5", 5, 0x30, 4, 3, "brownout detection in active/idle mode"},
@@ -13965,7 +13964,7 @@ const Configitem cfgtab_atxmega16a4[16] = {
   {"jtagen", 2, _values_jtagen_at90can32, "fuse4", 4, 0x01, 0, 0, "JTAG interface"},
   {"wdlock", 2, _values_wdlock_atxmega64a1, "fuse4", 4, 0x02, 1, 1, "watchdog timer"},
   {"startuptime", 3, _values_startuptime_atxmega64a1, "fuse4", 4, 0x0c, 2, 3, "startup time"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
+  {"rstdisbl", 2, _values_rstdisbl_atxmega64a1, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
   {"bodlevel", 8, _values_bodlevel_atxmega16a4, "fuse5", 5, 0x07, 0, 7, "brownout detection trigger level"},
   {"eesave", 2, _values_eesave_at90s8515comp, "fuse5", 5, 0x08, 3, 1, "EEPROM after chip erase"},
   {"bodact", 3, _values_bodact_atxmega64a1, "fuse5", 5, 0x30, 4, 3, "brownout detection in active/idle mode"},
@@ -13986,7 +13985,7 @@ const Configitem cfgtab_atxmega64b1[17] = {
   {"jtagen", 2, _values_jtagen_at90can32, "fuse4", 4, 0x01, 0, 1, "JTAG interface"},
   {"wdlock", 2, _values_wdlock_atxmega64a1, "fuse4", 4, 0x02, 1, 1, "watchdog timer"},
   {"startuptime", 3, _values_startuptime_atxmega64a1, "fuse4", 4, 0x0c, 2, 3, "startup time"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
+  {"rstdisbl", 2, _values_rstdisbl_atxmega64a1, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
   {"bodlevel", 8, _values_bodlevel_atxmega64a1u, "fuse5", 5, 0x07, 0, 7, "brownout detection trigger level"},
   {"eesave", 2, _values_eesave_at90s8515comp, "fuse5", 5, 0x08, 3, 1, "EEPROM after chip erase"},
   {"bodact", 3, _values_bodact_atxmega64a1, "fuse5", 5, 0x30, 4, 3, "brownout detection in active/idle mode"},
@@ -14009,7 +14008,7 @@ const Configitem cfgtab_atxmega32c3[15] = {
   {"bootrst", 2, _values_bootrst_at90s8515comp, "fuse2", 2, 0x40, 6, 1, "reset address"},
   {"wdlock", 2, _values_wdlock_atxmega64a1, "fuse4", 4, 0x02, 1, 1, "watchdog timer"},
   {"startuptime", 3, _values_startuptime_atxmega64a1, "fuse4", 4, 0x0c, 2, 3, "startup time"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
+  {"rstdisbl", 2, _values_rstdisbl_atxmega64a1, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
   {"bodlevel", 8, _values_bodlevel_atxmega64a1u, "fuse5", 5, 0x07, 0, 7, "brownout detection trigger level"},
   {"eesave", 2, _values_eesave_at90s8515comp, "fuse5", 5, 0x08, 3, 1, "EEPROM after chip erase"},
   {"bodact", 3, _values_bodact_atxmega64a1, "fuse5", 5, 0x30, 4, 3, "brownout detection in active/idle mode"},
@@ -14027,7 +14026,7 @@ const Configitem cfgtab_atxmega8e5[17] = {
   {"bootrst", 2, _values_bootrst_at90s8515comp, "fuse2", 2, 0x40, 6, 1, "reset address"},
   {"wdlock", 2, _values_wdlock_atxmega64a1, "fuse4", 4, 0x02, 1, 1, "watchdog timer"},
   {"startuptime", 3, _values_startuptime_atxmega64a1, "fuse4", 4, 0x0c, 2, 3, "startup time"},
-  {"rstdisbl", 2, _values_rstdisbl_atmega165, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
+  {"rstdisbl", 2, _values_rstdisbl_atxmega64a1, "fuse4", 4, 0x10, 4, 1, "reset configuration"},
   {"bodlevel", 8, _values_bodlevel_atxmega64a1u, "fuse5", 5, 0x07, 0, 7, "brownout detection trigger level"},
   {"eesave", 2, _values_eesave_at90s8515comp, "fuse5", 5, 0x08, 3, 1, "EEPROM after chip erase"},
   {"bodact", 3, _values_bodact_atxmega64a1, "fuse5", 5, 0x30, 4, 3, "brownout detection in active/idle mode"},
