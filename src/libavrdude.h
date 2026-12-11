@@ -1691,6 +1691,7 @@ extern const AVR_opcode avr_opcodes[164];
 #define URFEATURE_CE          4 // Bootloader provides a chip erase command
 #define URFEATURE_HW          8 // Hardware supported bootloader
 #define URFEATURE_U4         16 // Update flash as opposed to purely writing
+#define URFEATURE_U0         32 // Bootloader does not read flash before writing
 
 typedef struct {
   int size, usage, update_level;

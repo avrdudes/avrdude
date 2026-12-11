@@ -36,6 +36,12 @@ To install AVRDUDE for Linux, install the package `avrdude` using the software p
 sudo apt-get install avrdude
 ```
 
+Under openSUSE, use:
+
+```console
+sudo zypper install avrdude
+```
+
 Alternatively, you may [build AVRDUDE](https://github.com/avrdudes/avrdude/wiki) yourself from source.
 
 ## Getting AVRDUDE for macOS

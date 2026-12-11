@@ -12,6 +12,7 @@ Changes since version 8.3:
   * New programmers supported:
 
      - mcp2210
+     - stk600jtag
 
   * New serial adapters supported:
 
@@ -52,6 +53,10 @@ Changes since version 8.3:
     - Check libusb_init() return to prevent crashing #2244
     - Write flash of 4-page-erase parts correctly using debugWIRE #2245
     - Warn about input .hex files with data outside destination #2246
+    - Add openSUSE instructions for installing AVRDUDE #2247
+    - Add STK600 XMEGA JTAG support #2248
+    - Provide urboot: bootloaders for read-protected parts #2252
+    - Remove rstdisbl config from m165 and m169 #2253
 
   * Internals:
 
