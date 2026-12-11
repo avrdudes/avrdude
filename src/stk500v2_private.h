@@ -220,6 +220,7 @@
 #define XPRG_MODE_PDI                       0
 #define XPRG_MODE_JTAG                      1
 #define XPRG_MODE_TPI                       2
+#define XPRG_MODE_UPDI                      3
 
 // Write mode flags
 #define XPRG_MEM_WRITE_ERASE                0
@@ -294,6 +295,14 @@ struct pdata {
 
   // Start address of Xmega boot area
   unsigned long boot_start;
+
+  // STK600 XPROG: status byte of the last failed XPROG command (XPRG_ERR_*)
+  unsigned char xprog_status;
+
+  // STK600 UPDI: -x hvupdi given, device found locked, cached SIB
+  bool use_hvupdi;
+  bool updi_locked;
+  char sib_string[AVR_SIBLEN];
 
   /*
    * Chained pdata for the JTAG ICE mkII backend.  This is used when calling

@@ -279,6 +279,7 @@ static double stk500v2_sck_duration_value(const PROGRAMMER *pgm);
 static void stk600_setup_xprog(PROGRAMMER *pgm);
 static void stk600_setup_isp(PROGRAMMER *pgm);
 static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p);
+static void stk600_xprog_disable(const PROGRAMMER *pgm);
 
 void stk500v2_setup(PROGRAMMER *pgm) {
   pgm->cookie = mmt_malloc(sizeof(struct pdata));
@@ -822,6 +823,7 @@ retry:
        */
       i = buf[0] == CMD_XPROG_SETMODE? 1: 2;
 
+      my.xprog_status = buf[i];
       if(buf[i] != XPRG_ERR_OK) {
         switch(buf[i]) {
         case XPRG_ERR_FAILED:
@@ -833,11 +835,23 @@ retry:
         case XPRG_ERR_TIMEOUT:
           msg = "Timeout";
           break;
+        case XPRG_ERR_ILLEGAL_PARAM:
+          msg = "Illegal parameter";
+          break;
+        case XPRG_ERR_LOCKED:
+          msg = "Device locked";
+          break;
+        case XPRG_ERR_CRC:
+          msg = "CRC error";
+          break;
         default:
           msg = "Unknown";
           break;
         }
-        pmsg_error("%s: %s\n", buf[0] == CMD_XPROG_SETMODE? "CMD_XPROG_SETMODE": "CMD_XPROG", msg);
+        if(buf[i] == XPRG_ERR_LOCKED)   // Caller decides; avrdude asks for -e if needed
+          pmsg_notice("%s: %s\n", buf[0] == CMD_XPROG_SETMODE? "CMD_XPROG_SETMODE": "CMD_XPROG", msg);
+        else
+          pmsg_error("%s: %s\n", buf[0] == CMD_XPROG_SETMODE? "CMD_XPROG_SETMODE": "CMD_XPROG", msg);
         return -1;
       }
       return 0;
@@ -1152,15 +1166,19 @@ static int stk500hvsp_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   return stk500v2_command(pgm, buf, 9, sizeof(buf));
 }
 
+// Does this programmer/part combination use the XPROG protocol?
+static int stk500v2_use_xprog(const PROGRAMMER *pgm, const AVRPART *p) {
+  if(my.pgmtype != PGMTYPE_STK600 && my.pgmtype != PGMTYPE_AVRISP_MKII && my.pgmtype != PGMTYPE_JTAGICE_MKII)
+    return 0;
+  return (p->prog_modes & (PM_PDI | PM_TPI)) || (my.pgmtype == PGMTYPE_STK600 && is_updi(p));
+}
+
 // Initialize the AVR device and prepare it to accept commands
 static int stk500v2_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
   LNODEID ln;
   AVRMEM *m;
 
-  if((my.pgmtype == PGMTYPE_STK600 ||
-      my.pgmtype == PGMTYPE_AVRISP_MKII ||
-      my.pgmtype == PGMTYPE_JTAGICE_MKII) != 0 && (p->prog_modes & (PM_PDI | PM_TPI)) != 0) {
-    // This is an ATxmega device, must use XPROG protocol for the remaining actions
+  if(stk500v2_use_xprog(pgm, p)) {
     if(is_pdi(p)) {
       // Find the border between application and boot area
       AVRMEM *bootmem = avr_locate_boot(p);
@@ -1705,9 +1723,7 @@ static void stk500hvsp_disable(const PROGRAMMER *pgm) {
 static void stk500v2_enable(PROGRAMMER *pgm, const AVRPART *p) {
   // Previously stk500v2_initialize() set up pgm
   if(pgm->initialize == stk500v2_initialize) {
-    if((my.pgmtype == PGMTYPE_STK600 ||
-        my.pgmtype == PGMTYPE_AVRISP_MKII ||
-        my.pgmtype == PGMTYPE_JTAGICE_MKII) != 0 && (p->prog_modes & (PM_PDI | PM_TPI)) != 0) {
+    if(stk500v2_use_xprog(pgm, p)) {
       stk600_setup_xprog(pgm);
     } else {
       stk600_setup_isp(pgm);
@@ -1853,6 +1869,11 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       }
     }
 
+    if(str_eq(extended_param, "hvupdi") && str_eq(pgm->ptyp, "STK600") && is_updi(pgm)) {
+      my.use_hvupdi = true;
+      continue;
+    }
+
     if(str_starts(extended_param, "xtal")) {
       // Set clock generator frequency
       if(str_starts(extended_param, "xtal=")) {
@@ -1916,6 +1937,8 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       msg_error("  -x fosc=<n>[unit] Set oscillator clock frequency to <n> Hz (or kHz/MHz)\n");
       msg_error("  -x fosc=off       Switch the oscillator clock off\n");
     }
+    if(str_eq(pgm->ptyp, "STK600") && is_updi(pgm))
+      msg_error("  -x hvupdi         Enable high-voltage UPDI initialization\n");
     msg_error("  -x xtal=<n>[unit] Set programmer xtal frequency to <n> Hz (or kHz/MHz)\n");
     msg_error("  -x help           Show this help menu and exit\n");
     return rv;
@@ -4185,6 +4208,7 @@ static int stk600_xprog_command(const PROGRAMMER *pgm, unsigned char *b,
   newb = mmt_malloc(s + 1);
   newb[0] = CMD_XPROG;
   memcpy(newb + 1, b, cmdsize);
+  my.xprog_status = XPRG_ERR_OK;
   rv = stk500v2_command(pgm, newb, cmdsize + 1, responsesize + 1);
   if(rv == 0)
     memcpy(b, newb + 1, responsesize);
@@ -4194,6 +4218,159 @@ static int stk600_xprog_command(const PROGRAMMER *pgm, unsigned char *b,
   return rv;
 }
 
+static int stk600_xprog_setparm(const PROGRAMMER *pgm, unsigned char param, const unsigned char *value, int len) {
+  unsigned char buf[6];
+
+  if(len < 1 || len > 4) {
+    pmsg_error("%s(): invalid length %d for parameter 0x%02x\n", __func__, len, param);
+    return -1;
+  }
+
+  buf[0] = XPRG_CMD_SET_PARAM;
+  buf[1] = param;
+  memcpy(buf + 2, value, len);
+  if(stk600_xprog_command(pgm, buf, 2 + len, 2) < 0) {
+    pmsg_notice2("%s(): unable to set parameter 0x%02x\n", __func__, param);
+    return -1;
+  }
+
+  return 0;
+}
+
+// Set up UPDI mode and enter programming mode, optionally with chip erase to unlock the device
+static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_enter) {
+  unsigned char buf[2];
+  const unsigned char xprog_param = 1;
+
+  buf[0] = CMD_XPROG_SETMODE;
+  buf[1] = XPRG_MODE_UPDI;
+  if(stk500v2_command(pgm, buf, 2, sizeof(buf)) < 0) {
+    pmsg_error("CMD_XPROG_SETMODE(XPRG_MODE_UPDI) failed; does the STK600 firmware support UPDI?\n");
+    return -1;
+  }
+
+  // Studio sets this before entering UPDI programming mode (UPDI shares the RESET pin)
+  if(stk500v2_setparm_real(pgm, PARAM_RESET_POLARITY, 1) < 0) {
+    pmsg_error("cannot set PARAM_RESET_POLARITY\n");
+    return -1;
+  }
+
+  if(my.use_hvupdi) {
+    pmsg_notice("requesting 12 V UPDI activation\n");
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_12V_UPDI_ACTIVATION, &xprog_param, sizeof xprog_param) < 0) {
+      pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_12V_UPDI_ACTIVATION) failed\n");
+      return -1;
+    }
+  }
+
+  if(chip_erase_to_enter && stk600_xprog_setparm(pgm, XPRG_PARAM_CHIP_ERASE_TO_ENTER, &xprog_param, sizeof xprog_param) < 0) {
+    pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_CHIP_ERASE_TO_ENTER) failed\n");
+    return -1;
+  }
+
+  buf[0] = XPRG_CMD_ENTER_PROGMODE;
+  if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
+    if(my.xprog_status == XPRG_ERR_LOCKED && !chip_erase_to_enter)
+      return LIBAVRDUDE_DEVICE_LOCKED;
+    pmsg_error("XPRG_CMD_ENTER_PROGMODE%s failed\n", chip_erase_to_enter? " with chip erase": "");
+    return -1;
+  }
+
+  return 0;
+}
+
+static int stk600_updi_read_sib(const PROGRAMMER *pgm, const AVRPART *p, char *sib) {
+  unsigned char b[2 + AVR_SIBLEN];
+
+  b[0] = XPRG_CMD_READ_MEM;
+  b[1] = XPRG_MEM_TYPE_SIB;
+  b[2] = b[3] = b[4] = b[5] = 0;
+  b[6] = AVR_SIBLEN >> 8;
+  b[7] = AVR_SIBLEN & 0xff;
+  if(stk600_xprog_command(pgm, b, 8, 2 + AVR_SIBLEN) < 0)
+    return -1;
+
+  memcpy(sib, b + 2, AVR_SIBLEN);
+  sib[AVR_SIBLEN - 1] = 0;      // Zero terminate string
+  pmsg_debug("%s(): received SIB: %s\n", __func__, sib);
+  return 0;
+}
+
+static int stk600_updi_mtype(const AVRMEM *mem) {
+  if(mem_is_in_flash(mem))
+    return XPRG_MEM_TYPE_APPL;
+  else if(mem_is_eeprom(mem))
+    return XPRG_MEM_TYPE_EEPROM;
+  else if(mem_is_a_fuse(mem) || mem_is_fuses(mem))
+    return XPRG_MEM_TYPE_FUSE;
+  else if(mem_is_lock(mem))
+    return XPRG_MEM_TYPE_LOCKBITS;
+  else if(mem_is_userrow(mem))
+    return XPRG_MEM_TYPE_USERSIG;
+  else if(mem_is_io(mem) || mem_is_sram(mem))
+    return XPRG_MEM_TYPE_DATA;
+
+  return -1;
+}
+
+static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
+  const AVRMEM *fl = avr_locate_flash(p), *ee = avr_locate_eeprom(p);
+  int rc;
+  my.lastpart = p;
+
+  if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR") && !ovsigck) {
+    pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
+    imsg_error("use -F to try %s anyway\n", p->desc);
+    return -1;
+  }
+
+  rc = stk600_updi_enter_progmode(pgm, 0);
+  if(rc == LIBAVRDUDE_DEVICE_LOCKED)
+    my.updi_locked = true;
+  if(rc < 0)
+    return rc;
+  my.updi_locked = false;
+
+  unsigned char xprog_param[2] = { p->nvm_base >> 8, p->nvm_base };
+  if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMCMD_ADDRX, xprog_param, sizeof xprog_param) < 0) {
+    pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMCMD_ADDRX) failed\n");
+    return -1;
+  }
+  xprog_param[0] = fl->page_size >> 8;
+  xprog_param[1] = fl->page_size;
+  if(stk600_xprog_setparm(pgm, XPRG_PARAM_FLPAGESIZE, xprog_param, sizeof xprog_param) < 0) {
+    pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_FLPAGESIZE) failed\n");
+    return -1;
+  }
+  if(ee) {
+    xprog_param[0] = ee->page_size >> 8;
+    xprog_param[1] = ee->page_size;
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_EEPPAGESIZE, xprog_param, sizeof xprog_param) < 0) {
+      pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_EEPPAGESIZE) failed\n");
+      return -1;
+    }
+  }
+
+  if(pgm->read_sib) {
+    if(pgm->read_sib(pgm, p, my.sib_string) < 0) {
+      pmsg_warning("cannot read SIB string from target %s\n", p->desc);
+    }
+  }
+
+  return 0;
+}
+
+// Unlock a locked UPDI device: enter programming mode with chip erase
+static int stk600_updi_unlock(const PROGRAMMER *pgm, const AVRPART *p) {
+  pmsg_notice("entering UPDI programming mode with chip erase to unlock device\n");
+  if(stk600_updi_enter_progmode(pgm, 1) < 0)
+    return -1;
+  my.updi_locked = false;
+  stk600_xprog_disable(pgm);
+
+  return 0;
+}
+
 // Issue the 'program enable' command to the AVR device, XPROG version
 static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   unsigned char buf[16];
@@ -4201,19 +4378,23 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   unsigned int nvm_base;
   AVRMEM *mem = NULL;
 
+  if(is_updi(p))
+    return stk600_updi_program_enable(pgm, p);
+
   int use_tpi = is_tpi(p);
   int use_xmegajtag = is_xmegajtag(p) && is_xmegajtag(pgm);
   unsigned char xmode = use_tpi? XPRG_MODE_TPI: use_xmegajtag? XPRG_MODE_JTAG: XPRG_MODE_PDI;
   const char *xmode_str = use_tpi? "TPI": use_xmegajtag? "JTAG": "PDI";
+  my.lastpart = p;
 
   if(!use_tpi) {
     if(p->nvm_base == 0) {
-      pmsg_error("no nvm_base parameter for PDI device\n");
+      pmsg_error("no nvm_base parameter for %s device\n", xmode_str);
       return -1;
     }
     if((mem = avr_locate_eeprom(p)) != NULL) {
       if(mem->page_size <= 1) {
-        pmsg_error("no EEPROM page_size parameter for PDI device\n");
+        pmsg_error("no EEPROM page_size parameter for %s device\n", xmode_str);
         return -1;
       }
       eepagesize = mem->page_size;
@@ -4239,47 +4420,34 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
     if(stk500v2_setparm_real(pgm, PARAM_DISCHARGEDELAY, 232) < 0)
       return -1;
 
-    buf[0] = XPRG_CMD_SET_PARAM;
-    buf[1] = XPRG_PARAM_NVMCMD_ADDR;
-    buf[2] = 51;
-    if(stk600_xprog_command(pgm, buf, 3, 2) < 0) {
+    unsigned char xprog_param = 51;
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMCMD_ADDR, &xprog_param, sizeof xprog_param) < 0) {
       pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMCMD_ADDR) failed\n");
       return -1;
     }
 
-    buf[0] = XPRG_CMD_SET_PARAM;
-    buf[1] = XPRG_PARAM_NVMCSR_ADDR;
-    buf[2] = 50;
-    if(stk600_xprog_command(pgm, buf, 3, 2) < 0) {
+    xprog_param = 50;
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMCSR_ADDR, &xprog_param, sizeof xprog_param) < 0) {
       pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMCSR_ADDR) failed\n");
       return -1;
     }
   } else {
-    buf[0] = XPRG_CMD_SET_PARAM;
-    buf[1] = XPRG_PARAM_NVMBASE;
-    nvm_base = p->nvm_base;
     /*
      * The 0x01000000 appears to be an indication to the programmer that the
      * respective address is located in IO (i.e., SRAM) memory address space
      * rather than flash.  This is not documented anywhere in AVR079 but
      * matches what AVR Studio does.
      */
-    nvm_base |= 0x01000000;
-    buf[2] = nvm_base >> 24;
-    buf[3] = nvm_base >> 16;
-    buf[4] = nvm_base >> 8;
-    buf[5] = nvm_base;
-    if(stk600_xprog_command(pgm, buf, 6, 2) < 0) {
+    nvm_base = p->nvm_base | 0x01000000;
+    const unsigned char xprog_param_nvmbase[] = { nvm_base >> 24, nvm_base >> 16, nvm_base >> 8, nvm_base };
+    if(stk600_xprog_setparm(pgm, XPRG_PARAM_NVMBASE, xprog_param_nvmbase, sizeof xprog_param_nvmbase) < 0) {
       pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_NVMBASE) failed\n");
       return -1;
     }
 
     if(mem != NULL) {
-      buf[0] = XPRG_CMD_SET_PARAM;
-      buf[1] = XPRG_PARAM_EEPPAGESIZE;
-      buf[2] = eepagesize >> 8;
-      buf[3] = eepagesize;
-      if(stk600_xprog_command(pgm, buf, 4, 2) < 0) {
+      const unsigned char xprog_param_eepagesize[] = { eepagesize >> 8, eepagesize };
+      if(stk600_xprog_setparm(pgm, XPRG_PARAM_EEPPAGESIZE, xprog_param_eepagesize, sizeof xprog_param_eepagesize) < 0) {
         pmsg_error("XPRG_CMD_SET_PARAM(XPRG_PARAM_EEPPAGESIZE) failed\n");
         return -1;
       }
@@ -4310,6 +4478,9 @@ static unsigned char stk600_xprog_mtype(const PROGRAMMER *pgm, unsigned long add
 static void stk600_xprog_disable(const PROGRAMMER *pgm) {
   unsigned char buf[2];
 
+  if(my.updi_locked)
+    return;
+
   buf[0] = XPRG_CMD_LEAVE_PROGMODE;
   if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
     pmsg_error("XPRG_CMD_LEAVE_PROGMODE failed\n");
@@ -4327,7 +4498,15 @@ static int stk600_xprog_write_byte(const PROGRAMMER *pgm, const AVRPART *p, cons
 
   memset(b, 0, sizeof(b));
 
-  if(mem_is_flash(mem)) {
+  if(is_updi(p) && !mem_is_in_flash(mem) && !mem_is_readonly(mem)) {
+    int mt = stk600_updi_mtype(mem);
+
+    if(mt < 0) {
+      pmsg_error("unsupported memory %s\n", mem->desc);
+      return -1;
+    }
+    memcode = mt;
+  } else if(mem_is_flash(mem)) {
     memcode = stk600_xprog_mtype(pgm, addr);
   } else if(mem_is_application(mem) || mem_is_apptable(mem)) {
     memcode = XPRG_MEM_TYPE_APPL;
@@ -4402,7 +4581,23 @@ static int stk600_xprog_read_byte(const PROGRAMMER *pgm, const AVRPART *p, const
   unsigned long addr, unsigned char *value) {
   unsigned char b[8];
 
-  if(mem_is_flash(mem)) {
+  if(is_updi(p) && mem_is_sib(mem)) {
+    if(addr >= AVR_SIBLEN) {
+      pmsg_error("cannot read byte from %s sib as address 0x%04lx outside range [0, 0x%04x]\n",
+        p->desc, addr, AVR_SIBLEN - 1);
+      return -1;
+    }
+    if(!*my.sib_string) {
+      pmsg_error("cannot read byte from %s sib as memory not initialised\n", p->desc);
+      return -1;
+    }
+    *value = my.sib_string[addr];
+    return 0;
+  }
+
+  if(is_updi(p)) {
+    b[1] = XPRG_MEM_TYPE_DATA;
+  } else if(mem_is_flash(mem)) {
     b[1] = stk600_xprog_mtype(pgm, addr);
   } else if(mem_is_application(mem) || mem_is_apptable(mem)) {
     b[1] = XPRG_MEM_TYPE_APPL;
@@ -4460,7 +4655,9 @@ static int stk600_xprog_paged_load(const PROGRAMMER *pgm, const AVRPART *p, cons
    * Fancy offsets everywhere. This is probably what AVR079 means when writing
    * about the "TIF address space".
    */
-  if(mem_is_flash(mem)) {
+  if(is_updi(p)) {
+    mtype = XPRG_MEM_TYPE_DATA;
+  } else if(mem_is_flash(mem)) {
     mtype = 0;
     dynamic_mtype = 1;
     if(mem->size > 64*1024)
@@ -4552,7 +4749,18 @@ static int stk600_xprog_paged_write(const PROGRAMMER *pgm, const AVRPART *p, con
    * Fancy offsets everywhere. This is probably what AVR079 means when writing
    * about the "TIF address space".
    */
-  if(mem_is_flash(mem)) {
+  if(is_updi(p) && !mem_is_in_flash(mem)) {
+    int mt = stk600_updi_mtype(mem);
+
+    if(mt < 0) {
+      pmsg_error("unsupported memory %s\n", mem->desc);
+      return -1;
+    }
+    mtype = mt;
+    writemode = (1 << XPRG_MEM_WRITE_WRITE);
+    if(mem_is_eeprom(mem))
+      writemode |= (1 << XPRG_MEM_WRITE_ERASE);
+  } else if(mem_is_flash(mem)) {
     mtype = 0;
     dynamic_mtype = 1;
     writemode = (1 << XPRG_MEM_WRITE_WRITE);
@@ -4691,6 +4899,9 @@ static int stk600_xprog_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
   AVRMEM *mem;
   unsigned int addr = 0;
 
+  if(is_updi(p) && my.updi_locked)
+    return stk600_updi_unlock(pgm, p);
+
   if(is_tpi(p)) {
     if((mem = avr_locate_flash(p)) == NULL) {
       pmsg_error("no FLASH definition found for TPI device\n");
@@ -4752,6 +4963,7 @@ static void stk600_setup_xprog(PROGRAMMER *pgm) {
   pgm->paged_write = stk600_xprog_paged_write;
   pgm->page_erase = stk600_xprog_page_erase;
   pgm->chip_erase = stk600_xprog_chip_erase;
+  pgm->read_sib = stk600_updi_read_sib;
 }
 
 // Modify pgm's methods for ISP operation
@@ -4764,6 +4976,7 @@ static void stk600_setup_isp(PROGRAMMER *pgm) {
   pgm->paged_write = stk500v2_paged_write;
   pgm->page_erase = NULL;
   pgm->chip_erase = stk500v2_chip_erase;
+  pgm->read_sib = NULL;
 }
 
 const char stk500v2_desc[] = "Atmel STK500 Version 2.x firmware";
