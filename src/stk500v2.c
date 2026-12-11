@@ -4316,6 +4316,7 @@ static int stk600_updi_mtype(const AVRMEM *mem) {
 static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   const AVRMEM *fl = avr_locate_flash(p), *ee = avr_locate_eeprom(p);
   int rc;
+  my.lastpart = p;
 
   if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR") && !ovsigck) {
     pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
@@ -4377,13 +4378,14 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   unsigned int nvm_base;
   AVRMEM *mem = NULL;
 
+  if(is_updi(p))
+    return stk600_updi_program_enable(pgm, p);
+
   int use_tpi = is_tpi(p);
   int use_xmegajtag = is_xmegajtag(p) && is_xmegajtag(pgm);
   unsigned char xmode = use_tpi? XPRG_MODE_TPI: use_xmegajtag? XPRG_MODE_JTAG: XPRG_MODE_PDI;
   const char *xmode_str = use_tpi? "TPI": use_xmegajtag? "JTAG": "PDI";
-
-  if(is_updi(p))
-    return stk600_updi_program_enable(pgm, p);
+  my.lastpart = p;
 
   if(!use_tpi) {
     if(p->nvm_base == 0) {
