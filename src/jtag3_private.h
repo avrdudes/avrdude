@@ -334,7 +334,7 @@
 #define XPRG_ERR_UNKNOWN_COMMAND            0x10
 
 // XPROG Memories
-#define XPRG_MEM_TYPE_DATA                  0x00 // STK600 UPDI: data space (seen from Microchip Studio)
+#define XPRG_MEM_TYPE_DATA                  0x00
 #define XPRG_MEM_TYPE_APPL                  0x01
 #define XPRG_MEM_TYPE_BOOT                  0x02
 #define XPRG_MEM_TYPE_EEPROM                0x03
@@ -342,7 +342,7 @@
 #define XPRG_MEM_TYPE_LOCKBITS              0x05
 #define XPRG_MEM_TYPE_USERSIG               0x06
 #define XPRG_MEM_TYPE_FACTORY_CALIBRATION   0x07
-#define XPRG_MEM_TYPE_SIB                   0x08 // STK600 firmware, UPDI
+#define XPRG_MEM_TYPE_SIB                   0x08
 
 // XPROG Erase modes
 #define XPRG_ERASE_CHIP                     0x01

@@ -4389,12 +4389,12 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
 
   if(!use_tpi) {
     if(p->nvm_base == 0) {
-      pmsg_error("no nvm_base parameter for PDI device\n");
+      pmsg_error("no nvm_base parameter for %s device\n", xmode_str);
       return -1;
     }
     if((mem = avr_locate_eeprom(p)) != NULL) {
       if(mem->page_size <= 1) {
-        pmsg_error("no EEPROM page_size parameter for PDI device\n");
+        pmsg_error("no EEPROM page_size parameter for %s device\n", xmode_str);
         return -1;
       }
       eepagesize = mem->page_size;
