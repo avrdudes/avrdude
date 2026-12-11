@@ -9,8 +9,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.31
- * 02.04.2026
+ * v 1.32
+ * 10.12.2026
  *
  */
 
@@ -36,7 +36,7 @@ enum {
 #define UL_MCU_N            168
 #define UL_IOTYPE_N          31
 #define UL_BLTYPE_N           3
-#define UL_CONFIG_N          14
+#define UL_CONFIG_N          19
 #define UL_BLN(mcu, io, blt, cfg) ((((mcu)*UL_IOTYPE_N + (io))*UL_BLTYPE_N + (blt))*UL_CONFIG_N + (cfg))
 
 #endif
