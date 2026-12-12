@@ -263,7 +263,7 @@ static int stk500v2_paged_load(const PROGRAMMER *pgm, const AVRPART *p, const AV
 static int stk500v2_paged_write(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *m,
   unsigned int page_size, unsigned int addr, unsigned int n_bytes);
 
-static unsigned int stk500v2_mode_for_pagesize(unsigned int pagesize);
+static int stk500v2_mode_for_pagesize(unsigned int pagesize);
 
 static double stk500v2_sck_to_us(const PROGRAMMER *pgm, unsigned char dur);
 static int stk500v2_set_sck_period_mk2(const PROGRAMMER *pgm, double v);
@@ -2581,9 +2581,9 @@ static int stk500hv_write_byte(const PROGRAMMER *pgm, const AVRPART *p, const AV
      */
     buf[3] = 0x80 | 0x40;
     if(pagesize > 2) {
-      unsigned int rv = stk500v2_mode_for_pagesize(pagesize);
+      int rv = stk500v2_mode_for_pagesize(pagesize);
 
-      if(rv == 0)
+      if(rv < 0)
         return -1;
       buf[3] |= rv;
       buf[3] |= 0x01;
@@ -2903,9 +2903,9 @@ static int stk500hv_paged_write(const PROGRAMMER *pgm, const AVRPART *p, const A
    */
   commandbuf[3] = 0x80 | 0x40;
   if(page_size > 2) {
-    unsigned int rv = stk500v2_mode_for_pagesize(page_size);
+    int rv = stk500v2_mode_for_pagesize(page_size);
 
-    if(rv == 0)
+    if(rv < 0)
       return -1;
     commandbuf[3] |= rv;
     commandbuf[3] |= 0x01;
@@ -3282,8 +3282,8 @@ static int stk500v2_set_sck_period_mk2(const PROGRAMMER *pgm, double v) {
   return stk500v2_setparm(pgm, PARAM_SCK_DURATION, i);
 }
 
-// Return the "mode" value for the parallel and HVSP modes that corresponds to* the pagesize
-static unsigned int stk500v2_mode_for_pagesize(unsigned int pagesize) {
+// Return the "mode" value for the parallel and HVSP modes that corresponds to the pagesize, or -1
+static int stk500v2_mode_for_pagesize(unsigned int pagesize) {
   switch(pagesize) {
   case 256:
     return 0u << 1;
@@ -3303,7 +3303,7 @@ static unsigned int stk500v2_mode_for_pagesize(unsigned int pagesize) {
     return 7u << 1;
   }
   pmsg_error("invalid pagesize: %u\n", pagesize);
-  return 0;
+  return -1;
 }
 
 /*
