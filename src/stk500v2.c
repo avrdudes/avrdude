@@ -4336,8 +4336,9 @@ static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_e
       return LIBAVRDUDE_DEVICE_LOCKED;
     pmsg_error("XPRG_CMD_ENTER_PROGMODE%s failed\n", chip_erase_to_enter? " with chip erase": "");
     if(my.use_hvupdi && !stk600_has_updi_card(pgm)) {
-      imsg_error(" - off-board high-voltage UPDI programming with the STK600 requires a jumper\n");
-      imsg_error("   wire from the STK600 12V RESET signal to the UPDI pin of the target\n");
+      imsg_error(" - for off-board high-voltage UPDI programming, mount the STK600 RESET jumper\n");
+      imsg_error("   and connect pin 5 of the 10-pin ISP header to pin 1 of the 6-pin header\n");
+      imsg_error("   below the CLOCK select switch\n");
     }
     return -1;
   }
@@ -4495,8 +4496,8 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
     pmsg_error("XPRG_CMD_ENTER_PROGMODE failed\n");
     if(use_tpi && my.pgmtype == PGMTYPE_STK600 && !stk600_has_tpi_card(pgm)) {
-      imsg_error(" - off-board TPI programming with the STK600 requires a jumper wire from\n");
-      imsg_error("   the STK600 12V RESET signal to the RESET pin of the TPI target\n");
+      imsg_error(" - for off-board TPI programming, mount the STK600 RESET jumper and connect\n");
+      imsg_error("   pin 5 of the 10-pin ISP header to pin 5 of the 6-pin header below the CLOCK select switch\n");
     }
     return -1;
   }
