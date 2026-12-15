@@ -4420,6 +4420,22 @@ static int stk600_updi_unlock(const PROGRAMMER *pgm, const AVRPART *p) {
   return 0;
 }
 
+/* Check if the STK600 have a routing or socket card fitted that wires its 12 V
+ * RESET signal to a TPI target. Without one, off-board TPI programming needs
+ * a jumper wire.
+ */
+static bool stk600_has_tpi_card(const PROGRAMMER *pgm) {
+  unsigned char rc, sc;
+
+  if(stk500v2_getparm(pgm, PARAM_ROUTINGCARD_ID, &rc) < 0 || stk500v2_getparm(pgm, PARAM_SOCKETCARD_ID, &sc) < 0)
+    return false;
+
+  return sc == 0x1E ||          // STK600-ATTINY10
+    rc == 0x2A ||               // STK600-RC014T-42
+    rc == 0x2C ||               // STK600-RC020T-44
+    rc == 0x66;                 // STK600-RC014T-102
+}
+
 // Issue the 'program enable' command to the AVR device, XPROG version
 static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   unsigned char buf[16];
@@ -4461,6 +4477,10 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   buf[0] = XPRG_CMD_ENTER_PROGMODE;
   if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
     pmsg_error("XPRG_CMD_ENTER_PROGMODE failed\n");
+    if(use_tpi && my.pgmtype == PGMTYPE_STK600 && !stk600_has_tpi_card(pgm)) {
+      imsg_error(" - off-board TPI programming with the STK600 requires a jumper wire from\n");
+      imsg_error("   the STK600 12 V RESET signal to the RESET pin of the TPI target\n");
+    }
     return -1;
   }
 
