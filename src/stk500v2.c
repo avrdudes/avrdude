@@ -1986,8 +1986,10 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       msg_error("  -x fosc=<n>[unit] Set oscillator clock frequency to <n> Hz (or kHz/MHz)\n");
       msg_error("  -x fosc=off       Switch the oscillator clock off\n");
     }
-    if(str_eq(pgm->ptyp, "STK600") && is_updi(pgm))
-      msg_error("  -x hvupdi         Enable high-voltage UPDI initialization\n");
+    if(str_eq(pgm->ptyp, "STK600") && is_updi(pgm)) {
+      msg_error("  -x hvupdi         Enable high-voltage UPDI initialization. Requires extra");
+      msg_error("                    jumper wire for off-board programming. See docs for details\n");
+    }
     msg_error("  -x xtal=<n>[unit] Set programmer xtal frequency to <n> Hz (or kHz/MHz)\n");
     msg_error("  -x help           Show this help menu and exit\n");
     return rv;
@@ -4286,6 +4288,17 @@ static int stk600_xprog_setparm(const PROGRAMMER *pgm, unsigned char param, cons
   return 0;
 }
 
+// Check if the STK600 have a card fitted that routes its 12 V signal to the UPDI pin
+static bool stk600_has_updi_card(const PROGRAMMER *pgm) {
+  unsigned char rc;
+
+  if(stk500v2_getparm(pgm, PARAM_ROUTINGCARD_ID, &rc) < 0)
+    return false;
+
+  return rc == 0x67 ||          // STK600-RC024T-103
+    rc == 0x68;                 // STK600-RC020T-104
+}
+
 // Set up UPDI mode and enter programming mode, optionally with chip erase to unlock the device
 static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_enter) {
   unsigned char buf[2];
@@ -4322,6 +4335,10 @@ static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_e
     if(my.xprog_status == XPRG_ERR_LOCKED && !chip_erase_to_enter)
       return LIBAVRDUDE_DEVICE_LOCKED;
     pmsg_error("XPRG_CMD_ENTER_PROGMODE%s failed\n", chip_erase_to_enter? " with chip erase": "");
+    if(my.use_hvupdi && !stk600_has_updi_card(pgm)) {
+      imsg_error(" - off-board high-voltage UPDI programming with the STK600 requires a jumper\n");
+      imsg_error("   wire from the STK600 12V RESET signal to the UPDI pin of the target\n");
+    }
     return -1;
   }
 
@@ -4479,7 +4496,7 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
     pmsg_error("XPRG_CMD_ENTER_PROGMODE failed\n");
     if(use_tpi && my.pgmtype == PGMTYPE_STK600 && !stk600_has_tpi_card(pgm)) {
       imsg_error(" - off-board TPI programming with the STK600 requires a jumper wire from\n");
-      imsg_error("   the STK600 12 V RESET signal to the RESET pin of the TPI target\n");
+      imsg_error("   the STK600 12V RESET signal to the RESET pin of the TPI target\n");
     }
     return -1;
   }
