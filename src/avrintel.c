@@ -8,8 +8,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.58
- * 10.12.2026
+ * v 1.62
+ * 16.12.2026
  *
  */
 
@@ -1829,175 +1829,175 @@ const Avrintel uP_table[431] = { // Value of -1 typically means unknown
   /*ATxmega64A1*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64A1*/        6,  1, 125, vtab_atxmega64a1,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega64A1*/      814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
-  /*ATxmega64A1*/        0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64A1*/       11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A1                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128A1",     254, F_XMEGA, {0x1E, 0x97, 0x4C}, // ID
   /*ATxmega128A1*/       0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A1*/       6,  1, 125, vtab_atxmega64a1,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega128A1*/     814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
-  /*ATxmega128A1*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A1*/      11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A1revD                       avrdude, from ATxmega128A1 // Sources
   {"ATxmega128A1revD", 255, F_XMEGA, {0x1E, 0x97, 0x41}, // ID
   /*ATxmega128A1revD*/   0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A1revD*/   6,  1, 125, vtab_atxmega64a1,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega128A1revD*/ 814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
-  /*ATxmega128A1revD*/   0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A1revD*/  11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega192A1                           avrdude, from ATxmega128A1 // Sources
   {"ATxmega192A1",     266, F_XMEGA, {0x1E, 0x97, 0x4E}, // ID
   /*ATxmega192A1*/       0, 0x32000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x4000, // Mem
   /*ATxmega192A1*/       6,  1,   0, NULL,                 16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega192A1*/     814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
-  /*ATxmega192A1*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega192A1*/      11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256A1                           avrdude, from ATxmega128A1 // Sources
   {"ATxmega256A1",     271, F_XMEGA, {0x1E, 0x98, 0x46}, // ID
   /*ATxmega256A1*/       0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256A1*/       6,  1,   0, NULL,                 16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega256A1*/     814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
-  /*ATxmega256A1*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256A1*/      11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64A1U                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64A1U",     244, F_XMEGA, {0x1E, 0x96, 0x4E}, // ID
   /*ATxmega64A1U*/       0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64A1U*/       6,  1, 127, vtab_atxmega64a1u,    17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega64A1U*/     943, rgftab_atxmega64a1u,    8,        UART_XMEGA,  9, uarts_atxmega64a1u, // Register file, UART
-  /*ATxmega64A1U*/      11, ports_atxmega64a1u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64A1U*/     943, rgftab_atxmega64a1u,    8,        UART_XMEGA, 12, uarts_atxmega64a1u, // Register file, UART
+  /*ATxmega64A1U*/      11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A1U                       atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128A1U",    256, F_XMEGA, {0x1E, 0x97, 0x4C}, // ID
   /*ATxmega128A1U*/      0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A1U*/      6,  1, 127, vtab_atxmega64a1u,    17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega128A1U*/    943, rgftab_atxmega64a1u,    8,        UART_XMEGA,  9, uarts_atxmega64a1u, // Register file, UART
-  /*ATxmega128A1U*/     11, ports_atxmega64a1u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A1U*/    943, rgftab_atxmega64a1u,    8,        UART_XMEGA, 12, uarts_atxmega64a1u, // Register file, UART
+  /*ATxmega128A1U*/     11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64A3                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64A3",      246, F_XMEGA, {0x1E, 0x96, 0x42}, // ID
   /*ATxmega64A3*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64A3*/        6,  1, 122, vtab_atxmega64a3,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega64A3*/      680, rgftab_atxmega64a3,     7,        UART_XMEGA,  7, uarts_atxmega64a3, // Register file, UART
-  /*ATxmega64A3*/        0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64A3*/        7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128A3",     258, F_XMEGA, {0x1E, 0x97, 0x42}, // ID
   /*ATxmega128A3*/       0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A3*/       6,  1, 122, vtab_atxmega64a3,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega128A3*/     680, rgftab_atxmega64a3,     7,        UART_XMEGA,  7, uarts_atxmega64a3, // Register file, UART
-  /*ATxmega128A3*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega192A3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega192A3",     267, F_XMEGA, {0x1E, 0x97, 0x44}, // ID
   /*ATxmega192A3*/       0, 0x32000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x4000, // Mem
   /*ATxmega192A3*/       6,  1, 122, vtab_atxmega64a3,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega192A3*/     680, rgftab_atxmega64a3,     7,        UART_XMEGA,  7, uarts_atxmega64a3, // Register file, UART
-  /*ATxmega192A3*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega192A3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256A3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega256A3",     272, F_XMEGA, {0x1E, 0x98, 0x42}, // ID
   /*ATxmega256A3*/       0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256A3*/       6,  1, 122, vtab_atxmega64a3,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega256A3*/     680, rgftab_atxmega64a3,     7,        UART_XMEGA,  7, uarts_atxmega64a3, // Register file, UART
-  /*ATxmega256A3*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256A3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256A3B                       atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega256A3B",    273, F_XMEGA, {0x1E, 0x98, 0x43}, // ID
   /*ATxmega256A3B*/      0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256A3B*/      6,  1, 122, vtab_atxmega256a3b,   16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega256A3B*/    665, rgftab_atxmega256a3b,   6,        UART_XMEGA,  6, uarts_atxmega256a3b, // Register file, UART
-  /*ATxmega256A3B*/      0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256A3B*/      7, ports_atxmega256a3b, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64A3U                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64A3U",     247, F_XMEGA, {0x1E, 0x96, 0x42}, // ID
   /*ATxmega64A3U*/       0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64A3U*/       6,  1, 127, vtab_atxmega64a3u,    17, cfgtab_atxmega64a1u, // ISRs, Config
   /*ATxmega64A3U*/     792, rgftab_atxmega64a3u,    7,        UART_XMEGA, 11, uarts_atxmega64a3u, // Register file, UART
-  /*ATxmega64A3U*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64A3U*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A3U                       atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128A3U",    259, F_XMEGA, {0x1E, 0x97, 0x42}, // ID
   /*ATxmega128A3U*/      0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A3U*/      6,  1, 127, vtab_atxmega64a3u,    17, cfgtab_atxmega64a1u, // ISRs, Config
   /*ATxmega128A3U*/    792, rgftab_atxmega64a3u,    7,        UART_XMEGA, 11, uarts_atxmega64a3u, // Register file, UART
-  /*ATxmega128A3U*/      7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A3U*/      7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega192A3U                       atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega192A3U",    268, F_XMEGA, {0x1E, 0x97, 0x44}, // ID
   /*ATxmega192A3U*/      0, 0x32000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x4000, // Mem
   /*ATxmega192A3U*/      6,  1, 127, vtab_atxmega64a3u,    17, cfgtab_atxmega64a1u, // ISRs, Config
   /*ATxmega192A3U*/    792, rgftab_atxmega64a3u,    7,        UART_XMEGA, 11, uarts_atxmega64a3u, // Register file, UART
-  /*ATxmega192A3U*/      7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega192A3U*/      7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256A3BU                      atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega256A3BU",   274, F_XMEGA, {0x1E, 0x98, 0x43}, // ID
   /*ATxmega256A3BU*/     0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256A3BU*/     6,  1, 127, vtab_atxmega256a3bu,  17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega256A3BU*/   780, rgftab_atxmega256a3bu,  6,        UART_XMEGA,  8, uarts_atxmega256a3bu, // Register file, UART
-  /*ATxmega256A3BU*/     7, ports_atxmega256a3bu, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256A3BU*/   780, rgftab_atxmega256a3bu,  6,        UART_XMEGA,  9, uarts_atxmega256a3bu, // Register file, UART
+  /*ATxmega256A3BU*/     7, ports_atxmega256a3b, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256A3U                       atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega256A3U",    275, F_XMEGA, {0x1E, 0x98, 0x42}, // ID
   /*ATxmega256A3U*/      0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256A3U*/      6,  1, 127, vtab_atxmega64a3u,    17, cfgtab_atxmega64a1u, // ISRs, Config
   /*ATxmega256A3U*/    792, rgftab_atxmega64a3u,    7,        UART_XMEGA, 11, uarts_atxmega64a3u, // Register file, UART
-  /*ATxmega256A3U*/      7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256A3U*/      7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega16A4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega16A4",      231, F_XMEGA, {0x1E, 0x94, 0x41}, // ID
   /*ATxmega16A4*/        0, 0x05000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x0800, // Mem
   /*ATxmega16A4*/        6,  1,  94, vtab_atxmega16a4,     16, cfgtab_atxmega16a4, // ISRs, Config
-  /*ATxmega16A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega16A4*/        0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega16A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  5, uarts_atxmega16a4, // Register file, UART
+  /*ATxmega16A4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega32A4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega32A4",      238, F_XMEGA, {0x1E, 0x95, 0x41}, // ID
   /*ATxmega32A4*/        0, 0x09000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32A4*/        6,  1,  94, vtab_atxmega16a4,     16, cfgtab_atxmega16a4, // ISRs, Config
-  /*ATxmega32A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega32A4*/        0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega32A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  5, uarts_atxmega16a4, // Register file, UART
+  /*ATxmega32A4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64A4                             avrdude, from ATxmega32A4 // Sources
   {"ATxmega64A4",      251, F_XMEGA, {0x1E, 0x96, 0x46}, // ID
   /*ATxmega64A4*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64A4*/        6,  1,   0, NULL,                 16, cfgtab_atxmega16a4, // ISRs, Config
-  /*ATxmega64A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega64A4*/        0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  5, uarts_atxmega16a4, // Register file, UART
+  /*ATxmega64A4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A4                            avrdude, from ATxmega32A4 // Sources
   {"ATxmega128A4",     263, F_XMEGA, {0x1E, 0x97, 0x46}, // ID
   /*ATxmega128A4*/       0, 0x22000, 0x100,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A4*/       6,  1,   0, NULL,                 16, cfgtab_atxmega16a4, // ISRs, Config
-  /*ATxmega128A4*/     553, rgftab_atxmega16a4,     5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega128A4*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A4*/     553, rgftab_atxmega16a4,     5,        UART_XMEGA,  5, uarts_atxmega16a4, // Register file, UART
+  /*ATxmega128A4*/       6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega16A4U                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega16A4U",     232, F_XMEGA, {0x1E, 0x94, 0x41}, // ID
   /*ATxmega16A4U*/       0, 0x05000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x0800, // Mem
   /*ATxmega16A4U*/       6,  1, 127, vtab_atxmega16a4u,    17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega16A4U*/     630, rgftab_atxmega16a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega16A4U*/       6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega16A4U*/     630, rgftab_atxmega16a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4u, // Register file, UART
+  /*ATxmega16A4U*/       6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega32A4U                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega32A4U",     239, F_XMEGA, {0x1E, 0x95, 0x41}, // ID
   /*ATxmega32A4U*/       0, 0x09000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32A4U*/       6,  1, 127, vtab_atxmega16a4u,    17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega32A4U*/     630, rgftab_atxmega16a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega32A4U*/       6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega32A4U*/     630, rgftab_atxmega16a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4u, // Register file, UART
+  /*ATxmega32A4U*/       6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64A4U                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64A4U",     252, F_XMEGA, {0x1E, 0x96, 0x46}, // ID
   /*ATxmega64A4U*/       0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64A4U*/       6,  1, 127, vtab_atxmega16a4u,    17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega64A4U*/     632, rgftab_atxmega64a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega64A4U*/       6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64A4U*/     632, rgftab_atxmega64a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4u, // Register file, UART
+  /*ATxmega64A4U*/       6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A4U                       atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128A4U",    264, F_XMEGA, {0x1E, 0x97, 0x46}, // ID
   /*ATxmega128A4U*/      0, 0x22000, 0x100,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128A4U*/      6,  1, 127, vtab_atxmega16a4u,    17, cfgtab_atxmega64a1u, // ISRs, Config
-  /*ATxmega128A4U*/    632, rgftab_atxmega64a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4, // Register file, UART
-  /*ATxmega128A4U*/      6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128A4U*/    632, rgftab_atxmega64a4u,    5,        UART_XMEGA,  7, uarts_atxmega16a4u, // Register file, UART
+  /*ATxmega128A4U*/      6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64B1                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64B1",      245, F_XMEGA, {0x1E, 0x96, 0x52}, // ID
@@ -2031,147 +2031,147 @@ const Avrintel uP_table[431] = { // Value of -1 typically means unknown
   {"ATxmega32C3",      236, F_XMEGA, {0x1E, 0x95, 0x49}, // ID
   /*ATxmega32C3*/        0, 0x09000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32C3*/        6,  1, 127, vtab_atxmega32c3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega32C3*/      569, rgftab_atxmega32c3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega32C3*/        7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega32C3*/      569, rgftab_atxmega32c3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega32C3*/        7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64C3                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64C3",      249, F_XMEGA, {0x1E, 0x96, 0x49}, // ID
   /*ATxmega64C3*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64C3*/        6,  1, 127, vtab_atxmega32c3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega64C3*/      569, rgftab_atxmega32c3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega64C3*/        7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64C3*/      569, rgftab_atxmega32c3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega64C3*/        7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128C3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128C3",     261, F_XMEGA, {0x1E, 0x97, 0x52}, // ID
   /*ATxmega128C3*/       0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128C3*/       6,  1, 127, vtab_atxmega32c3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega128C3*/     569, rgftab_atxmega32c3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega128C3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128C3*/     569, rgftab_atxmega32c3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega128C3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega192C3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega192C3",     269, F_XMEGA, {0x1E, 0x97, 0x51}, // ID
   /*ATxmega192C3*/       0, 0x32000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x4000, // Mem
   /*ATxmega192C3*/       6,  1, 127, vtab_atxmega32c3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega192C3*/     569, rgftab_atxmega32c3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega192C3*/       0, NULL, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega192C3*/     569, rgftab_atxmega32c3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega192C3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256C3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega256C3",     276, F_XMEGA, {0x1E, 0x98, 0x46}, // ID
   /*ATxmega256C3*/       0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256C3*/       6,  1, 127, vtab_atxmega32c3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega256C3*/     569, rgftab_atxmega32c3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega256C3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256C3*/     569, rgftab_atxmega32c3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega256C3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega384C3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega384C3",     278, F_XMEGA, {0x1E, 0x98, 0x45}, // ID
   /*ATxmega384C3*/       0, 0x62000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x8000, // Mem
   /*ATxmega384C3*/       6,  1, 127, vtab_atxmega384c3,    15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega384C3*/     603, rgftab_atxmega384c3,    3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega384C3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega384C3*/     603, rgftab_atxmega384c3,    3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega384C3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega16C4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega16C4",      233, F_XMEGA, {0x1E, 0x94, 0x43}, // ID
   /*ATxmega16C4*/        0, 0x05000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x0800, // Mem
   /*ATxmega16C4*/        6,  1, 127, vtab_atxmega16c4,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega16C4*/      482, rgftab_atxmega16c4,     3,        UART_XMEGA,  4, uarts_atxmega16c4, // Register file, UART
-  /*ATxmega16C4*/        6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega16C4*/      482, rgftab_atxmega16c4,     3,        UART_XMEGA,  5, uarts_atxmega16c4, // Register file, UART
+  /*ATxmega16C4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega32C4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega32C4",      240, F_XMEGA, {0x1E, 0x95, 0x44}, // ID
   /*ATxmega32C4*/        0, 0x09000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32C4*/        6,  1, 127, vtab_atxmega16c4,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega32C4*/      482, rgftab_atxmega16c4,     3,        UART_XMEGA,  4, uarts_atxmega16c4, // Register file, UART
-  /*ATxmega32C4*/        6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega32C4*/      482, rgftab_atxmega16c4,     3,        UART_XMEGA,  5, uarts_atxmega16c4, // Register file, UART
+  /*ATxmega32C4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega32D3                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega32D3",      237, F_XMEGA, {0x1E, 0x95, 0x4A}, // ID
   /*ATxmega32D3*/        0, 0x09000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32D3*/        6,  1, 114, vtab_atxmega32d3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega32D3*/      567, rgftab_atxmega32d3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega32D3*/        7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega32D3*/      567, rgftab_atxmega32d3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega32D3*/        7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64D3                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64D3",      250, F_XMEGA, {0x1E, 0x96, 0x4A}, // ID
   /*ATxmega64D3*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64D3*/        6,  1, 114, vtab_atxmega32d3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega64D3*/      567, rgftab_atxmega32d3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega64D3*/        7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64D3*/      567, rgftab_atxmega32d3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega64D3*/        7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128D3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128D3",     262, F_XMEGA, {0x1E, 0x97, 0x48}, // ID
   /*ATxmega128D3*/       0, 0x22000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128D3*/       6,  1, 114, vtab_atxmega32d3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega128D3*/     567, rgftab_atxmega32d3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega128D3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128D3*/     567, rgftab_atxmega32d3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega128D3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega192D3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega192D3",     270, F_XMEGA, {0x1E, 0x97, 0x49}, // ID
   /*ATxmega192D3*/       0, 0x32000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x4000, // Mem
   /*ATxmega192D3*/       6,  1, 114, vtab_atxmega32d3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega192D3*/     567, rgftab_atxmega32d3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega192D3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega192D3*/     567, rgftab_atxmega32d3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega192D3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256D3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega256D3",     277, F_XMEGA, {0x1E, 0x98, 0x44}, // ID
   /*ATxmega256D3*/       0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
   /*ATxmega256D3*/       6,  1, 114, vtab_atxmega32d3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega256D3*/     567, rgftab_atxmega32d3,     3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega256D3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega256D3*/     567, rgftab_atxmega32d3,     3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega256D3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega384D3                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega384D3",     279, F_XMEGA, {0x1E, 0x98, 0x47}, // ID
   /*ATxmega384D3*/       0, 0x62000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x8000, // Mem
   /*ATxmega384D3*/       6,  1, 114, vtab_atxmega32d3,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega384D3*/     560, rgftab_atxmega384d3,    3,        UART_XMEGA,  4, uarts_atxmega32c3, // Register file, UART
-  /*ATxmega384D3*/       7, ports_atxmega64a3u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega384D3*/     560, rgftab_atxmega384d3,    3,        UART_XMEGA,  6, uarts_atxmega32c3, // Register file, UART
+  /*ATxmega384D3*/       7, ports_atxmega64a3, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega16D4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega16D4",      234, F_XMEGA, {0x1E, 0x94, 0x42}, // ID
   /*ATxmega16D4*/        0, 0x05000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x0800, // Mem
   /*ATxmega16D4*/        6,  1,  91, vtab_atxmega16d4,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega16D4*/      460, rgftab_atxmega16d4,     2,        UART_XMEGA,  3, uarts_atxmega16d4, // Register file, UART
-  /*ATxmega16D4*/        6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega16D4*/      460, rgftab_atxmega16d4,     2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
+  /*ATxmega16D4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega32D4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega32D4",      241, F_XMEGA, {0x1E, 0x95, 0x42}, // ID
   /*ATxmega32D4*/        0, 0x09000, 0x100,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32D4*/        6,  1,  91, vtab_atxmega16d4,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega32D4*/      460, rgftab_atxmega16d4,     2,        UART_XMEGA,  3, uarts_atxmega16d4, // Register file, UART
-  /*ATxmega32D4*/        6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega32D4*/      460, rgftab_atxmega16d4,     2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
+  /*ATxmega32D4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega64D4                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega64D4",      253, F_XMEGA, {0x1E, 0x96, 0x47}, // ID
   /*ATxmega64D4*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
   /*ATxmega64D4*/        6,  1,  91, vtab_atxmega64d4,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega64D4*/      460, rgftab_atxmega64d4,     2,        UART_XMEGA,  3, uarts_atxmega16d4, // Register file, UART
-  /*ATxmega64D4*/        6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega64D4*/      460, rgftab_atxmega64d4,     2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
+  /*ATxmega64D4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128D4                        atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega128D4",     265, F_XMEGA, {0x1E, 0x97, 0x47}, // ID
   /*ATxmega128D4*/       0, 0x22000, 0x100,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
   /*ATxmega128D4*/       6,  1,  91, vtab_atxmega64d4,     15, cfgtab_atxmega32c3, // ISRs, Config
-  /*ATxmega128D4*/     460, rgftab_atxmega64d4,     2,        UART_XMEGA,  3, uarts_atxmega16d4, // Register file, UART
-  /*ATxmega128D4*/       6, ports_atxmega16a4u, WDT_XMEGA}, // Ports, WDT
+  /*ATxmega128D4*/     460, rgftab_atxmega64d4,     2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
+  /*ATxmega128D4*/       6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega8E5                          atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega8E5",       230, F_XMEGA, {0x1E, 0x93, 0x41}, // ID
   /*ATxmega8E5*/         0, 0x02800, 0x080,  1, 0x0800,       0, 0x0200, 32, 0x2000, 0x0400, // Mem
   /*ATxmega8E5*/         7,  1,  43, vtab_atxmega8e5,      17, cfgtab_atxmega8e5, // ISRs, Config
-  /*ATxmega8E5*/       438, rgftab_atxmega8e5,      2,        UART_XMEGA,  4, uarts_atxmega8e5, // Register file, UART
+  /*ATxmega8E5*/       438, rgftab_atxmega8e5,      2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
   /*ATxmega8E5*/         4, ports_atxmega8e5, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega16E5                          atdf, avr-gcc 7.3.0, avrdude // Sources
   {"ATxmega16E5",      235, F_XMEGA, {0x1E, 0x94, 0x45}, // ID
   /*ATxmega16E5*/        0, 0x05000, 0x080,  1, 0x1000,       0, 0x0200, 32, 0x2000, 0x0800, // Mem
   /*ATxmega16E5*/        7,  1,  43, vtab_atxmega8e5,      17, cfgtab_atxmega8e5, // ISRs, Config
-  /*ATxmega16E5*/      438, rgftab_atxmega8e5,      2,        UART_XMEGA,  4, uarts_atxmega8e5, // Register file, UART
+  /*ATxmega16E5*/      438, rgftab_atxmega8e5,      2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
   /*ATxmega16E5*/        4, ports_atxmega8e5, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega32E5                         atdf, avr-gcc 12.2.0, avrdude // Sources
   {"ATxmega32E5",      242, F_XMEGA, {0x1E, 0x95, 0x4C}, // ID
   /*ATxmega32E5*/        0, 0x09000, 0x080,  1, 0x1000,       0, 0x0400, 32, 0x2000, 0x1000, // Mem
   /*ATxmega32E5*/        7,  1,  43, vtab_atxmega8e5,      17, cfgtab_atxmega8e5, // ISRs, Config
-  /*ATxmega32E5*/      438, rgftab_atxmega8e5,      2,        UART_XMEGA,  4, uarts_atxmega8e5, // Register file, UART
+  /*ATxmega32E5*/      438, rgftab_atxmega8e5,      2,        UART_XMEGA,  4, uarts_atxmega16d4, // Register file, UART
   /*ATxmega32E5*/        4, ports_atxmega8e5, WDT_XMEGA}, // Ports, WDT
 
 
@@ -60128,7 +60128,7 @@ const Port_bits ports_at90usb646[6] = {
   { 'F',    16, 0xff,    17, 0xff,    15, 0xff,},
 };
 
-// AT90SCR100
+// AT90SCR100 AT90SCR100H
 const Port_bits ports_at90scr100[5] = {
   { 'A',     1, 0xff,     2, 0xff,     0, 0xff,},
   { 'B',     4, 0xff,     5, 0xff,     3, 0xff,},
@@ -60180,7 +60180,7 @@ const Port_bits ports_attiny48[4] = {
   { 'D',    10, 0xff,    11, 0xff,     9, 0xff,},
 };
 
-// ATtiny828
+// ATtiny828 ATtiny828R
 const Port_bits ports_attiny828[4] = {
   { 'A',     1, 0xff,     2, 0xff,     0, 0xff,},
   { 'B',     5, 0xff,     6, 0xff,     4, 0xff,},
@@ -60188,7 +60188,7 @@ const Port_bits ports_attiny828[4] = {
   { 'D',    13, 0x0f,    14, 0x0f,    12, 0x0f,},
 };
 
-// ATtiny1634
+// ATtiny1634 ATtiny1634R
 const Port_bits ports_attiny1634[3] = {
   { 'A',    16, 0xff,    17, 0xff,    15, 0xff,},
   { 'B',    12, 0x0f,    13, 0x0f,    11, 0x0f,},
@@ -60336,7 +60336,7 @@ const Port_bits ports_atmega48pb[4] = {
   { 'E',    13, 0x0f,    14, 0x0f,    12, 0x0f,},
 };
 
-// ATmega103
+// ATmega103 ATmega103comp
 const Port_bits ports_atmega103[6] = {
   { 'A',    26, 0xff,    27, 0xff,    25, 0xff,},
   { 'B',    23, 0xff,    24, 0xff,    22, 0xff,},
@@ -60408,8 +60408,8 @@ const Port_bits ports_ata6289[3] = {
   { 'D',    10, 0xff,    11, 0xff,     9, 0xff,},
 };
 
-// ATxmega64A1U ATxmega128A1U
-const Port_bits ports_atxmega64a1u[11] = {
+// ATxmega64A1 ATxmega128A1 ATxmega128A1revD ATxmega192A1 ATxmega256A1 ATxmega64A1U ATxmega128A1U
+const Port_bits ports_atxmega64a1[11] = {
   { 'A', 0x600, 0xff, 0x604, 0xff, 0x608, 0xff,},
   { 'B', 0x620, 0xff, 0x624, 0xff, 0x628, 0xff,},
   { 'C', 0x640, 0xff, 0x644, 0xff, 0x648, 0xff,},
@@ -60424,11 +60424,11 @@ const Port_bits ports_atxmega64a1u[11] = {
 };
 
 /*
- * ATxmega64A3U ATxmega128A3U ATxmega192A3U ATxmega256A3U ATxmega32C3 ATxmega64C3 ATxmega128C3
- * ATxmega256C3 ATxmega384C3 ATxmega32D3 ATxmega64D3 ATxmega128D3 ATxmega192D3 ATxmega256D3
- * ATxmega384D3
+ * ATxmega64A3 ATxmega128A3 ATxmega192A3 ATxmega256A3 ATxmega64A3U ATxmega128A3U ATxmega192A3U
+ * ATxmega256A3U ATxmega32C3 ATxmega64C3 ATxmega128C3 ATxmega192C3 ATxmega256C3 ATxmega384C3
+ * ATxmega32D3 ATxmega64D3 ATxmega128D3 ATxmega192D3 ATxmega256D3 ATxmega384D3
  */
-const Port_bits ports_atxmega64a3u[7] = {
+const Port_bits ports_atxmega64a3[7] = {
   { 'A', 0x600, 0xff, 0x604, 0xff, 0x608, 0xff,},
   { 'B', 0x620, 0xff, 0x624, 0xff, 0x628, 0xff,},
   { 'C', 0x640, 0xff, 0x644, 0xff, 0x648, 0xff,},
@@ -60438,8 +60438,8 @@ const Port_bits ports_atxmega64a3u[7] = {
   { 'R', 0x7e0, 0x03, 0x7e4, 0x03, 0x7e8, 0x03,},
 };
 
-// ATxmega256A3BU
-const Port_bits ports_atxmega256a3bu[7] = {
+// ATxmega256A3B ATxmega256A3BU
+const Port_bits ports_atxmega256a3b[7] = {
   { 'A', 0x600, 0xff, 0x604, 0xff, 0x608, 0xff,},
   { 'B', 0x620, 0xff, 0x624, 0xff, 0x628, 0xff,},
   { 'C', 0x640, 0xff, 0x644, 0xff, 0x648, 0xff,},
@@ -60450,10 +60450,10 @@ const Port_bits ports_atxmega256a3bu[7] = {
 };
 
 /*
- * ATxmega16A4U ATxmega32A4U ATxmega64A4U ATxmega128A4U ATxmega16C4 ATxmega32C4 ATxmega16D4
- * ATxmega32D4 ATxmega64D4 ATxmega128D4
+ * ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4 ATxmega16A4U ATxmega32A4U ATxmega64A4U
+ * ATxmega128A4U ATxmega16C4 ATxmega32C4 ATxmega16D4 ATxmega32D4 ATxmega64D4 ATxmega128D4
  */
-const Port_bits ports_atxmega16a4u[6] = {
+const Port_bits ports_atxmega16a4[6] = {
   { 'A', 0x600, 0xff, 0x604, 0xff, 0x608, 0xff,},
   { 'B', 0x620, 0x0f, 0x624, 0x0f, 0x628, 0x0f,},
   { 'C', 0x640, 0xff, 0x644, 0xff, 0x648, 0xff,},
@@ -60498,8 +60498,8 @@ const Port_bits ports_attiny202[1] = {
 };
 
 /*
- * ATtiny204 ATtiny404 ATtiny804 ATtiny1604 ATtiny214 ATtiny414 ATtiny814 ATtiny1614 ATtiny424
- * ATtiny824 ATtiny1624 ATtiny3224
+ * ATtiny204 ATtiny404 ATtiny804 ATtiny1604 ATtiny214 ATtiny414 ATtiny814 ATtiny814auto ATtiny1614
+ * ATtiny1614auto ATtiny424 ATtiny824 ATtiny1624 ATtiny3224
  */
 const Port_bits ports_attiny204[2] = {
   { 'A', 0x000, 0xff, 0x001, 0xff, 0x002, 0xff,},
@@ -60507,8 +60507,8 @@ const Port_bits ports_attiny204[2] = {
 };
 
 /*
- * ATtiny406 ATtiny806 ATtiny1606 ATtiny416 ATtiny416auto ATtiny816 ATtiny1616 ATtiny3216 ATtiny426
- * ATtiny826 ATtiny1626 ATtiny3226
+ * ATtiny406 ATtiny806 ATtiny1606 ATtiny416 ATtiny416auto ATtiny816 ATtiny816auto ATtiny1616
+ * ATtiny1616auto ATtiny3216 ATtiny3216auto ATtiny426 ATtiny826 ATtiny1626 ATtiny3226
  */
 const Port_bits ports_attiny406[3] = {
   { 'A', 0x000, 0xff, 0x001, 0xff, 0x002, 0xff,},
@@ -60517,8 +60517,8 @@ const Port_bits ports_attiny406[3] = {
 };
 
 /*
- * ATtiny807 ATtiny1607 ATtiny417 ATtiny817 ATtiny1617 ATtiny3217 ATtiny427 ATtiny827 ATtiny1627
- * ATtiny3227
+ * ATtiny807 ATtiny1607 ATtiny417 ATtiny417auto ATtiny817 ATtiny817auto ATtiny1617 ATtiny1617auto
+ * ATtiny3217 ATtiny3217auto ATtiny427 ATtiny827 ATtiny1627 ATtiny3227
  */
 const Port_bits ports_attiny807[3] = {
   { 'A', 0x000, 0xff, 0x001, 0xff, 0x002, 0xff,},
@@ -60859,15 +60859,18 @@ const Uart_conf uarts_atxmega64a1[8] = {
 };
 
 // ATxmega64A1U ATxmega128A1U
-const Uart_conf uarts_atxmega64a1u[9] = {
+const Uart_conf uarts_atxmega64a1u[12] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
   { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
   { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
   { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
   { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E1
   { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
+  { 6, 1, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
   { 7, 0, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA }, // F1
 };
 
@@ -60908,7 +60911,7 @@ const Uart_conf uarts_atxmega64a3u[11] = {
 };
 
 // ATxmega256A3BU
-const Uart_conf uarts_atxmega256a3bu[8] = {
+const Uart_conf uarts_atxmega256a3bu[9] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
@@ -60917,13 +60920,20 @@ const Uart_conf uarts_atxmega256a3bu[8] = {
   { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
   { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
   { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
+  { 6, 1, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
 };
 
-/*
- * ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4 ATxmega16A4U ATxmega32A4U ATxmega64A4U
- * ATxmega128A4U
- */
-const Uart_conf uarts_atxmega16a4[7] = {
+// ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4
+const Uart_conf uarts_atxmega16a4[5] = {
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+};
+
+// ATxmega16A4U ATxmega32A4U ATxmega64A4U ATxmega128A4U
+const Uart_conf uarts_atxmega16a4u[7] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
@@ -60951,30 +60961,26 @@ const Uart_conf uarts_atxmega64b3[2] = {
  * ATxmega32C3 ATxmega64C3 ATxmega128C3 ATxmega192C3 ATxmega256C3 ATxmega384C3 ATxmega32D3
  * ATxmega64D3 ATxmega128D3 ATxmega192D3 ATxmega256D3 ATxmega384D3
  */
-const Uart_conf uarts_atxmega32c3[4] = {
+const Uart_conf uarts_atxmega32c3[6] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
   { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
 };
 
 // ATxmega16C4 ATxmega32C4
-const Uart_conf uarts_atxmega16c4[4] = {
+const Uart_conf uarts_atxmega16c4[5] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
   { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
 };
 
-// ATxmega16D4 ATxmega32D4 ATxmega64D4 ATxmega128D4
-const Uart_conf uarts_atxmega16d4[3] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-};
-
-// ATxmega8E5 ATxmega16E5 ATxmega32E5
-const Uart_conf uarts_atxmega8e5[4] = {
+// ATxmega16D4 ATxmega32D4 ATxmega64D4 ATxmega128D4 ATxmega8E5 ATxmega16E5 ATxmega32E5
+const Uart_conf uarts_atxmega16d4[4] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
   { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
