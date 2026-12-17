@@ -1644,6 +1644,12 @@ The current reference voltage can be read by @option{-x varef0} or
 @*
 Specify how many connection retry attempts to perform before exiting.
 Defaults to 10 if not specified.
+@item hvupdi
+@var{STK600 only}
+@*
+Enable high-voltage UPDI initialization for targets whose UPDI pin has
+been set to RESET or GPIO mode.  Without a routing card that supports
+it, this requires a jumper wire, see @ref{Atmel STK600}.
 @item xtal=VALUE[MHz|M|kHz|k|Hz|H]
 Defines the XTAL frequency of the programmer if it differs from 7.3728 MHz of the
 original STK500. Used by avrdude for the correct calculation of fosc and sck.
@@ -5281,68 +5287,97 @@ $ avrdude -qq -c dryboot -p m328p -U urboot:autobaud_ee -U blink.hex \
 @c
 @c Update the table below by running the tools/get-stk600-devices.xsl
 @c XSLT transformation on targetboard.xml as shipped by the latest
-@c release of AVR Studio.
+@c release of Microchip Studio, then replacing the device names with
+@c AVRDUDE part ids and dropping devices AVRDUDE does not know.
+@c Generated from targetboard.xml revision RC_ID 0.245.
 @c
 The following devices are supported by the respective STK600 routing
 and socket card:
 
-@multitable {@code{STK600-RCuC3A100-28}}{@code{QT600-ATMEGA324-QM64}}{ATtiny4 ATtiny5 ATtiny9 ATtiny10}
+@multitable {@code{STK600-RCUC3A144-33}}{@code{QT600-ATXMEGA128A1-QT16}}{ATtiny4 ATtiny5 ATtiny9 ATtiny10}
 @headitem Routing card @tab Socket card @tab Devices
 @item @code{} @tab @code{STK600-ATTINY10} @tab t4 t5 t9 t10
 @item @code{STK600-RC008T-2} @tab @code{STK600-DIP} @tab t11 t12 t13 t13a t25 t45 t85
 @item @code{STK600-RC008T-7} @tab @code{STK600-DIP} @tab t15
 @item @code{STK600-RC014T-42} @tab @code{STK600-SOIC} @tab t20
-@item @code{STK600-RC020T-1} @tab @code{STK600-DIP} @tab t2313 t2313a t4313
-@item @code{} @tab @code{STK600-TinyX3U} @tab t43u
-@item @code{STK600-RC014T-12} @tab @code{STK600-DIP} @tab t24 t44 t84 t24a t44a
-@item @code{STK600-RC020T-8} @tab @code{STK600-DIP} @tab t26 t261 t261a t461 t861 t861a
-@item @code{STK600-RC020T-43} @tab @code{STK600-SOIC} @tab t261 t261a t461 t461a t861 t861a
-@item @code{STK600-RC020T-23} @tab @code{STK600-SOIC} @tab t87 t167
+@item @code{STK600-RC014T-12} @tab @code{STK600-DIP} @tab t24 t24a t44 t44a t84 t84a
+@item @code{STK600-RC014T-46} @tab @code{STK600-SOIC} @tab t24 t24a t44 t44a t84 t84a t441 t841
+@item @code{STK600-RC020T-8} @tab @code{STK600-DIP} @tab t26 t261 t261a t461 t461a t861 t861a
 @item @code{STK600-RC028T-3} @tab @code{STK600-DIP} @tab t28
-@item @code{STK600-RC028M-6} @tab @code{STK600-DIP} @tab t48 t88 m8 m8a m48 m88 m168 m48p m48pa m88p m88pa m168p m168pa m328p
+@item @code{STK600-RC020T-44} @tab @code{STK600-SOIC} @tab t40
+@item @code{} @tab @code{STK600-TinyX3U} @tab t43u
+@item @code{STK600-RC032T-45} @tab @code{STK600-TQFP32} @tab t48 t88
+@item @code{STK600-RC032T-45} @tab @code{STK600-QFN32} @tab t48 t88
+@item @code{STK600-RC020T-23} @tab @code{STK600-SOIC} @tab t87 t167
 @item @code{} @tab @code{QT600-ATTINY88-QT8} @tab t88
-@item @code{STK600-RC040M-4} @tab @code{STK600-DIP} @tab m8515 m162
-@item @code{STK600-RC044M-30} @tab @code{STK600-TQFP44} @tab m8515 m162
-@item @code{STK600-RC040M-5} @tab @code{STK600-DIP} @tab m8535 m16 m16a m32 m32a m164p m164pa m324p m324pa m644 m644p m644pa m1284p
-@item @code{STK600-RC044M-31} @tab @code{STK600-TQFP44} @tab m8535 m16 m16a m32 m32a m164p m164pa m324p m324pa m644 m644p m644pa m1284p
-@item @code{} @tab @code{QT600-ATMEGA324-QM64} @tab m324pa
-@item @code{STK600-RC032M-29} @tab @code{STK600-TQFP32} @tab m8 m8a m48 m88 m168 m48p m48pa m88p m88pa m168p m168pa m328p
-@item @code{STK600-RC064M-9} @tab @code{STK600-TQFP64} @tab m64 m64a m128 m128a m1281 m2561 c32 c64 c128
-@item @code{STK600-RC064M-10} @tab @code{STK600-TQFP64} @tab m165 m165p m169 m169p m169pa m325 m325p m329 m329p m645 m649 m649p
-@item @code{STK600-RC100M-11} @tab @code{STK600-TQFP100} @tab m640 m1280 m2560
-@item @code{} @tab @code{STK600-ATMEGA2560} @tab m2560
-@item @code{STK600-RC100M-18} @tab @code{STK600-TQFP100} @tab m3250 m3250p m3290 m3290p m6450 m6490
-@item @code{STK600-RC032U-20} @tab @code{STK600-TQFP32} @tab usb82 usb162 m8u2 m16u2 m32u2
+@item @code{STK600-RC014T-102} @tab @code{STK600-SOIC} @tab t102 t104
+@item @code{STK600-RC020T-104} @tab @code{STK600-SOIC} @tab t202 t204 t212 t214 t402 t404 t406 t412 t414 t416 t416auto t424 t426 t804 t806 t814 t816 t824 t826 t1604 t1606 t1614 t1616 t1624 t1626 t3216 t3224 t3226
+@item @code{STK600-RC020T-43} @tab @code{STK600-SOIC} @tab t261 t261a t461 t461a t861 t861a
+@item @code{STK600-RC024T-103} @tab @code{STK600-QFN24} @tab t417 t427 t807 t817 t827 t1607 t1617 t1627 t3217 t3227
+@item @code{STK600-RC032T-56} @tab @code{STK600-TQFP32} @tab t828
+@item @code{STK600-RC032T-56} @tab @code{STK600-QFN32} @tab t828
+@item @code{STK600-RC020T-54} @tab @code{STK600-SOIC} @tab t1634
+@item @code{STK600-RC020T-1} @tab @code{STK600-DIP} @tab t2313 t2313a t4313
+@item @code{STK600-RC064M-9} @tab @code{STK600-TQFP64} @tab c32 c64 c128 m64 m64a m128 m128a m1281 m2561
+@item @code{STK600-RC064M-9} @tab @code{STK600-QFN64} @tab c32 c64 c128 m64 m64a m128 m128a m1281 m2561
+@item @code{STK600-RC028M-6} @tab @code{STK600-DIP} @tab m8 m8a m48 m48a m48p m48pa m88 m88a m88p m88pa m168 m168a m168p m168pa m328 m328p t48 t88
+@item @code{STK600-RC032M-29} @tab @code{STK600-TQFP32} @tab m8 m8a m48 m48a m48p m48pa m88 m88a m88p m88pa m168 m168a m168p m168pa m328 m328p
+@item @code{STK600-RC032M-29} @tab @code{STK600-QFN32} @tab m8 m8a m48 m48a m48p m48pa m88 m88a m88p m88pa m168 m168a m168p m168pa m328 m328p
+@item @code{STK600-RC032U-20} @tab @code{STK600-TQFP32} @tab m8u2 m16u2 m32u2 usb82 usb162
+@item @code{STK600-RC032U-20} @tab @code{STK600-QFN32} @tab m8u2 m16u2 m32u2 usb82 usb162
+@item @code{STK600-RC040M-5} @tab @code{STK600-DIP} @tab m16 m16a m32 m32a m164a m164p m164pa m324a m324p m324pa m644 m644a m644p m644pa m1284 m1284p m8535
+@item @code{STK600-RC044M-31} @tab @code{STK600-TQFP44} @tab m16 m16a m32 m32a m164a m164p m164pa m324a m324p m324pa m644 m644a m644p m644pa m1284 m1284p m8535
+@item @code{STK600-RC044M-31} @tab @code{STK600-QFN44} @tab m16 m16a m32 m32a m164a m164p m164pa m324a m324p m324pa m644 m644a m644p m644pa m1284 m1284p m8535
+@item @code{STK600-RC044M-24} @tab @code{STK600-TSSOP44} @tab m16hvb m16hvbrevb m32hvb m32hvbrevb
+@item @code{STK600-RCPWM-22} @tab @code{STK600-TQFP32} @tab m16m1 m32c1 m32m1 m64c1 m64m1
 @item @code{STK600-RC044U-25} @tab @code{STK600-TQFP44} @tab m16u4 m32u4
-@item @code{STK600-RC064U-17} @tab @code{STK600-TQFP64} @tab m32u6 usb646 usb1286 usb647 usb1287
-@item @code{STK600-RCPWM-22} @tab @code{STK600-TQFP32} @tab m32c1 m64c1 m16m1 m32m1 m64m1
-@item @code{STK600-RCPWM-19} @tab @code{STK600-SOIC} @tab pwm2 pwm3 pwm2b pwm3b pwm216 pwm316
-@item @code{STK600-RCPWM-26} @tab @code{STK600-SOIC} @tab pwm81
-@item @code{STK600-RC044M-24} @tab @code{STK600-TSSOP44} @tab m16hvb m32hvb
-@item @code{} @tab @code{STK600-HVE2} @tab m64hve
+@item @code{STK600-RC044U-25} @tab @code{STK600-QFN44} @tab m16u4 m32u4
+@item @code{STK600-RC032M-91} @tab @code{STK600-TQFP32} @tab m48pb m88pb m168pb m328pb
+@item @code{STK600-RC032M-91} @tab @code{STK600-QFN32} @tab m48pb m88pb m168pb m328pb
+@item @code{} @tab @code{STK600-HVE2} @tab m64hve2
 @item @code{} @tab @code{STK600-ATMEGA128RFA1} @tab m128rfa1
-@item @code{STK600-RC100X-13} @tab @code{STK600-TQFP100} @tab x64a1 x128a1 x128A1revd x128a1u
-@item @code{} @tab @code{STK600-ATXMEGA1281A1} @tab x128a1
+@item @code{STK600-RC040M-4} @tab @code{STK600-DIP} @tab m162 m8515
+@item @code{STK600-RC044M-30} @tab @code{STK600-TQFP44} @tab m162 m8515
+@item @code{STK600-RC044M-30} @tab @code{STK600-QFN44} @tab m162 m8515
+@item @code{STK600-RC064M-10} @tab @code{STK600-TQFP64} @tab m165a m165p m165pa m169a m169p m169pa m325 m325a m325p m325pa m329 m329a m329p m329pa m645 m645a m645p m649 m649a m649p
+@item @code{STK600-RC064M-10} @tab @code{STK600-QFN64} @tab m165a m165p m165pa m169a m169p m169pa m325 m325a m325p m325pa m329 m329a m329p m329pa m645 m645a m645p m649 m649a m649p
+@item @code{} @tab @code{QT600-ATMEGA324-QM64} @tab m324pa
+@item @code{STK600-RC044M-101} @tab @code{STK600-TQFP44} @tab m324pb
+@item @code{STK600-RC044M-101} @tab @code{STK600-QFN44} @tab m324pb
+@item @code{STK600-RC100M-11} @tab @code{STK600-TQFP100} @tab m640 m1280 m2560
+@item @code{STK600-RC048M-107} @tab @code{STK600-TQFP48} @tab m809 m1609 m3209 m4809
+@item @code{} @tab @code{STK600-ATMEGA2560} @tab m2560
+@item @code{STK600-RC100M-18} @tab @code{STK600-TQFP100} @tab m3250 m3250a m3250p m3250pa m3290 m3290a m3290p m3290pa m6450 m6450a m6450p m6490 m6490a m6490p
+@item @code{STK600-RCPWM-19} @tab @code{STK600-SOIC} @tab pwm1 pwm2 pwm2b pwm3 pwm3b pwm216 pwm316
+@item @code{STK600-RCPWM-26} @tab @code{STK600-SOIC} @tab pwm81 pwm161
+@item @code{STK600-RC064U-17} @tab @code{STK600-TQFP64} @tab usb646 usb647 usb1286 usb1287
+@item @code{STK600-RC064U-17} @tab @code{STK600-QFN64} @tab usb646 usb647 usb1286 usb1287
+@item @code{STK600-RC032X-64} @tab @code{STK600-TQFP32} @tab x8e5 x16e5 x32e5
+@item @code{STK600-RC032X-64} @tab @code{STK600-QFN32} @tab x8e5 x16e5 x32e5
+@item @code{STK600-RC044X-15} @tab @code{STK600-TQFP44} @tab x16a4 x16d4 x32a4 x32d4 x64d4 x128d4
+@item @code{STK600-RC044X-55} @tab @code{STK600-TQFP44} @tab x16a4 x16a4u x16c4 x32a4 x32a4u x32c4 x64a4u x128a4u
+@item @code{STK600-RC044X-15} @tab @code{STK600-QFN44} @tab x16a4 x16d4 x32a4 x32d4 x64d4 x128d4
+@item @code{STK600-RC044X-55} @tab @code{STK600-QFN44} @tab x16a4 x16a4u x16c4 x32a4 x32a4u x32c4 x64a4u x128a4u
+@item @code{STK600-RC064X-51} @tab @code{STK600-TQFP64} @tab x32c3 x64a3 x64a3u x64c3 x128a3 x128a3u x128c3 x192a3 x192a3u x192c3 x256a3 x256a3b x256a3bu x256a3u x256c3 x384c3 x384d3
+@item @code{STK600-RC064X-51} @tab @code{STK600-QFN64} @tab x32c3 x64a3 x64a3u x64c3 x128a3 x128a3u x128c3 x192a3 x192a3u x192c3 x256a3 x256a3b x256a3bu x256a3u x256c3 x384c3 x384d3
+@item @code{STK600-RC064X-14} @tab @code{STK600-TQFP64} @tab x32d3 x64a3 x64d3 x128a3 x128d3 x192a3 x192d3 x256a3 x256a3b x256d3 x384d3
+@item @code{STK600-RC064X-14} @tab @code{STK600-QFN64} @tab x32d3 x64a3 x64d3 x128a3 x128d3 x192a3 x192d3 x256a3 x256a3b x256d3 x384d3
+@item @code{STK600-RC100X-13} @tab @code{STK600-TQFP100} @tab x64a1 x64a1u x128a1 x128a1u
+@item @code{STK600-RC100X-50} @tab @code{STK600-TQFP100} @tab x64b1 x128b1
+@item @code{STK600-RC064X-52} @tab @code{STK600-TQFP64} @tab x64b3 x128b3
+@item @code{STK600-RC064X-52} @tab @code{STK600-QFN64} @tab x64b3 x128b3
+@item @code{STK600-RC064X-14} @tab @code{STK600-TQFP64-2} @tab x64d3
 @item @code{} @tab @code{QT600-ATXMEGA128A1-QT16} @tab x128a1
-@item @code{STK600-RC064X-14} @tab @code{STK600-TQFP64} @tab x64a3 x128a3 x256a3 x64d3 x128d3 x192d3 x256d3
-@item @code{STK600-RC064X-14} @tab @code{STK600-MLF64} @tab x256a3b
-@item @code{STK600-RC044X-15} @tab @code{STK600-TQFP44} @tab x32a4 x16a4 x16d4 x32d4
-@item @code{} @tab @code{STK600-ATXMEGAT0} @tab x32t0
-@item @code{} @tab @code{STK600-uC3-144} @tab uc3a0512 uc3a0256b uc3a0128b
-@item @code{STK600-RCUC3A144-33} @tab @code{STK600-TQFP144} @tab uc3a0512 uc3a0256b uc3a0128b
-@item @code{STK600-RCuC3A100-28} @tab @code{STK600-TQFP100} @tab uc3a1512b uc3a1256b uc3a1128b
-@item @code{STK600-RCuC3B0-21} @tab @code{STK600-TQFP64-2} @tab uc3b0256b uc3b0512revcb uc3b0512b uc3b0128b uc3b064b uc3d1128b
-@item @code{STK600-RCuC3B48-27} @tab @code{STK600-TQFP48} @tab uc3b1256b uc3b164b
-@item @code{STK600-RCUC3A144-32} @tab @code{STK600-TQFP144} @tab uc3a3512b uc3a3256b uc3a3128b uc3a364b uc3a3256sb uc3a3128sb uc3a364sb
-@item @code{STK600-RCUC3C0-36} @tab @code{STK600-TQFP144} @tab uc3c0512b uc3c0256b uc3c0128b uc3c064b
-@item @code{STK600-RCUC3C1-38} @tab @code{STK600-TQFP100} @tab uc3c1512b uc3c1256b uc3c1128b uc3c164b
-@item @code{STK600-RCUC3C2-40} @tab @code{STK600-TQFP64-2} @tab uc3c2512b uc3c2256b uc3c2128b uc3c264b
-@item @code{STK600-RCUC3C0-37} @tab @code{STK600-TQFP144} @tab uc3c0512b uc3c0256b uc3c0128b uc3c064b
-@item @code{STK600-RCUC3C1-39} @tab @code{STK600-TQFP100} @tab uc3c1512b uc3c1256b uc3c1128b uc3c164b
-@item @code{STK600-RCUC3C2-41} @tab @code{STK600-TQFP64-2} @tab uc3c2512b uc3c2256b uc3c2128b uc3c264b
-@item @code{STK600-RCUC3L0-34} @tab @code{STK600-TQFP48} @tab uc3l064b uc3l032b uc3l016b
-@item @code{} @tab @code{QT600-AT32UC3L-QM64} @tab uc3l064b
+@item @code{} @tab @code{STK600-ATXMEGA1281A1} @tab x128a1
+@item @code{} @tab @code{STK600-ATXMEGA128A1_RAM} @tab x128a1
+@item @code{STK600-RCUC3A144-33} @tab @code{STK600-TQFP144} @tab uc3a0512
+@item @code{} @tab @code{STK600-AT32UC3A0512} @tab uc3a0512
+@item @code{} @tab @code{STK600-uC3-144} @tab uc3a0512
 @end multitable
+
+The 8-pin devices @code{t202}, @code{t212}, @code{t402} and @code{t412}
+are only partly supported by @code{STK600-RC020T-104}: use the 14-pin
+socket position and connect PA0 to PA2.
 
 Ensure the correct socket and routing card are mounted @emph{before}
 powering on the STK600.  While the STK600 firmware ensures the socket
@@ -5367,6 +5402,27 @@ target is not found ready to be ISP programmed.
 High-voltage programming requires the target voltage to be set to at
 least 4.5 V in order to work.  This can be done using
 @emph{Terminal Mode}, see @ref{Terminal Mode Operation}.
+
+TPI and high-voltage UPDI programming need the 12 V reset signal of the
+STK600.  The socket card @code{STK600-ATTINY10} and the routing cards
+@code{STK600-RC014T-42}, @code{STK600-RC020T-44} and
+@code{STK600-RC014T-102} route this signal to TPI targets, and the
+routing cards @code{STK600-RC024T-103} and @code{STK600-RC020T-104}
+route it to UPDI targets.  To program a target outside the STK600,
+without one of these cards mounted, wire the signal by hand:
+
+@itemize @bullet
+@item
+Mount the @code{RESET} jumper on the STK600.
+@item
+For TPI programming, connect a jumper wire from pin 5 of the 10-pin
+header labelled @code{ISP} to pin 5 of the 6-pin header below the
+@code{CLOCK} select switch.
+@item
+For high-voltage UPDI programming (@option{-x hvupdi}), connect a jumper
+wire from pin 5 of the 10-pin header labelled @code{ISP} to pin 1 of the
+6-pin header below the @code{CLOCK} select switch.
+@end itemize
 
 @c
 @c Node

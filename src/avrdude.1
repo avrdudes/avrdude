@@ -178,8 +178,18 @@ below for details.
 .Pp
 Atmel's STK600 programmer is supported in ISP and high-voltage
 programming modes, and connects through the USB.
-For ATxmega devices, the STK600 is supported in PDI mode.
-For ATtiny4/5/9/10 devices, the STK600 and AVRISP mkII are supported in TPI mode.
+The STK600 and AVRISP mkII are supported in TPI mode.
+For ATxmega devices, the STK600 is supported in PDI and JTAG mode.
+For megaAVR-0 and tinyAVR0/1/2 devices, the STK600 is supported in UPDI mode.
+TPI and high-voltage UPDI programming need the 12 V reset signal of the STK600.
+The socket card STK600-ATTINY10 and the routing cards STK600-RC014T-42,
+STK600-RC020T-44 and STK600-RC014T-102 route this signal to TPI targets, and
+the routing cards STK600-RC024T-103 and STK600-RC020T-104 route it to UPDI
+targets.
+To program a target outside the STK600, without one of these cards mounted,
+mount the RESET jumper on the STK600 and connect a jumper wire from pin 5 of the
+10-pin header labelled ISP to the 6-pin header below the CLOCK select switch:
+to pin 5 for TPI programming, or to pin 1 for high-voltage UPDI programming.
 .Pp
 The simple serial programmer described in Atmel's application note
 AVR910, and the bootloader described in Atmel's application note
@@ -1841,6 +1851,12 @@ alone.
 .sp 0.5
 Specify how many connection retry attemps to perform before exiting.
 Defaults to 10 if not specified.
+.It Ar hvupdi
+.Nm STK600 only
+.sp 0.5
+Enable high-voltage UPDI initialization for targets whose UPDI pin has
+been set to RESET or GPIO mode. Without a routing card that supports it, this
+requires a jumper wire, see the STK600 description above.
 .It Ar xtal=VALUE[MHz|M|kHz|k|Hz|H]
 Defines the XTAL frequency of the programmer if it differs from 7.3728 MHz of the
 original STK500. Used by avrdude for the correct calculation of fosc and sck.

@@ -312,7 +312,7 @@
 #define UPDI_ADDRESS_MODE_24BIT 1
 #define FUSES_SYSCFG0_OFFSET 5
 
-// TPI Protocol commands
+// XPROG protocol commands
 #define XPRG_CMD_ENTER_PROGMODE             0x01
 #define XPRG_CMD_LEAVE_PROGMODE             0x02
 #define XPRG_CMD_ERASE                      0x03
@@ -321,7 +321,7 @@
 #define XPRG_CMD_CRC                        0x06
 #define XPRG_CMD_SET_PARAM                  0x07
 
-// TPI Protocol responses
+// XPROG protocol responses
 // Success
 #define XPRG_ERR_OK                         0x00
 // Errors
@@ -329,9 +329,12 @@
 #define XPRG_ERR_COLLISION                  0x02
 #define XPRG_ERR_TIMEOUT                    0x03
 #define XPRG_ERR_ILLEGAL_PARAM              0x04
+#define XPRG_ERR_LOCKED                     0x05
+#define XPRG_ERR_CRC                        0x06
 #define XPRG_ERR_UNKNOWN_COMMAND            0x10
 
-// TPI Memories
+// XPROG Memories
+#define XPRG_MEM_TYPE_DATA                  0x00
 #define XPRG_MEM_TYPE_APPL                  0x01
 #define XPRG_MEM_TYPE_BOOT                  0x02
 #define XPRG_MEM_TYPE_EEPROM                0x03
@@ -339,8 +342,9 @@
 #define XPRG_MEM_TYPE_LOCKBITS              0x05
 #define XPRG_MEM_TYPE_USERSIG               0x06
 #define XPRG_MEM_TYPE_FACTORY_CALIBRATION   0x07
+#define XPRG_MEM_TYPE_SIB                   0x08
 
-// TPI Erase modes
+// XPROG Erase modes
 #define XPRG_ERASE_CHIP                     0x01
 #define XPRG_ERASE_APP                      0x02
 #define XPRG_ERASE_BOOT                     0x03
@@ -352,7 +356,7 @@
 // Erase types for Tiny XPROG
 #define XPRG_ERASE_CONFIG                   0x09
 
-// TPI Parameters
+// XPROG Parameters
 // XPROG parameters of different sizes
 // 4-byte address
 #define XPRG_PARAM_NVMBASE                  0x01
@@ -361,6 +365,10 @@
 // Tiny TPI, 1-byte address
 #define XPRG_PARAM_NVMCMD_ADDR              0x03
 #define XPRG_PARAM_NVMCSR_ADDR              0x04
+#define XPRG_PARAM_FLPAGESIZE               0x05
+#define XPRG_PARAM_NVMCMD_ADDRX             0x06
+#define XPRG_PARAM_12V_UPDI_ACTIVATION      0x07
+#define XPRG_PARAM_CHIP_ERASE_TO_ENTER      0x08
 
 #define TPI_NVMCMD_ADDRESS                  0x33
 #define TPI_NVMCSR_ADDRESS                  0x32
