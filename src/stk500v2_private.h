@@ -304,6 +304,10 @@ struct pdata {
   bool updi_locked;
   char sib_string[AVR_SIBLEN];
 
+  // STK600 JTAG: in programming mode, -x jtagchain units before/after, bits before/after
+  bool jtag_progmode;
+  unsigned char jtagchain[4];
+
   /*
    * Chained pdata for the JTAG ICE mkII backend.  This is used when calling
    * the backend functions for ISP/HVSP/PP programming functionality of the

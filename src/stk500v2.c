@@ -327,6 +327,7 @@ static double stk500v2_sck_duration_value(const PROGRAMMER *pgm);
 
 static void stk600_setup_xprog(PROGRAMMER *pgm);
 static void stk600_setup_isp(PROGRAMMER *pgm);
+static void stk600_setup_jtag(PROGRAMMER *pgm);
 static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p);
 static void stk600_xprog_disable(const PROGRAMMER *pgm);
 
@@ -1774,6 +1775,8 @@ static void stk500v2_enable(PROGRAMMER *pgm, const AVRPART *p) {
   if(pgm->initialize == stk500v2_initialize) {
     if(stk500v2_use_xprog(pgm, p)) {
       stk600_setup_xprog(pgm);
+    } else if(my.pgmtype == PGMTYPE_STK600 && is_jtag(p) && is_jtag(pgm)) {
+      stk600_setup_jtag(pgm);
     } else {
       stk600_setup_isp(pgm);
     }
@@ -1954,6 +1957,24 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       }
     }
 
+    if(str_starts(extended_param, "jtagchain=") && str_eq(pgm->ptyp, "STK600") && is_jtag(pgm)) {
+      unsigned int ub, ua, bb, ba;
+
+      if(sscanf(extended_param, "jtagchain=%u,%u,%u,%u", &ub, &ua, &bb, &ba) != 4 ||
+        ub > 255 || ua > 255 || bb > 255 || ba > 255) {
+        pmsg_error("invalid JTAG chain in -x %s\n", extended_param);
+        rv = -1;
+        break;
+      }
+      pmsg_notice2("%s(): JTAG chain parsed as:\n", __func__);
+      imsg_notice2("%u units before, %u units after, %u bits before, %u bits after\n", ub, ua, bb, ba);
+      my.jtagchain[0] = ub;
+      my.jtagchain[1] = ua;
+      my.jtagchain[2] = bb;
+      my.jtagchain[3] = ba;
+      continue;
+    }
+
     if(str_eq(extended_param, "help")) {
       help = true;
       rv = LIBAVRDUDE_EXIT_OK;
@@ -1990,6 +2011,8 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       msg_error("  -x hvupdi         Enable high-voltage UPDI initialization. Requires extra");
       msg_error("                    jumper wire for off-board programming. See docs for details\n");
     }
+    if(str_eq(pgm->ptyp, "STK600") && is_jtag(pgm))
+      msg_error("  -x jtagchain=UB,UA,BB,BA Setup the JTAG scan chain order\n");
     msg_error("  -x xtal=<n>[unit] Set programmer xtal frequency to <n> Hz (or kHz/MHz)\n");
     msg_error("  -x help           Show this help menu and exit\n");
     return rv;
@@ -5040,6 +5063,352 @@ static int stk600_xprog_page_erase(const PROGRAMMER *pgm, const AVRPART *p, cons
   return 0;
 }
 
+// JTAG wrapper
+static int stk600_jtag_command(const PROGRAMMER *pgm, unsigned char *b,
+  unsigned int cmdsize, unsigned int responsesize) {
+
+  unsigned char *newb;
+  unsigned int s;
+  int rv;
+
+  if(cmdsize < responsesize)
+    s = responsesize;
+  else
+    s = cmdsize;
+
+  newb = mmt_malloc(s + 1);
+  newb[0] = CMD_JTAG_AVR;
+  memcpy(newb + 1, b, cmdsize);
+  rv = stk500v2_command(pgm, newb, cmdsize + 1, responsesize + 1);
+  if(rv >= 0 && (unsigned int) rv < responsesize + 1) {
+    pmsg_notice2("%s(): short reply of %d bytes, expected %u\n", __func__, rv, responsesize + 1);
+    rv = -1;
+  }
+  if(rv >= 0)
+    memcpy(b, newb + 1, responsesize);
+
+  mmt_free(newb);
+
+  return rv < 0? -1: 0;
+}
+
+static int stk600_jtag_read_mem(const PROGRAMMER *pgm, unsigned char mtype, unsigned long addr,
+  unsigned int n, unsigned char *data) {
+  unsigned char *b = mmt_malloc(n + 10);
+
+  b[0] = CMND_READ_MEMORY;
+  b[1] = mtype;
+  b[2] = n >> 24;
+  b[3] = n >> 16;
+  b[4] = n >> 8;
+  b[5] = n;
+  b[6] = addr >> 24;
+  b[7] = addr >> 16;
+  b[8] = addr >> 8;
+  b[9] = addr;
+  if(stk600_jtag_command(pgm, b, 10, n + 1) < 0) {
+    pmsg_notice2("%s(): unable to read %u bytes of memory type 0x%02x at 0x%05lx\n", __func__, n, mtype, addr);
+    mmt_free(b);
+    return -1;
+  }
+  memcpy(data, b + 1, n);
+  mmt_free(b);
+
+  return 0;
+}
+
+static int stk600_jtag_write_mem(const PROGRAMMER *pgm, unsigned char mtype, unsigned long addr,
+  unsigned int n, const unsigned char *data) {
+  unsigned char *b = mmt_malloc(n + 10);
+
+  b[0] = CMND_WRITE_MEMORY;
+  b[1] = mtype;
+  b[2] = n >> 24;
+  b[3] = n >> 16;
+  b[4] = n >> 8;
+  b[5] = n;
+  b[6] = addr >> 24;
+  b[7] = addr >> 16;
+  b[8] = addr >> 8;
+  b[9] = addr;
+  memcpy(b + 10, data, n);
+  if(stk600_jtag_command(pgm, b, n + 10, 1) < 0) {
+    pmsg_notice2("%s(): unable to write %u bytes of memory type 0x%02x at 0x%05lx\n", __func__, n, mtype, addr);
+    mmt_free(b);
+    return -1;
+  }
+  mmt_free(b);
+
+  return 0;
+}
+
+// Return the JTAG memory type for mem at addr, or -1
+static int stk600_jtag_mtype(const AVRMEM *mem, unsigned long addr) {
+  if(mem_is_in_flash(mem))
+    return MTYPE_FLASH_PAGE;
+  else if(mem_is_eeprom(mem))
+    return MTYPE_EEPROM_PAGE;
+  else if(mem_is_a_fuse(mem) || mem_is_fuses(mem))
+    return MTYPE_FUSE_BITS;
+  else if(mem_is_lock(mem))
+    return MTYPE_LOCK_BITS;
+  else if(mem_is_signature(mem))
+    return MTYPE_SIGN_JTAG;
+  else if(mem_is_calibration(mem))
+    return MTYPE_OSCCAL_BYTE;
+  else if(mem_is_sigrow(mem) || mem_is_in_sigrow(mem)) // Signature at even, calibration at odd addresses
+    return addr & 1? MTYPE_OSCCAL_BYTE: MTYPE_SIGN_JTAG;
+
+  return -1;
+}
+
+// Issue the 'program enable' command to the AVR device, JTAG version
+static int stk600_jtag_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
+  const AVRMEM *fl = avr_locate_flash(p), *ee = avr_locate_eeprom(p);
+  unsigned char b[2];
+
+  if(my.jtag_progmode)
+    return 0;
+
+  if(!fl || fl->page_size < 2 || fl->page_size > 256) {
+    pmsg_error("no valid flash page_size parameter for JTAG device\n");
+    return -1;
+  }
+
+  // AVR079 lists this parameter as read-only in one place, so carry on regardless
+  if(stk500v2_setparm_real(pgm, PARAM_JTAG_ALLOW_FULL_PAGE_STREAM, (p->flags & AVRPART_ALLOWFULLPAGEBITSTREAM) != 0) < 0)
+    pmsg_warning("cannot set PARAM_JTAG_ALLOW_FULL_PAGE_STREAM\n");
+  if(stk500v2_setparm2(pgm, PARAM2_JTAG_FLASH_PAGE_SIZE, fl->page_size) < 0)
+    return -1;
+  if(stk500v2_setparm2(pgm, PARAM2_JTAG_FLASH_SIZE_H, (unsigned int) fl->size >> 16) < 0)
+    return -1;
+  if(stk500v2_setparm2(pgm, PARAM2_JTAG_FLASH_SIZE_L, (unsigned int) fl->size & 0xffff) < 0)
+    return -1;
+  if(ee && stk500v2_setparm_real(pgm, PARAM_JTAG_EEPROM_PAGE_SIZE, ee->page_size > 1? ee->page_size: 1) < 0)
+    return -1;
+
+  // Always set the daisy chain so that settings from an earlier session do not linger
+  if(stk500v2_setparm_real(pgm, PARAM_JTAG_DAISY_UNITS_BEFORE, my.jtagchain[0]) < 0 ||
+    stk500v2_setparm_real(pgm, PARAM_JTAG_DAISY_UNITS_AFTER, my.jtagchain[1]) < 0 ||
+    stk500v2_setparm_real(pgm, PARAM_JTAG_DAISY_BITS_BEFORE, my.jtagchain[2]) < 0 ||
+    stk500v2_setparm_real(pgm, PARAM_JTAG_DAISY_BITS_AFTER, my.jtagchain[3]) < 0)
+    return -1;
+
+  b[0] = CMND_ENTER_PROGMODE;
+  if(stk600_jtag_command(pgm, b, 1, 1) < 0) {
+    pmsg_error("CMND_ENTER_PROGMODE failed; check the JTAG connection and the JTAGEN fuse\n");
+    return -1;
+  }
+  my.jtag_progmode = true;
+  my.flash_pageaddr = my.eeprom_pageaddr = ~0UL;
+
+  return 0;
+}
+
+static void stk600_jtag_disable(const PROGRAMMER *pgm) {
+  unsigned char b[2];
+
+  my.flash_pageaddr = my.eeprom_pageaddr = ~0UL;
+  if(!my.jtag_progmode)
+    return;
+
+  b[0] = CMND_LEAVE_PROGMODE;
+  if(stk600_jtag_command(pgm, b, 1, 1) < 0)
+    pmsg_error("CMND_LEAVE_PROGMODE failed\n");
+  my.jtag_progmode = false;
+}
+
+static int stk600_jtag_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
+  unsigned char b[2];
+
+  if(stk600_jtag_program_enable(pgm, p) < 0)
+    return -1;
+  my.flash_pageaddr = my.eeprom_pageaddr = ~0UL;
+
+  b[0] = CMND_CHIP_ERASE;
+  if(stk600_jtag_command(pgm, b, 1, 1) < 0) {
+    pmsg_error("CMND_CHIP_ERASE failed\n");
+    return -1;
+  }
+
+  return 0;
+}
+
+static int stk600_jtag_read_byte(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
+  unsigned long addr, unsigned char *value) {
+  int mtype = stk600_jtag_mtype(mem, addr);
+  unsigned int pagesize = 0;
+  unsigned long paddr, *paddr_ptr = NULL;
+  unsigned char *cache_ptr = NULL;
+
+  if(mtype < 0) {
+    pmsg_error("unsupported memory %s\n", mem->desc);
+    return -1;
+  }
+  addr += mem->offset;
+  if(mtype == MTYPE_FLASH_PAGE) {
+    pagesize = my.flash_pagesize;
+    paddr_ptr = &my.flash_pageaddr;
+    cache_ptr = my.flash_pagecache;
+  } else if(mtype == MTYPE_EEPROM_PAGE && my.eeprom_pagesize > 1) {
+    pagesize = my.eeprom_pagesize;
+    paddr_ptr = &my.eeprom_pageaddr;
+    cache_ptr = my.eeprom_pagecache;
+  } else if(mem_is_a_fuse(mem)) {
+    addr = mem_fuse_offset(mem);
+  } else if(mem_is_sigrow(mem) || mem_is_in_sigrow(mem)) {
+    addr /= 2;
+  }
+
+  if(stk600_jtag_program_enable(pgm, p) < 0)
+    return -1;
+
+  if(!pagesize) {
+    if(stk600_jtag_read_mem(pgm, mtype, addr, 1, value) < 0) {
+      pmsg_error("CMND_READ_MEMORY failed\n");
+      return -1;
+    }
+    return 0;
+  }
+
+  // Flash and EEPROM are read page-wise into a page cache
+  paddr = addr & ~(unsigned long) (pagesize - 1);
+  if(paddr != *paddr_ptr) {
+    *paddr_ptr = ~0UL;
+    if(stk600_jtag_read_mem(pgm, mtype, paddr, pagesize, cache_ptr) < 0) {
+      pmsg_error("CMND_READ_MEMORY failed\n");
+      return -1;
+    }
+    *paddr_ptr = paddr;
+  }
+  *value = cache_ptr[addr & (pagesize - 1)];
+
+  return 0;
+}
+
+static int stk600_jtag_write_byte(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
+  unsigned long addr, unsigned char data) {
+  int mtype = stk600_jtag_mtype(mem, addr);
+
+  if(mem_is_readonly(mem)) {
+    unsigned char is;
+
+    if(pgm->read_byte(pgm, p, mem, addr, &is) >= 0 && is == data)
+      return 0;
+    pmsg_error("cannot write to read-only memory %s of %s\n", mem->desc, p->desc);
+    return -1;
+  }
+  if(mtype == MTYPE_FLASH_PAGE) {
+    // JTAG cannot erase single flash pages, so flash is only written page-wise after a chip erase
+    pmsg_error("cannot write single bytes to %s; use paged writes\n", mem->desc);
+    return -1;
+  }
+  if(mtype != MTYPE_EEPROM_PAGE && mtype != MTYPE_FUSE_BITS && mtype != MTYPE_LOCK_BITS) {
+    pmsg_error("unsupported memory %s\n", mem->desc);
+    return -1;
+  }
+
+  if(stk600_jtag_program_enable(pgm, p) < 0)
+    return -1;
+
+  if(mtype == MTYPE_EEPROM_PAGE && my.eeprom_pagesize > 1) {
+    // Read-modify-write of the EEPROM page through the page cache
+    unsigned int pagesize = my.eeprom_pagesize;
+    unsigned long paddr = (addr + mem->offset) & ~(unsigned long) (pagesize - 1);
+    unsigned char is;
+
+    if(stk600_jtag_read_byte(pgm, p, mem, addr, &is) < 0)
+      return -1;
+    my.eeprom_pagecache[(addr + mem->offset) & (pagesize - 1)] = data;
+    if(stk600_jtag_write_mem(pgm, mtype, paddr, pagesize, my.eeprom_pagecache) < 0) {
+      pmsg_error("CMND_WRITE_MEMORY failed\n");
+      my.eeprom_pageaddr = ~0UL;
+      return -1;
+    }
+    return 0;
+  }
+
+  addr += mem->offset;
+  if(mem_is_a_fuse(mem))
+    addr = mem_fuse_offset(mem);
+  if(stk600_jtag_write_mem(pgm, mtype, addr, 1, &data) < 0) {
+    pmsg_error("CMND_WRITE_MEMORY failed\n");
+    return -1;
+  }
+
+  return 0;
+}
+
+static int stk600_jtag_paged_load(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
+  unsigned int page_size, unsigned int addr, unsigned int n_bytes) {
+  unsigned int block, maxaddr = addr + n_bytes;
+  int mtype = stk600_jtag_mtype(mem, addr);
+
+  if(mtype != MTYPE_FLASH_PAGE && mtype != MTYPE_EEPROM_PAGE)
+    return -1;                  // Caller falls back to byte reads
+
+  if(page_size < 1 || page_size > 256)
+    page_size = 256;
+  if(stk600_jtag_program_enable(pgm, p) < 0)
+    return -1;
+
+  for(; addr < maxaddr; addr += block) {
+    block = maxaddr - addr < page_size? maxaddr - addr: page_size;
+    if(stk600_jtag_read_mem(pgm, mtype, addr + mem->offset, block, mem->buf + addr) < 0) {
+      pmsg_error("CMND_READ_MEMORY failed\n");
+      return -1;
+    }
+  }
+
+  return n_bytes;
+}
+
+static int stk600_jtag_paged_write(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
+  unsigned int page_size, unsigned int addr, unsigned int n_bytes) {
+  unsigned int block, maxaddr = addr + n_bytes;
+  int mtype = stk600_jtag_mtype(mem, addr);
+  unsigned char *page;
+
+  if(mtype != MTYPE_FLASH_PAGE && mtype != MTYPE_EEPROM_PAGE)
+    return -1;
+
+  if(page_size < 1 || page_size > 256) {
+    pmsg_error("unsupported page size %u for %s\n", page_size, mem->desc);
+    return -1;
+  }
+  if(stk600_jtag_program_enable(pgm, p) < 0)
+    return -1;
+  my.flash_pageaddr = my.eeprom_pageaddr = ~0UL;
+
+  page = mmt_malloc(page_size);
+  for(; addr < maxaddr; addr += block) {
+    block = maxaddr - addr < page_size? maxaddr - addr: page_size;
+    if(block < page_size) {
+      /*
+       * JTAG always writes full pages: pad a partial flash page with 0xff (bits
+       * cannot be programmed to 1 anyway) and fill a partial EEPROM page with
+       * its current contents
+       */
+      if(mtype == MTYPE_FLASH_PAGE) {
+        memset(page, 0xff, page_size);
+      } else if(stk600_jtag_read_mem(pgm, mtype, addr + mem->offset, page_size, page) < 0) {
+        pmsg_error("CMND_READ_MEMORY failed\n");
+        mmt_free(page);
+        return -1;
+      }
+    }
+    memcpy(page, mem->buf + addr, block);
+    if(stk600_jtag_write_mem(pgm, mtype, addr + mem->offset, page_size, page) < 0) {
+      pmsg_error("CMND_WRITE_MEMORY failed\n");
+      mmt_free(page);
+      return -1;
+    }
+  }
+  mmt_free(page);
+
+  return n_bytes;
+}
+
 // Modify pgm's methods for XPROG operation
 static void stk600_setup_xprog(PROGRAMMER *pgm) {
   pgm->program_enable = stk600_xprog_program_enable;
@@ -5051,6 +5420,19 @@ static void stk600_setup_xprog(PROGRAMMER *pgm) {
   pgm->page_erase = stk600_xprog_page_erase;
   pgm->chip_erase = stk600_xprog_chip_erase;
   pgm->read_sib = stk600_updi_read_sib;
+}
+
+// Modify pgm's methods for JTAG operation of classic parts
+static void stk600_setup_jtag(PROGRAMMER *pgm) {
+  pgm->program_enable = stk600_jtag_program_enable;
+  pgm->disable = stk600_jtag_disable;
+  pgm->read_byte = stk600_jtag_read_byte;
+  pgm->write_byte = stk600_jtag_write_byte;
+  pgm->paged_load = stk600_jtag_paged_load;
+  pgm->paged_write = stk600_jtag_paged_write;
+  pgm->page_erase = NULL;
+  pgm->chip_erase = stk600_jtag_chip_erase;
+  pgm->read_sib = NULL;
 }
 
 // Modify pgm's methods for ISP operation
