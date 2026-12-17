@@ -12,7 +12,7 @@ Changes since version 8.3:
   * New programmers supported:
 
      - mcp2210
-     - stk600jtag
+     - stk600jtag, stk600hvsp
 
   * New serial adapters supported:
 
@@ -57,6 +57,8 @@ Changes since version 8.3:
     - Add STK600 XMEGA JTAG support #2248
     - Provide urboot: bootloaders for read-protected parts #2252
     - Remove rstdisbl config from m165 and m169 #2253
+    - Add STK600 UPDI and TPI support #2254
+    - Update port/USART descriptions for XMEGAs #2255
 
   * Internals:
 
