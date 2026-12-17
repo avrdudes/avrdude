@@ -8,8 +8,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.62
- * 16.12.2026
+ * v 1.63
+ * 17.12.2026
  *
  */
 
@@ -60696,7 +60696,7 @@ const Port_bits ports_avr16eb20[4] = {
 
 // ATtiny102 ATtiny104
 const Uart_conf uarts_attiny102[1] = {
-  { 0, 0, PB3, PB2, PB1, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PB3, PB2, PB1, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60704,7 +60704,7 @@ const Uart_conf uarts_attiny102[1] = {
  * ATtiny2313 ATtiny2313A ATtiny4313 ATmega163 ATmega323 ATmega8515 ATmega8535
  */
 const Uart_conf uarts_at90s2313[1] = {
-  { 0, 0, PD0, PD1, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60712,41 +60712,41 @@ const Uart_conf uarts_at90s2313[1] = {
  * ATmega2561
  */
 const Uart_conf uarts_at90can32[2] = {
-  { 0, 0, PE0, PE1, PE2, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PD2, PD3, PD5, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PE0, PE1, PE2, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PD2, PD3, PD5, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AT90PWM2 AT90PWM2B AT90PWM216 AT90PWM3 AT90PWM3B AT90PWM316
 const Uart_conf uarts_at90pwm2[1] = {
-  { 0, 0, PD4, PD3, PD0, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD4, PD3, PD0, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AT90USB82 AT90USB162 AT90USB646 AT90USB1286 AT90USB647 AT90USB1287 ATmega32U6
 const Uart_conf uarts_at90usb82[1] = {
-  { 0, 0, PD2, PD3, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD2, PD3, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATtiny87 ATtiny167 ATA5505 ATA6616C ATA6617C ATA664251
 const Uart_conf uarts_attiny87[1] = {
-  { 0, 0, PA0, PA1, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA0, PA1, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATtiny828 ATtiny828R
 const Uart_conf uarts_attiny828[1] = {
-  { 0, 0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATtiny1634 ATtiny1634R
 const Uart_conf uarts_attiny1634[2] = {
-  { 0, 0, PA7, PB0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PB1, PB2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA7, PB0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PB1, PB2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATtiny441 ATtiny841
 const Uart_conf uarts_attiny441[3] = {
-  { 0, 0, PA2, PA1, PA3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PB2, PA7, PA3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PA4, PA5, PA6, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA2, PA1, PA3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PB2, PA7, PA3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PA4, PA5, PA6, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60755,25 +60755,25 @@ const Uart_conf uarts_attiny441[3] = {
  * ATmega168PB LGT8F88P LGT8F168P LGT8F328P ATA6612C ATA6613C ATA6614Q
  */
 const Uart_conf uarts_atmega8[1] = {
-  { 0, 0, PD0, PD1, PD4, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PD4, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega16 ATmega16A ATmega32 ATmega32A ATmega644
 const Uart_conf uarts_atmega16[1] = {
-  { 0, 0, PD0, PD1, PB0, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PB0, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega640 ATmega1280 ATmega2560
 const Uart_conf uarts_atmega640[4] = {
-  { 0, 0, PE0, PE1, PE2, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PD2, PD3, PD5, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PH0, PH1, PH2, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 3, 0, PJ0, PJ1, PJ2, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PE0, PE1, PE2, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PD2, PD3, PD5, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PH0, PH1, PH2, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 0, PJ0, PJ1, PJ2, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega32C1 ATmega64C1 ATmega16M1 ATmega32M1 ATmega64M1 ATmegaS64M1
 const Uart_conf uarts_atmega32c1[1] = {
-  { 0, 0, PD4, PD3, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD4, PD3, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60781,24 +60781,24 @@ const Uart_conf uarts_atmega32c1[1] = {
  * ATmega2564RFR2
  */
 const Uart_conf uarts_atmega128rfa1[2] = {
-  { 0, 0, PE0, PE1, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PD2, PD3, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PE0, PE1, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PD2, PD3, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega8U2 ATmega16U2 ATmega32U2
 const Uart_conf uarts_atmega8u2[1] = {
-  { 0, 0, PD2, PD3, PD5, PNA, PNA, PD6, PD7, PNA, PNA },
+  { 0, 0, PD2, PD3, PD5, PNA, PNA, PD6, PD7, PNA, PNA, NULL },
 };
 
 // ATmega16U4 ATmega32U4
 const Uart_conf uarts_atmega16u4[1] = {
-  { 0, 0, PD2, PD3, PD5, PNA, PNA, PB7, PD5, PNA, PNA },
+  { 0, 0, PD2, PD3, PD5, PNA, PNA, PB7, PD5, PNA, PNA, NULL },
 };
 
 // ATmega161 ATmega162
 const Uart_conf uarts_atmega161[2] = {
-  { 0, 0, PD0, PD1, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PB2, PB3, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PB2, PB3, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60806,15 +60806,15 @@ const Uart_conf uarts_atmega161[2] = {
  * ATmega644PA ATmega1284 ATmega1284P
  */
 const Uart_conf uarts_atmega164a[2] = {
-  { 0, 0, PD0, PD1, PB0, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PD2, PD3, PD4, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PB0, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PD2, PD3, PD4, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega324PB
 const Uart_conf uarts_atmega324pb[3] = {
-  { 0, 0, PD0, PD1, PB0, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PD2, PD3, PD4, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PE2, PE3, PD7, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PB0, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PD2, PD3, PD4, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PE2, PE3, PD7, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60824,13 +60824,13 @@ const Uart_conf uarts_atmega324pb[3] = {
  * ATmega6490A ATmega6490P ATmega103 ATmega103comp
  */
 const Uart_conf uarts_atmega165[1] = {
-  { 0, 0, PE0, PE1, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PE0, PE1, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega328PB
 const Uart_conf uarts_atmega328pb[2] = {
-  { 0, 0, PD0, PD1, PD4, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PB4, PB3, PB5, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PD0, PD1, PD4, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PB4, PB3, PB5, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -60838,123 +60838,123 @@ const Uart_conf uarts_atmega328pb[2] = {
  * ATmega649A ATmega649P
  */
 const Uart_conf uarts_atmega169a[1] = {
-  { 0, 0, PE0, PE1, PE2, PNA, PE4, PNA, PNA, PNA, PNA },
+  { 0, 0, PE0, PE1, PE2, PNA, PE4, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega64HVE ATmega64HVE2
 const Uart_conf uarts_atmega64hve[1] = {
-  { 0, 0, PB1, PB3, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PB1, PB3, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATxmega64A1 ATxmega128A1 ATxmega128A1revD ATxmega192A1 ATxmega256A1
 const Uart_conf uarts_atxmega64a1[8] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E1
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
-  { 7, 0, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA }, // F1
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E1" },
+  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
+  { 7, 0, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA, "F1" },
 };
 
 // ATxmega64A1U ATxmega128A1U
 const Uart_conf uarts_atxmega64a1u[12] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E1
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
-  { 6, 1, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
-  { 7, 0, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA }, // F1
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
+  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E1" },
+  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
+  { 6, 1, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA, "F0_alt" },
+  { 7, 0, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA, "F1" },
 };
 
 // ATxmega64A3 ATxmega128A3 ATxmega192A3 ATxmega256A3
 const Uart_conf uarts_atxmega64a3[7] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E1
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E1" },
+  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
 };
 
 // ATxmega256A3B
 const Uart_conf uarts_atxmega256a3b[6] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
 };
 
 // ATxmega64A3U ATxmega128A3U ATxmega192A3U ATxmega256A3U
 const Uart_conf uarts_atxmega64a3u[11] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E1
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
-  { 6, 1, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
+  { 5, 0, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E1" },
+  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
+  { 6, 1, PF6, PF7, PF5, PNA, PNA, PNA, PNA, PNA, PNA, "F0_alt" },
 };
 
 // ATxmega256A3BU
 const Uart_conf uarts_atxmega256a3bu[9] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
-  { 6, 1, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA }, // F0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
+  { 6, 1, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA, "F0_alt" },
 };
 
 // ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4
 const Uart_conf uarts_atxmega16a4[5] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
 };
 
 // ATxmega16A4U ATxmega32A4U ATxmega64A4U ATxmega128A4U
 const Uart_conf uarts_atxmega16a4u[7] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D1
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
 };
 
 // ATxmega64B1 ATxmega128B1
 const Uart_conf uarts_atxmega64b1[4] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
 };
 
 // ATxmega64B3 ATxmega128B3
 const Uart_conf uarts_atxmega64b3[2] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
 };
 
 /*
@@ -60962,35 +60962,35 @@ const Uart_conf uarts_atxmega64b3[2] = {
  * ATxmega64D3 ATxmega128D3 ATxmega192D3 ATxmega256D3 ATxmega384D3
  */
 const Uart_conf uarts_atxmega32c3[6] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
-  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA }, // E0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
 };
 
 // ATxmega16C4 ATxmega32C4
 const Uart_conf uarts_atxmega16c4[5] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C1
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 1, 0, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C1" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
 };
 
 // ATxmega16D4 ATxmega32D4 ATxmega64D4 ATxmega128D4 ATxmega8E5 ATxmega16E5 ATxmega32E5
 const Uart_conf uarts_atxmega16d4[4] = {
-  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA }, // C0
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA }, // D0
+  { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
+  { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
+  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
 };
 
 // ATtiny202 ATtiny402 ATtiny212 ATtiny412
 const Uart_conf uarts_attiny202[2] = {
-  { 0, 0, PA7, PA6, PA3, PA0, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA2, PA1, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA7, PA6, PA3, PA0, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA2, PA1, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 /*
@@ -61000,206 +61000,206 @@ const Uart_conf uarts_attiny202[2] = {
  * ATtiny1616auto ATtiny1617 ATtiny1617auto ATtiny3216 ATtiny3216auto ATtiny3217 ATtiny3217auto
  */
 const Uart_conf uarts_attiny204[2] = {
-  { 0, 0, PB3, PB2, PB1, PB0, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PB3, PB2, PB1, PB0, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATtiny424 ATtiny824 ATtiny1624 ATtiny3224
 const Uart_conf uarts_attiny424[3] = {
-  { 0, 0, PB3, PB2, PB1, PB0, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PB3, PB2, PB1, PB0, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATtiny426 ATtiny427 ATtiny826 ATtiny827 ATtiny1626 ATtiny1627 ATtiny3226 ATtiny3227
 const Uart_conf uarts_attiny426[4] = {
-  { 0, 0, PB3, PB2, PB1, PB0, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA },
-  { 1, 1, PC1, PC2, PC0, PC3, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PB3, PB2, PB1, PB0, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PA2, PA1, PA3, PA4, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 1, PC1, PC2, PC0, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega808 ATmega1608 ATmega3208 ATmega4808
 const Uart_conf uarts_atmega808[5] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PF6, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PF6, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // ATmega809 ATmega1609 ATmega3209 ATmega4809
 const Uart_conf uarts_atmega809[8] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PF6, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 3, 0, PB1, PB0, PB2, PB3, PNA, PNA, PNA, PNA, PNA },
-  { 3, 1, PB5, PB4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PF6, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 0, PB1, PB0, PB2, PB3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 1, PB5, PB4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR32DA28 AVR32DA28S AVR64DA28 AVR64DA28S AVR128DA28 AVR128DA28S AVR32DB28 AVR64DB28 AVR128DB28
 const Uart_conf uarts_avr32da28[4] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR32DA32 AVR32DA32S AVR64DA32 AVR64DA32S AVR128DA32 AVR128DA32S AVR32DB32 AVR64DB32 AVR128DB32
 const Uart_conf uarts_avr32da32[5] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR32DA48 AVR32DA48S AVR64DA48 AVR64DA48S AVR128DA48 AVR128DA48S AVR32DB48 AVR64DB48 AVR128DB48
 const Uart_conf uarts_avr32da48[9] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 3, 0, PB1, PB0, PB2, PB3, PNA, PNA, PNA, PNA, PNA },
-  { 3, 1, PB5, PB4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 4, 0, PE1, PE0, PE2, PE3, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 0, PB1, PB0, PB2, PB3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 1, PB5, PB4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 4, 0, PE1, PE0, PE2, PE3, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR64DA64 AVR64DA64S AVR128DA64 AVR128DA64S AVR64DB64 AVR128DB64
 const Uart_conf uarts_avr64da64[12] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 3, 0, PB1, PB0, PB2, PB3, PNA, PNA, PNA, PNA, PNA },
-  { 3, 1, PB5, PB4, PB6, PB7, PNA, PNA, PNA, PNA, PNA },
-  { 4, 0, PE1, PE0, PE2, PE3, PNA, PNA, PNA, PNA, PNA },
-  { 4, 1, PE5, PE4, PE6, PE7, PNA, PNA, PNA, PNA, PNA },
-  { 5, 0, PG1, PG0, PG2, PG3, PNA, PNA, PNA, PNA, PNA },
-  { 5, 1, PG5, PG4, PG6, PG7, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 0, PB1, PB0, PB2, PB3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 3, 1, PB5, PB4, PB6, PB7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 4, 0, PE1, PE0, PE2, PE3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 4, 1, PE5, PE4, PE6, PE7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 5, 0, PG1, PG0, PG2, PG3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 5, 1, PG5, PG4, PG6, PG7, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16DD14 AVR32DD14 AVR64DD14
 const Uart_conf uarts_avr16dd14[5] = {
-  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PNA, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PNA, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16DD20 AVR32DD20 AVR64DD20 AVR32SD20
 const Uart_conf uarts_avr16dd20[7] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PNA, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PNA, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16DD28 AVR16DD32 AVR32DD28 AVR32DD32 AVR64DD28 AVR64DD32
 const Uart_conf uarts_avr16dd28[7] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16DU14 AVR32DU14
 const Uart_conf uarts_avr16du14[3] = {
-  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16DU20 AVR16DU28 AVR16DU32 AVR32DU20 AVR32DU28 AVR32DU32 AVR64DU28 AVR64DU32
 const Uart_conf uarts_avr16du20[5] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16EA28 AVR32EA28 AVR64EA28 AVR32SD28
 const Uart_conf uarts_avr16ea28[8] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16EA32 AVR32EA32 AVR64EA32 AVR32SD32
 const Uart_conf uarts_avr16ea32[9] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16EA48 AVR32EA48 AVR64EA48
 const Uart_conf uarts_avr16ea48[10] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA },
-  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA },
-  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA },
-  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 0, PC1, PC0, PC2, PC3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 1, PC5, PC4, PC6, PC7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 1, 2, PD7, PD6, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 0, PF1, PF0, PF2, PF3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 2, 1, PF5, PF4, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16EB14 AVR32EB14
 const Uart_conf uarts_avr16eb14[4] = {
-  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 6, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 6, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16EB20 AVR16EB28 AVR16EB32 AVR32EB20 AVR32EB28 AVR32EB32
 const Uart_conf uarts_avr16eb20[6] = {
-  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA },
-  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA },
-  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 6, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
+  { 0, 0, PA1, PA0, PA2, PA3, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 1, PA5, PA4, PA6, PA7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PD6, PD7, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 4, PC2, PC1, PC3, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 6, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
 };
 
 // AVR16LA14 AVR32LA14
 const Uart_conf uarts_avr16la14[3] = {
-  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PNA, PNA, PNA, PNA, PNA, PD6, PD7 },
-  { 0, 4, PC2, PC1, PNA, PNA, PNA, PNA, PNA, PC3, PNA },
+  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PNA, PNA, PNA, PNA, PNA, PD6, PD7, NULL },
+  { 0, 4, PC2, PC1, PNA, PNA, PNA, PNA, PNA, PC3, PNA, NULL },
 };
 
 // AVR16LA20 AVR16LA28 AVR16LA32 AVR32LA20 AVR32LA28 AVR32LA32
 const Uart_conf uarts_avr16la20[5] = {
-  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PA2, PA3 },
-  { 0, 1, PA5, PA4, PNA, PNA, PNA, PNA, PNA, PA6, PA7 },
-  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA },
-  { 0, 3, PD5, PD4, PNA, PNA, PNA, PNA, PNA, PD6, PD7 },
-  { 0, 4, PC2, PC1, PNA, PNA, PNA, PNA, PNA, PC3, PNA },
+  { 0, 0, PA1, PA0, PNA, PNA, PNA, PNA, PNA, PA2, PA3, NULL },
+  { 0, 1, PA5, PA4, PNA, PNA, PNA, PNA, PNA, PA6, PA7, NULL },
+  { 0, 2, PA3, PA2, PNA, PNA, PNA, PNA, PNA, PNA, PNA, NULL },
+  { 0, 3, PD5, PD4, PNA, PNA, PNA, PNA, PNA, PD6, PD7, NULL },
+  { 0, 4, PC2, PC1, PNA, PNA, PNA, PNA, PNA, PC3, PNA, NULL },
 };

@@ -11,8 +11,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.62
- * 16.12.2026
+ * v 1.63
+ * 17.12.2026
  *
  */
 
@@ -67,6 +67,7 @@ typedef struct {
   uint8_t xdir, usck;
   uint8_t rts, cts;
   uint8_t aux0, aux1;
+  const char *dsname;           // Data sheet name, eg, C0_alt (for XMEGAs)
 } Uart_conf;
 
 typedef struct {                // Value of -1 typically means unknown
