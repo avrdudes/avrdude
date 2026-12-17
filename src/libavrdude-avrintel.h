@@ -11,8 +11,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.58
- * 10.12.2026
+ * v 1.63
+ * 17.12.2026
  *
  */
 
@@ -67,6 +67,7 @@ typedef struct {
   uint8_t xdir, usck;
   uint8_t rts, cts;
   uint8_t aux0, aux1;
+  const char *dsname;           // Data sheet name, eg, C0_alt (for XMEGAs)
 } Uart_conf;
 
 typedef struct {                // Value of -1 typically means unknown
@@ -3140,6 +3141,7 @@ extern const Port_bits       ports_at90usb646[6];
 #define ports_atmega32u6     ports_at90usb646
 
 extern const Port_bits       ports_at90scr100[5];
+#define ports_at90scr100h    ports_at90scr100
 
 extern const Port_bits       ports_attiny11[1];
 #define ports_attiny12       ports_attiny11
@@ -3183,8 +3185,10 @@ extern const Port_bits       ports_attiny48[4];
 #define ports_attiny88       ports_attiny48
 
 extern const Port_bits       ports_attiny828[4];
+#define ports_attiny828r     ports_attiny828
 
 extern const Port_bits       ports_attiny1634[3];
+#define ports_attiny1634r    ports_attiny1634
 
 extern const Port_bits       ports_attiny2313[3];
 #define ports_attiny2313a    ports_attiny2313
@@ -3296,6 +3300,7 @@ extern const Port_bits       ports_atmega48pb[4];
 #define ports_atmega328pb    ports_atmega48pb
 
 extern const Port_bits       ports_atmega103[6];
+#define ports_atmega103comp  ports_atmega103
 
 extern const Port_bits       ports_atmega8hva[3];
 #define ports_atmega16hva    ports_atmega8hva
@@ -3328,37 +3333,52 @@ extern const Port_bits       ports_ata5795[3];
 
 extern const Port_bits       ports_ata6289[3];
 
-extern const Port_bits       ports_atxmega64a1u[11];
-#define ports_atxmega128a1u  ports_atxmega64a1u
+extern const Port_bits       ports_atxmega64a1[11];
+#define ports_atxmega128a1   ports_atxmega64a1
+#define ports_atxmega128a1revd ports_atxmega64a1
+#define ports_atxmega192a1   ports_atxmega64a1
+#define ports_atxmega256a1   ports_atxmega64a1
+#define ports_atxmega64a1u   ports_atxmega64a1
+#define ports_atxmega128a1u  ports_atxmega64a1
 
-extern const Port_bits       ports_atxmega64a3u[7];
-#define ports_atxmega128a3u  ports_atxmega64a3u
-#define ports_atxmega192a3u  ports_atxmega64a3u
-#define ports_atxmega256a3u  ports_atxmega64a3u
-#define ports_atxmega32c3    ports_atxmega64a3u
-#define ports_atxmega64c3    ports_atxmega64a3u
-#define ports_atxmega128c3   ports_atxmega64a3u
-#define ports_atxmega256c3   ports_atxmega64a3u
-#define ports_atxmega384c3   ports_atxmega64a3u
-#define ports_atxmega32d3    ports_atxmega64a3u
-#define ports_atxmega64d3    ports_atxmega64a3u
-#define ports_atxmega128d3   ports_atxmega64a3u
-#define ports_atxmega192d3   ports_atxmega64a3u
-#define ports_atxmega256d3   ports_atxmega64a3u
-#define ports_atxmega384d3   ports_atxmega64a3u
+extern const Port_bits       ports_atxmega64a3[7];
+#define ports_atxmega128a3   ports_atxmega64a3
+#define ports_atxmega192a3   ports_atxmega64a3
+#define ports_atxmega256a3   ports_atxmega64a3
+#define ports_atxmega64a3u   ports_atxmega64a3
+#define ports_atxmega128a3u  ports_atxmega64a3
+#define ports_atxmega192a3u  ports_atxmega64a3
+#define ports_atxmega256a3u  ports_atxmega64a3
+#define ports_atxmega32c3    ports_atxmega64a3
+#define ports_atxmega64c3    ports_atxmega64a3
+#define ports_atxmega128c3   ports_atxmega64a3
+#define ports_atxmega192c3   ports_atxmega64a3
+#define ports_atxmega256c3   ports_atxmega64a3
+#define ports_atxmega384c3   ports_atxmega64a3
+#define ports_atxmega32d3    ports_atxmega64a3
+#define ports_atxmega64d3    ports_atxmega64a3
+#define ports_atxmega128d3   ports_atxmega64a3
+#define ports_atxmega192d3   ports_atxmega64a3
+#define ports_atxmega256d3   ports_atxmega64a3
+#define ports_atxmega384d3   ports_atxmega64a3
 
-extern const Port_bits       ports_atxmega256a3bu[7];
+extern const Port_bits       ports_atxmega256a3b[7];
+#define ports_atxmega256a3bu ports_atxmega256a3b
 
-extern const Port_bits       ports_atxmega16a4u[6];
-#define ports_atxmega32a4u   ports_atxmega16a4u
-#define ports_atxmega64a4u   ports_atxmega16a4u
-#define ports_atxmega128a4u  ports_atxmega16a4u
-#define ports_atxmega16c4    ports_atxmega16a4u
-#define ports_atxmega32c4    ports_atxmega16a4u
-#define ports_atxmega16d4    ports_atxmega16a4u
-#define ports_atxmega32d4    ports_atxmega16a4u
-#define ports_atxmega64d4    ports_atxmega16a4u
-#define ports_atxmega128d4   ports_atxmega16a4u
+extern const Port_bits       ports_atxmega16a4[6];
+#define ports_atxmega32a4    ports_atxmega16a4
+#define ports_atxmega64a4    ports_atxmega16a4
+#define ports_atxmega128a4   ports_atxmega16a4
+#define ports_atxmega16a4u   ports_atxmega16a4
+#define ports_atxmega32a4u   ports_atxmega16a4
+#define ports_atxmega64a4u   ports_atxmega16a4
+#define ports_atxmega128a4u  ports_atxmega16a4
+#define ports_atxmega16c4    ports_atxmega16a4
+#define ports_atxmega32c4    ports_atxmega16a4
+#define ports_atxmega16d4    ports_atxmega16a4
+#define ports_atxmega32d4    ports_atxmega16a4
+#define ports_atxmega64d4    ports_atxmega16a4
+#define ports_atxmega128d4   ports_atxmega16a4
 
 extern const Port_bits       ports_atxmega64b1[8];
 #define ports_atxmega128b1   ports_atxmega64b1
@@ -3382,7 +3402,9 @@ extern const Port_bits       ports_attiny204[2];
 #define ports_attiny214      ports_attiny204
 #define ports_attiny414      ports_attiny204
 #define ports_attiny814      ports_attiny204
+#define ports_attiny814auto  ports_attiny204
 #define ports_attiny1614     ports_attiny204
+#define ports_attiny1614auto ports_attiny204
 #define ports_attiny424      ports_attiny204
 #define ports_attiny824      ports_attiny204
 #define ports_attiny1624     ports_attiny204
@@ -3394,8 +3416,11 @@ extern const Port_bits       ports_attiny406[3];
 #define ports_attiny416      ports_attiny406
 #define ports_attiny416auto  ports_attiny406
 #define ports_attiny816      ports_attiny406
+#define ports_attiny816auto  ports_attiny406
 #define ports_attiny1616     ports_attiny406
+#define ports_attiny1616auto ports_attiny406
 #define ports_attiny3216     ports_attiny406
+#define ports_attiny3216auto ports_attiny406
 #define ports_attiny426      ports_attiny406
 #define ports_attiny826      ports_attiny406
 #define ports_attiny1626     ports_attiny406
@@ -3404,9 +3429,13 @@ extern const Port_bits       ports_attiny406[3];
 extern const Port_bits       ports_attiny807[3];
 #define ports_attiny1607     ports_attiny807
 #define ports_attiny417      ports_attiny807
+#define ports_attiny417auto  ports_attiny807
 #define ports_attiny817      ports_attiny807
+#define ports_attiny817auto  ports_attiny807
 #define ports_attiny1617     ports_attiny807
+#define ports_attiny1617auto ports_attiny807
 #define ports_attiny3217     ports_attiny807
+#define ports_attiny3217auto ports_attiny807
 #define ports_attiny427      ports_attiny807
 #define ports_attiny827      ports_attiny807
 #define ports_attiny1627     ports_attiny807
@@ -3713,7 +3742,7 @@ extern const Uart_conf       uarts_atxmega64a1[8];
 #define uarts_atxmega192a1   uarts_atxmega64a1
 #define uarts_atxmega256a1   uarts_atxmega64a1
 
-extern const Uart_conf       uarts_atxmega64a1u[9];
+extern const Uart_conf       uarts_atxmega64a1u[12];
 #define uarts_atxmega128a1u  uarts_atxmega64a1u
 
 extern const Uart_conf       uarts_atxmega64a3[7];
@@ -3728,16 +3757,17 @@ extern const Uart_conf       uarts_atxmega64a3u[11];
 #define uarts_atxmega192a3u  uarts_atxmega64a3u
 #define uarts_atxmega256a3u  uarts_atxmega64a3u
 
-extern const Uart_conf       uarts_atxmega256a3bu[8];
+extern const Uart_conf       uarts_atxmega256a3bu[9];
 
-extern const Uart_conf       uarts_atxmega16a4[7];
+extern const Uart_conf       uarts_atxmega16a4[5];
 #define uarts_atxmega32a4    uarts_atxmega16a4
 #define uarts_atxmega64a4    uarts_atxmega16a4
 #define uarts_atxmega128a4   uarts_atxmega16a4
-#define uarts_atxmega16a4u   uarts_atxmega16a4
-#define uarts_atxmega32a4u   uarts_atxmega16a4
-#define uarts_atxmega64a4u   uarts_atxmega16a4
-#define uarts_atxmega128a4u  uarts_atxmega16a4
+
+extern const Uart_conf       uarts_atxmega16a4u[7];
+#define uarts_atxmega32a4u   uarts_atxmega16a4u
+#define uarts_atxmega64a4u   uarts_atxmega16a4u
+#define uarts_atxmega128a4u  uarts_atxmega16a4u
 
 extern const Uart_conf       uarts_atxmega64b1[4];
 #define uarts_atxmega128b1   uarts_atxmega64b1
@@ -3745,7 +3775,7 @@ extern const Uart_conf       uarts_atxmega64b1[4];
 extern const Uart_conf       uarts_atxmega64b3[2];
 #define uarts_atxmega128b3   uarts_atxmega64b3
 
-extern const Uart_conf       uarts_atxmega32c3[4];
+extern const Uart_conf       uarts_atxmega32c3[6];
 #define uarts_atxmega64c3    uarts_atxmega32c3
 #define uarts_atxmega128c3   uarts_atxmega32c3
 #define uarts_atxmega192c3   uarts_atxmega32c3
@@ -3758,17 +3788,16 @@ extern const Uart_conf       uarts_atxmega32c3[4];
 #define uarts_atxmega256d3   uarts_atxmega32c3
 #define uarts_atxmega384d3   uarts_atxmega32c3
 
-extern const Uart_conf       uarts_atxmega16c4[4];
+extern const Uart_conf       uarts_atxmega16c4[5];
 #define uarts_atxmega32c4    uarts_atxmega16c4
 
-extern const Uart_conf       uarts_atxmega16d4[3];
+extern const Uart_conf       uarts_atxmega16d4[4];
 #define uarts_atxmega32d4    uarts_atxmega16d4
 #define uarts_atxmega64d4    uarts_atxmega16d4
 #define uarts_atxmega128d4   uarts_atxmega16d4
-
-extern const Uart_conf       uarts_atxmega8e5[4];
-#define uarts_atxmega16e5    uarts_atxmega8e5
-#define uarts_atxmega32e5    uarts_atxmega8e5
+#define uarts_atxmega8e5     uarts_atxmega16d4
+#define uarts_atxmega16e5    uarts_atxmega16d4
+#define uarts_atxmega32e5    uarts_atxmega16d4
 
 extern const Uart_conf       uarts_attiny202[2];
 #define uarts_attiny402      uarts_attiny202
