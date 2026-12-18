@@ -572,7 +572,15 @@ uint64_t avr_ustimestamp() {
   struct timeval tv;
 
   memset(&tv, 0, sizeof tv);
+#if defined(CLOCK_MONOTONIC)
+  struct timespec ts;
+
+  if(clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {
+    tv.tv_sec = ts.tv_sec;
+    tv.tv_usec = ts.tv_nsec/1000;
+#else
   if(gettimeofday(&tv, NULL) == 0) {
+#endif
     uint64_t now;
 
     now = tv.tv_sec*1000000ULL + tv.tv_usec;
