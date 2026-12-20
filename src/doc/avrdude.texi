@@ -1653,6 +1653,12 @@ it, this requires a jumper wire, see @ref{Atmel STK600}.
 @item xtal=VALUE[MHz|M|kHz|k|Hz|H]
 Defines the XTAL frequency of the programmer if it differs from 7.3728 MHz of the
 original STK500. Used by avrdude for the correct calculation of fosc and sck.
+@item jtagchain=UB,UA,BB,BA
+@var{STK600 in JTAG mode, classic parts only}
+@*
+Setup the JTAG scan chain for @var{UB} units before, @var{UA} units
+after, @var{BB} bits before, and @var{BA} bits after the target AVR,
+respectively.
 @end table
 
 @cindex Atmel bootloader (AVR109, AVR911)
