@@ -335,6 +335,7 @@ void stk500v2_setup(PROGRAMMER *pgm) {
   my.command_sequence = 1;
   my.boot_start = ULONG_MAX;
   my.xtal = pgmid_is("scratchmonkey")? SCRATCHMONKEY_XTAL: STK500V2_XTAL;
+  my.usb_frame = false;
 }
 
 static void stk500v2_jtagmkII_setup(PROGRAMMER *pgm) {
@@ -342,6 +343,7 @@ static void stk500v2_jtagmkII_setup(PROGRAMMER *pgm) {
 
   pgm->cookie = mmt_malloc(sizeof(struct pdata));
   my.command_sequence = 1;
+  my.usb_frame = false;
 
   /*
    * Now, have the JTAG ICE mkII backend allocate its own private data.  Store
@@ -359,6 +361,7 @@ static void stk500v2_jtag3_setup(PROGRAMMER *pgm) {
 
   pgm->cookie = mmt_malloc(sizeof(struct pdata));
   my.command_sequence = 1;
+  my.usb_frame = false;
 
   /*
    * Now, have the JTAGICE3 backend allocate its own private data.  Store our
@@ -521,7 +524,7 @@ static int stk500v2_jtag3_send(const PROGRAMMER *pgm, unsigned char *data, size_
 static int stk500v2_send(const PROGRAMMER *pgm, unsigned char *data, size_t len) {
   unsigned char buf[275 + 6];   // Max MESSAGE_BODY of 275 bytes, 6 bytes overhead
 
-  if(my.pgmtype == PGMTYPE_AVRISP_MKII || my.pgmtype == PGMTYPE_STK600)
+  if(my.usb_frame)
     return stk500v2_send_mk2(pgm, data, len);
   if(my.pgmtype == PGMTYPE_JTAGICE_MKII)
     return stk500v2_jtagmkII_send(pgm, data, len);
@@ -651,7 +654,7 @@ static int stk500v2_recv(const PROGRAMMER *pgm, unsigned char *msg, size_t maxsi
   long timeoutval = SERIAL_TIMEOUT;     // Seconds
   double tstart, tnow;
 
-  if(my.pgmtype == PGMTYPE_AVRISP_MKII || my.pgmtype == PGMTYPE_STK600)
+  if(my.usb_frame)
     return stk500v2_recv_mk2(pgm, msg, maxsize);
   else if(my.pgmtype == PGMTYPE_JTAGICE_MKII)
     return stk500v2_jtagmkII_recv(pgm, msg, maxsize);
@@ -2189,6 +2192,7 @@ static int stk500v2_open(PROGRAMMER *pgm, const char *port) {
     pinfo.serialinfo.baud = pgm->baudrate;
 
   my.pgmtype = PGMTYPE_UNKNOWN;
+  my.usb_frame = false;
 
   if(str_caseeq(port, "avrdoper")) {
 
@@ -2214,6 +2218,7 @@ static int stk500v2_open(PROGRAMMER *pgm, const char *port) {
     pinfo.usbinfo.flags = 0;
     pinfo.usbinfo.pid = USB_DEVICE_AVRISPMKII;
     my.pgmtype = PGMTYPE_AVRISP_MKII;
+    my.usb_frame = true;
     pgm->set_sck_period = stk500v2_set_sck_period_mk2;
     pgm->fd.usb.max_xfer = USBDEV_MAX_XFER_MKII;
     pgm->fd.usb.rep = USBDEV_BULK_EP_READ_MKII;
@@ -2268,6 +2273,7 @@ static int stk600_open(PROGRAMMER *pgm, const char *port) {
     pinfo.serialinfo.baud = pgm->baudrate;
 
   my.pgmtype = PGMTYPE_UNKNOWN;
+  my.usb_frame = false;
 
   /*
    * If the port name starts with "usb", divert the serial routines to the USB
@@ -2282,6 +2288,7 @@ static int stk600_open(PROGRAMMER *pgm, const char *port) {
     pinfo.usbinfo.flags = 0;
     pinfo.usbinfo.pid = USB_DEVICE_STK600;
     my.pgmtype = PGMTYPE_STK600;
+    my.usb_frame = true;
     pgm->set_sck_period = stk600_set_sck_period;
     pgm->fd.usb.max_xfer = USBDEV_MAX_XFER_MKII;
     pgm->fd.usb.rep = USBDEV_BULK_EP_READ_STK600;
@@ -2301,6 +2308,14 @@ static int stk600_open(PROGRAMMER *pgm, const char *port) {
   // Drain any extraneous input, synchronise and drain again
   if(stk500v2_drain(pgm, 0) < 0 || stk500v2_getsync(pgm) < 0 || stk500v2_drain(pgm, 0) < 0)
     return -1;
+
+  /*
+   * For a serial port, the sign-on banner might be STK500_2 (for compatibility
+   * with STK500v2 tools) or STK600.  As the user explicitly selected an STK600
+   * programmer, use the STK600 protocol dialect over serial STK500v2 framing.
+   */
+  if(!my.usb_frame)
+    my.pgmtype = PGMTYPE_STK600;
 
   if(pgm->bitclock) {
     if(!(pgm->extra_features & HAS_BITCLOCK_ADJ))
@@ -3656,7 +3671,8 @@ static void stk500v2_display(const PROGRAMMER *pgm, const char *p) {
     if(pgm->usbsn && *pgm->usbsn)
       msg_info("%sSerial number         : %s\n", p, pgm->usbsn);
     msg_info("%sFW version controller : %d.%02d\n", p, maj, min);
-    if(my.pgmtype == PGMTYPE_STK600) {
+    // Periphery controllers only exist on physical USB STK600 hardware
+    if(my.pgmtype == PGMTYPE_STK600 && my.usb_frame) {
       stk500v2_getparm(pgm, PARAM_SW_MAJOR_PERIPHERY1, &maj_s1);
       stk500v2_getparm(pgm, PARAM_SW_MINOR_PERIPHERY1, &min_s1);
       stk500v2_getparm(pgm, PARAM_SW_MAJOR_PERIPHERY2, &maj_s2);
@@ -3692,7 +3708,8 @@ static void stk500v2_display(const PROGRAMMER *pgm, const char *p) {
       break;
     }
     msg_info("%sTopcard               : %s\n", p, topcard_name);
-  } else if(my.pgmtype == PGMTYPE_STK600) {
+  } else if(my.pgmtype == PGMTYPE_STK600 && my.usb_frame) {
+    // Routing and socket cards only exist on physical USB STK600 hardware
     stk500v2_getparm(pgm, PARAM_ROUTINGCARD_ID, &topcard);
     msg_info("%sRouting card          : %s\n", p,
       stk600_get_cardname(routing_cards, sizeof routing_cards/sizeof routing_cards[0], topcard));
@@ -3920,12 +3937,13 @@ static void stk500v2_print_parms1(const PROGRAMMER *pgm, const char *p, FILE *fp
     break;
 
   case PGMTYPE_STK600:
-    if(pgm->extra_features & HAS_VAREF_ADJ) {
+    // Varef and clock generator only exist on physical USB STK600 hardware
+    if(my.usb_frame && (pgm->extra_features & HAS_VAREF_ADJ)) {
       fmsg_out(fp, "%sVaref 0               : %.2f V\n", p, stk600_varef_0_value(pgm));
       fmsg_out(fp, "%sVaref 1               : %.2f V\n", p, stk600_varef_1_value(pgm));
     }
     fmsg_out(fp, "%sSCK period            : %.1f us\n", p, stk500v2_sck_duration_value(pgm));
-    if(pgm->extra_features & HAS_FOSC_ADJ) {
+    if(my.usb_frame && (pgm->extra_features & HAS_FOSC_ADJ)) {
       f = stk500v2_fosc_value(pgm);
       f = f_to_kHz_MHz(f, &unit);
       fmsg_out(fp, "%sOscillator            : %.3f %s\n", p, f, unit);
@@ -4335,7 +4353,8 @@ static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_e
     if(my.xprog_status == XPRG_ERR_LOCKED && !chip_erase_to_enter)
       return LIBAVRDUDE_DEVICE_LOCKED;
     pmsg_error("XPRG_CMD_ENTER_PROGMODE%s failed\n", chip_erase_to_enter? " with chip erase": "");
-    if(my.use_hvupdi && !stk600_has_updi_card(pgm)) {
+    // The RESET jumper and routing card are specific to physical USB STK600 boards
+    if(my.use_hvupdi && my.usb_frame && !stk600_has_updi_card(pgm)) {
       imsg_error(" - for off-board high-voltage UPDI programming, mount the STK600 RESET jumper\n");
       imsg_error("   and connect pin 5 of the 10-pin ISP header to pin 1 of the 6-pin header\n");
       imsg_error("   below the CLOCK select switch\n");
@@ -4385,7 +4404,12 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   int rc;
   my.lastpart = p;
 
-  if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR") && !ovsigck) {
+  /*
+   * Physical STK600 boards only support UPDI for tinyAVR/megaAVR parts due to
+   * routing-card limitations; the XPROG UPDI protocol itself is not restricted
+   * to those families, so only enforce this for USB STK600 hardware.
+   */
+  if(my.usb_frame && !str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR") && !ovsigck) {
     pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
     imsg_error("use -F to try %s anyway\n", p->desc);
     return -1;
@@ -4495,7 +4519,8 @@ static int stk600_xprog_program_enable(const PROGRAMMER *pgm, const AVRPART *p) 
   buf[0] = XPRG_CMD_ENTER_PROGMODE;
   if(stk600_xprog_command(pgm, buf, 1, 2) < 0) {
     pmsg_error("XPRG_CMD_ENTER_PROGMODE failed\n");
-    if(use_tpi && my.pgmtype == PGMTYPE_STK600 && !stk600_has_tpi_card(pgm)) {
+    // The RESET jumper and routing card are specific to physical USB STK600 boards
+    if(use_tpi && my.pgmtype == PGMTYPE_STK600 && my.usb_frame && !stk600_has_tpi_card(pgm)) {
       imsg_error(" - for off-board TPI programming, mount the STK600 RESET jumper and connect\n");
       imsg_error("   pin 5 of the 10-pin ISP header to pin 5 of the 6-pin header below the CLOCK select switch\n");
     }

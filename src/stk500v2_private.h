@@ -257,6 +257,9 @@ struct pdata {
     PGMTYPE_JTAGICE3
   } pgmtype;
 
+  // True if the connection uses raw USB bulk framing (AVRISP mkII/STK600 USB)
+  bool usb_frame;
+
   int is_scratchmonkey, scratchmonkey_leds;
 
   // Get/set flags for Xplained Mini SUFFER register
