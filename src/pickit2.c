@@ -52,9 +52,23 @@
 #include "avrdude.h"
 #include "libavrdude.h"
 
-#if defined(HAVE_LIBUSB) || defined(WIN32)
+/*
+ * The PICkit2 is a USB HID device. Prefer libhidapi where available: it goes
+ * through the OS HID stack (IOHIDManager on macOS, hidraw on Linux, hid.dll on
+ * Windows), so it works on macOS, where the kernel HID driver owns the device
+ * and libusb cannot claim its interface. Fall back to the legacy Windows HID
+ * code or libusb-0.1 otherwise.
+ */
+#if defined(HAVE_LIBHIDAPI)
+#define PK2_USE_HIDAPI 1
+#endif
 
-#ifdef WIN32
+#if defined(PK2_USE_HIDAPI) || defined(HAVE_LIBUSB) || defined(WIN32)
+
+#if defined(PK2_USE_HIDAPI)
+#include <wchar.h>
+#include <hidapi/hidapi.h>
+#elif defined(WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <hidsdi.h>
@@ -87,7 +101,11 @@
 
 #define SPI_MAX_CHUNK (64 - 10) // Max packet size less the command overhead
 
-#ifdef WIN32
+#if defined(PK2_USE_HIDAPI)
+static const char *usb_strerror(void) {
+  return "";
+}
+#elif defined(WIN32)
 static HANDLE open_hid(unsigned short vid, unsigned short pid);
 static const char *usb_strerror() {
   return "";
@@ -108,7 +126,9 @@ static int pickit2_read_report(const PROGRAMMER *pgm, unsigned char report[65]);
 
 struct pdata {
 
-#ifdef WIN32
+#if defined(PK2_USE_HIDAPI)
+  hid_device *usb_handle;
+#elif defined(WIN32)
   HANDLE usb_handle, write_event, read_event;
 #else
   struct usb_dev_handle *usb_handle;    // LIBUSB STUFF
@@ -173,7 +193,31 @@ static int pickit2_open(PROGRAMMER *pgm, const char *port) {
   if(!str_caseeq(port, "usb"))
     pmsg_warning("option -P %s ignored\n", port);
 
-#ifdef WIN32
+#if defined(PK2_USE_HIDAPI)
+  if(hid_init() < 0) {
+    pmsg_error("cannot initialise hidapi\n");
+    return -1;
+  }
+  my.usb_handle = hid_open(PICKIT2_VID, PICKIT2_PID, NULL);
+  if(!my.usb_handle) {
+    pmsg_error("cannot find PICkit2 with vid=0x%x pid=0x%x\n", PICKIT2_VID, PICKIT2_PID);
+    return -1;
+  } else {
+    // Overlay product string over initial part of desc, as the WIN32 code does
+    wchar_t wbuf[80];
+    if(hid_get_product_string(my.usb_handle, wbuf, sizeof wbuf/sizeof *wbuf) == 0 && *wbuf) {
+      size_t dlen = pgm->desc? strlen(pgm->desc): 0;
+      char *cbuf = mmt_malloc(sizeof wbuf/sizeof *wbuf + dlen + 2);
+
+      if(dlen)
+        strcpy(cbuf, pgm->desc);
+      for(size_t i = 0; i < sizeof wbuf/sizeof *wbuf && wbuf[i]; i++)
+        cbuf[i] = wbuf[i] < 128? (char) wbuf[i]: '?';
+      pgm->desc = cache_string(cbuf);
+      mmt_free(cbuf);
+    }
+  }
+#elif defined(WIN32)
   my.usb_handle = open_hid(PICKIT2_VID, PICKIT2_PID);
 
   if(my.usb_handle == INVALID_HANDLE_VALUE) {
@@ -218,7 +262,11 @@ static int pickit2_open(PROGRAMMER *pgm, const char *port) {
 
 static void pickit2_close(PROGRAMMER *pgm) {
 
-#ifdef WIN32
+#if defined(PK2_USE_HIDAPI)
+  if(my.usb_handle)
+    hid_close(my.usb_handle);
+  my.usb_handle = NULL;
+#elif defined(WIN32)
   CloseHandle(my.usb_handle);
   CloseHandle(my.read_event);
   CloseHandle(my.write_event);
@@ -688,7 +736,30 @@ static int pickit2_spi(const PROGRAMMER *pgm, const unsigned char *cmd, unsigned
   return n_bytes;
 }
 
-#ifdef WIN32
+#if defined(PK2_USE_HIDAPI)
+
+/*
+ * report[0] is the HID report ID (0: the PICkit2 does not use numbered
+ * reports) followed by the 64-byte payload, which is exactly hidapi's format.
+ * Keep the libusb return conventions: > 0 on success, < 0 on error or timeout.
+ */
+static int pickit2_write_report(const PROGRAMMER *pgm, const unsigned char report[65]) {
+  int rv = hid_write(my.usb_handle, report, 65);
+
+  if(rv < 0)
+    pmsg_debug("hid_write() failed: %ls\n", hid_error(my.usb_handle));
+  return rv;
+}
+
+static int pickit2_read_report(const PROGRAMMER *pgm, unsigned char report[65]) {
+  int rv = hid_read_timeout(my.usb_handle, report + 1, 64, my.transaction_timeout);
+
+  if(rv < 0)
+    pmsg_debug("hid_read_timeout() failed: %ls\n", hid_error(my.usb_handle));
+  return rv == 0? -1: rv;       // 0 means timeout in hidapi
+}
+
+#elif defined(WIN32)
 
 /*
     Func: open_hid()
@@ -1114,7 +1185,7 @@ static int pickit2_nousb_open(PROGRAMMER *pgm, const char *name) {
 #ifdef WIN32
     "no usb or hid support; please compile again with libusb or HID support from Win32 DDK installed\n"
 #else
-    "no usb support; please compile again with libusb installed\n"
+    "no usb support; please compile again with libhidapi (preferred) or libusb installed\n"
 #endif
     );
 
@@ -1127,6 +1198,6 @@ void pickit2_initpgm(PROGRAMMER *pgm) {
 
   pgm->ptyp = "pickit2";
 }
-#endif                          // defined(HAVE_LIBUSB) || defined(WIN32)
+#endif                          // defined(PK2_USE_HIDAPI) || defined(HAVE_LIBUSB) || defined(WIN32)
 
 const char pickit2_desc[] = "Microchip's PICkit2 Programmer";
