@@ -335,6 +335,12 @@ void stk500v2_setup(PROGRAMMER *pgm) {
   my.command_sequence = 1;
   my.boot_start = ULONG_MAX;
   my.xtal = pgmid_is("scratchmonkey")? SCRATCHMONKEY_XTAL: STK500V2_XTAL;
+  my.is_atmegaprog = false;
+}
+
+static void atmegaprog_setup(PROGRAMMER *pgm) {
+  stk500v2_setup(pgm);
+  my.is_atmegaprog = true;
 }
 
 static void stk500v2_jtagmkII_setup(PROGRAMMER *pgm) {
@@ -1217,9 +1223,11 @@ static int stk500hvsp_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
 
 // Does this programmer/part combination use the XPROG protocol?
 static int stk500v2_use_xprog(const PROGRAMMER *pgm, const AVRPART *p) {
-  if(my.pgmtype != PGMTYPE_STK600 && my.pgmtype != PGMTYPE_AVRISP_MKII && my.pgmtype != PGMTYPE_JTAGICE_MKII)
+  if(my.pgmtype != PGMTYPE_STK600 && my.pgmtype != PGMTYPE_AVRISP_MKII &&
+     my.pgmtype != PGMTYPE_JTAGICE_MKII && !my.is_atmegaprog)
     return 0;
-  return (p->prog_modes & (PM_PDI | PM_TPI)) || (my.pgmtype == PGMTYPE_STK600 && is_updi(p));
+  return (p->prog_modes & (PM_PDI | PM_TPI | PM_XMEGAJTAG)) ||
+    ((my.pgmtype == PGMTYPE_STK600 || my.is_atmegaprog) && is_updi(p));
 }
 
 // Initialize the AVR device and prepare it to accept commands
@@ -1918,7 +1926,8 @@ static int stk500v2_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) 
       }
     }
 
-    if(str_eq(extended_param, "hvupdi") && str_eq(pgm->ptyp, "STK600") && is_updi(pgm)) {
+    if(str_eq(extended_param, "hvupdi") &&
+       (str_eq(pgm->ptyp, "STK600") || str_eq(pgm->ptyp, "ATMEGAPROG")) && is_updi(pgm)) {
       my.use_hvupdi = true;
       continue;
     }
@@ -4335,7 +4344,7 @@ static int stk600_updi_enter_progmode(const PROGRAMMER *pgm, int chip_erase_to_e
     if(my.xprog_status == XPRG_ERR_LOCKED && !chip_erase_to_enter)
       return LIBAVRDUDE_DEVICE_LOCKED;
     pmsg_error("XPRG_CMD_ENTER_PROGMODE%s failed\n", chip_erase_to_enter? " with chip erase": "");
-    if(my.use_hvupdi && !stk600_has_updi_card(pgm)) {
+    if(my.use_hvupdi && !my.is_atmegaprog && !stk600_has_updi_card(pgm)) {
       imsg_error(" - for off-board high-voltage UPDI programming, mount the STK600 RESET jumper\n");
       imsg_error("   and connect pin 5 of the 10-pin ISP header to pin 1 of the 6-pin header\n");
       imsg_error("   below the CLOCK select switch\n");
@@ -4385,7 +4394,8 @@ static int stk600_updi_program_enable(const PROGRAMMER *pgm, const AVRPART *p) {
   int rc;
   my.lastpart = p;
 
-  if(!str_eq(p->family_id, "tinyAVR") && !str_eq(p->family_id, "megaAVR") && !ovsigck) {
+  if(!my.is_atmegaprog && !str_eq(p->family_id, "tinyAVR") &&
+     !str_eq(p->family_id, "megaAVR") && !ovsigck) {
     pmsg_error("the STK600 supports UPDI for tinyAVR 0/1/2 and megaAVR 0 parts only;\n");
     imsg_error("use -F to try %s anyway\n", p->desc);
     return -1;
@@ -5110,6 +5120,14 @@ void stk500v2_initpgm(PROGRAMMER *pgm) {
     pgm->set_fosc = stk500v2_set_fosc;
     pgm->get_fosc = stk500v2_get_fosc;
   }
+}
+
+const char atmegaprog_desc[] = "ATmegaProg Mega 2560 serial programmer";
+
+void atmegaprog_initpgm(PROGRAMMER *pgm) {
+  stk500v2_initpgm(pgm);
+  pgm->ptyp = "ATMEGAPROG";
+  pgm->setup = atmegaprog_setup;
 }
 
 const char stk500pp_desc[] = "Atmel STK500 V2 in parallel programming mode";

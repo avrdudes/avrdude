@@ -25,6 +25,7 @@ extern "C" {
 #endif
 
   extern const char stk500v2_desc[];
+  extern const char atmegaprog_desc[];
   extern const char stk500hvsp_desc[];
   extern const char stk500pp_desc[];
   extern const char stk500v2_jtagmkII_desc[];
@@ -36,6 +37,7 @@ extern "C" {
   extern const char stk600hvsp_desc[];
   extern const char stk600pp_desc[];
   void stk500v2_initpgm(PROGRAMMER *pgm);
+  void atmegaprog_initpgm(PROGRAMMER *pgm);
   void stk500hvsp_initpgm(PROGRAMMER *pgm);
   void stk500pp_initpgm(PROGRAMMER *pgm);
   void stk500v2_jtagmkII_initpgm(PROGRAMMER *pgm);

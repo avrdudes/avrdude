@@ -259,6 +259,10 @@ struct pdata {
 
   int is_scratchmonkey, scratchmonkey_leds;
 
+  // ATmegaProg serial programmer: STK500v2 framing with STK600-style XPROG
+  // command dialect for ISP, TPI, PDI, UPDI and XMEGA JTAG
+  bool is_atmegaprog;
+
   // Get/set flags for Xplained Mini SUFFER register
   bool suffer_get;
   bool suffer_set;
