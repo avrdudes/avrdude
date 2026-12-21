@@ -68,6 +68,7 @@
 
 #define STK500V2_XTAL 7372800U
 #define SCRATCHMONKEY_XTAL 16000000U
+#define ATMEGAPROG_XTAL 16000000U      // ATmegaProg runs an ATmega2560 at 16 MHz
 
 // Timeout (in seconds) for waiting for serial response
 #define SERIAL_TIMEOUT 2
@@ -341,6 +342,7 @@ void stk500v2_setup(PROGRAMMER *pgm) {
 static void atmegaprog_setup(PROGRAMMER *pgm) {
   stk500v2_setup(pgm);
   my.is_atmegaprog = true;
+  my.xtal = ATMEGAPROG_XTAL;
 }
 
 static void stk500v2_jtagmkII_setup(PROGRAMMER *pgm) {
