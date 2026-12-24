@@ -4,13 +4,13 @@
  *
  * urbootlist.h
  *
- * Definitions for list of template urboot bootloaders
+ * Definitions for list of classic template urboot bootloaders
  *
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.32
- * 10.12.2026
+ * v 1.33
+ * 24.12.2026
  *
  */
 
