@@ -1699,7 +1699,7 @@ extern const AVR_opcode avr_opcodes[164];
 
 typedef struct {
   int size, usage, update_level;
-  int features;                 // Above 5 bits of features the bootloader has
+  int features;                 // Above 6 bits of features the bootloader has
   uint16_t *tofree;             // This is the allocated space that needs freeing
   uint16_t *locs;               // Index list in code where parameters can be set
   uint16_t *code;               // size/2 - 3 words of 16-bit bootloader opcodes
