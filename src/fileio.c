@@ -1674,7 +1674,27 @@ int fileio_fmt_autodetect_fp(FILE *f) {
 
 // Read-only files that avrdude generates itself
 int is_generated_fname(const char *fname) {
-  return str_starts(fname, "urboot:") || str_starts(fname, "dry:");
+  return fname && (str_starts(fname, "dry:") || str_starts(fname, "urboot:"));
+}
+
+// Read-only dry: file name (indicating avrdude generates this itself)
+int is_generated_fname_dry(const char *fname) {
+  return fname && str_starts(fname, "dry:");
+}
+
+// Read-only urboot: file name  (indicating avrdude generates this itself)
+int is_generated_fname_urboot(const char *fname) {
+  return fname && str_starts(fname, "urboot:");
+}
+
+// Read-only dry: file with valid contents that avrdude generates itself
+int is_generated_dry(const AVRPART *part, const char *fname) {
+  return fname && str_starts(fname, "dry:") && dry_has_contents(part, fname);
+}
+
+// Read-only urboot: file with valid contents that avrdude generates itself
+int is_generated_urboot(const AVRPART *part, const char *fname) {
+  return fname && str_starts(fname, "urboot:") && urboot_has_contents(part, fname);
 }
 
 // Does generated file have contents, ie, no option parsing error, no _list/_show?

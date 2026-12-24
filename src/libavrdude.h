@@ -1309,6 +1309,10 @@ extern "C" {
   unsigned fileio_mem_offset(const AVRPART *p, const AVRMEM *mem);
   FILE *fileio_fopenr(const char *fname);
   int is_generated_fname(const char *filename);
+  int is_generated_fname_dry(const char *fname);
+  int is_generated_fname_urboot(const char *fname);
+  int is_generated_dry(const AVRPART *p, const char *filename);
+  int is_generated_urboot(const AVRPART *p, const char *filename);
   int generated_file_has_contents(const AVRPART *part, const char *filename);
   int fileio_any2mem(const AVRPART *p, const AVRMEM *mem, const Segment *segp, const AVRMEM *any, int maxsize, const char *infile);
   int fileio_fmt_autodetect_fp(FILE *f);
