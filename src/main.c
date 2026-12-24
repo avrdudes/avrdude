@@ -1364,7 +1364,7 @@ int main(int argc, char *argv[]) {
   for(LNODEID ln = lfirst(updates); ln; ln = lnext(ln)) {
     UPDATE *upd = ldata(ln);
     if(upd->memstr == NULL && upd->cmdline == NULL) {
-      const char *mtype = is_pdi(pt)? "application": "flash";
+      const char *mtype = is_pdi(pt) && !is_generated_fname(upd->filename)? "application": "flash";
 
       pmsg_notice2("defaulting memstr in -U %c:%s option to \"%s\"\n",
         (upd->op == DEVICE_READ)? 'r': (upd->op == DEVICE_WRITE)? 'w': 'v', upd->filename, mtype);

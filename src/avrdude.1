@@ -979,9 +979,16 @@ file that has no contents at all.  This behaviour can be overridden with
 the -A option.
 .Pp
 As an abbreviation, the form
-.Fl U Ar filename
-is equivalent to specifying
-.Fl U Em flash:w: Ns Ar filename Ns :a .
+.Fl U Ar file
+is equivalent to
+.Fl U Em flash:w: Ns Ar file Ns :a
+unless
+.Ar file
+is an ordinary (not autgenerated) file for ATxmegas where the default
+destination is the application memory instead of flash and
+.Fl U Ar file
+is equivalent to
+.Fl U Em application:w: Ns Ar file Ns :a .
 This will only work if
 .Ar filename
 does not have a pair of colons in it that sandwich a single character

@@ -1162,15 +1162,19 @@ entire memory is unprogrammed, this will result in an output file that has no
 contents at all. This behaviour can be overridden with the @option{-A} option.
 
 @cindex @code{flash}
-As an abbreviation, the form @option{-U} @var{file}
-is equivalent to specifying
-@option{-U} @emph{flash:w:}@var{file}@emph{:a} or
-@option{-U} @emph{application:w:}@var{file}@emph{:a} for ATxmegas.
+@cindex @code{application}
+
+As an abbreviation, the form @option{-U} @var{file} is equivalent to
+@option{-U} @code{flash:w:}@var{file}@code{:a} unless @var{file} is an
+ordinary (not autgenerated) file for ATxmegas where the default
+destination is the @code{application} memory instead of @code{flash} and
+@option{-U} @var{file} is equivalent to @option{-U}
+@code{application:w:}@var{file}@code{:a}.
 This will only work if @var{file} does not have a pair of colons in it
 that sandwich a single character as otherwise the first part might be
 interpreted as memory, and the single character as memory operation.
 
-A file  name  used for writing to flash that starts with @code{urboot:}
+A file name  used for writing to flash that starts with @code{urboot:}
 autogenerates a read-only urboot bootloader file. Try for example @option{-c
 dryrun -U urboot:help} for a list of features that determine the contents
 of the bootloader. @xref{Bootloader Files} for detailed documentation.
