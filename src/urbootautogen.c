@@ -47,7 +47,7 @@ static int has_alt_spec(int nu, const Uart_conf *uap) {
 
 static void autogen_help(const Avrintel *up) {
   AVRPART *part = up? locate_part(part_list, up->name): NULL;
-  int has_dual = part? urbootexists(part->id, "swio10", "dual", 0): 0;
+  int has_dual = part? !is_classic(part) || urbootexists(part->id, "swio10", "dual", 0): 0;
 
   msg_error("%s",
     "Bootloader features are specified in an underscore-separated list of the\n"
@@ -1098,7 +1098,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     }
 
     if(str_eq(tok, "dual")) {
-      if(!urbootexists(part->id, "swio10", "dual", 0))
+      if(is_classic(part) && !urbootexists(part->id, "swio10", "dual", 0))
         Return("there are no dual bootloaders for %s", part->desc);
       ppp->dual = 1;
       continue;
