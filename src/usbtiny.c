@@ -568,6 +568,69 @@ static int usbtiny_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
     return -1;
   }
 
+
+  // Experimental recovery for the Adafruit Trinket/Gemma
+  // ATtiny85 bootloader.
+  if(is_spm(pgm) && pgm->usbvid == 0x1781 &&
+      strcmp(p->id, "t85") == 0) {
+
+    AVRMEM *fl = avr_locate_flash(p);
+    unsigned char cmd[4] = {0};
+    unsigned char buf[64];
+    int nbytes;
+
+    if(!fl || fl->page_size != 64 || fl->size != 8192)
+      return -1;
+
+    avr_set_bits(p->op[AVR_OP_CHIP_ERASE], cmd);
+
+    // Send the erase command once, without usb_in() retries.
+    nbytes = usb_control_msg(my.usb_handle,
+      USB_ENDPOINT_IN | USB_TYPE_VENDOR | USB_RECIP_DEVICE,
+      USBTINY_SPI,
+      (cmd[1] << 8) | cmd[0],
+      (cmd[3] << 8) | cmd[2],
+      (char *) res, 4, USB_TIMEOUT);
+
+    if(nbytes != 4 || res[2] != cmd[1]) {
+      pmsg_warning("chip erase response incomplete (%d); "
+        "checking erase result\n", nbytes);
+    }
+
+    // Allow the bootloader to finish erasing application flash.
+    usleep(450000);
+
+    // Restore communication and check initialization.
+    if(pgm->initialize(pgm, p) < 0) {
+      pmsg_error("communication recovery after erase failed\n");
+      return -1;
+    }
+
+    // GemmaBoot virtualizes the first flash page.
+    // Skip it and verify the remaining readable flash.
+    for(unsigned int addr = fl->page_size;
+        addr < (unsigned int) fl->size;
+        addr += sizeof(buf)) {
+
+      if(usb_in(pgm, USBTINY_FLASH_READ, 0, addr,
+          buf, sizeof(buf), 32 * my.sck_period) < 0)
+        return -1;
+
+      for(unsigned int i = 0; i < sizeof(buf); i++) {
+        if(buf[i] != 0xff) {
+          pmsg_error("flash not erased at address 0x%04x\n",
+            addr + i);
+          return -1;
+        }
+      }
+    }
+
+    check_retries(pgm, "erase verification");
+
+    pmsg_info("application flash erase verified\n");
+    return 0;
+  }
+
   // Get the command for erasing this chip and transmit to avrdude
   if(usbtiny_avr_op(pgm, p, AVR_OP_CHIP_ERASE, res) < 0)
     return -1;
