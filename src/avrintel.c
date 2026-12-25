@@ -8,8 +8,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.63
- * 17.12.2026
+ * v 1.65
+ * 25.12.2026
  *
  */
 
@@ -1848,14 +1848,14 @@ const Avrintel uP_table[431] = { // Value of -1 typically means unknown
   //ATxmega192A1                           avrdude, from ATxmega128A1 // Sources
   {"ATxmega192A1",     266, F_XMEGA, {0x1E, 0x97, 0x4E}, // ID
   /*ATxmega192A1*/       0, 0x32000, 0x200,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x4000, // Mem
-  /*ATxmega192A1*/       6,  1,   0, NULL,                 16, cfgtab_atxmega64a1, // ISRs, Config
+  /*ATxmega192A1*/       6,  1, 125, vtab_atxmega64a1,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega192A1*/     814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
   /*ATxmega192A1*/      11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega256A1                           avrdude, from ATxmega128A1 // Sources
   {"ATxmega256A1",     271, F_XMEGA, {0x1E, 0x98, 0x46}, // ID
   /*ATxmega256A1*/       0, 0x42000, 0x200,  1, 0x2000,       0, 0x1000, 32, 0x2000, 0x4000, // Mem
-  /*ATxmega256A1*/       6,  1,   0, NULL,                 16, cfgtab_atxmega64a1, // ISRs, Config
+  /*ATxmega256A1*/       6,  1, 125, vtab_atxmega64a1,     16, cfgtab_atxmega64a1, // ISRs, Config
   /*ATxmega256A1*/     814, rgftab_atxmega64a1,     8,        UART_XMEGA,  8, uarts_atxmega64a1, // Register file, UART
   /*ATxmega256A1*/      11, ports_atxmega64a1, WDT_XMEGA}, // Ports, WDT
 
@@ -1960,14 +1960,14 @@ const Avrintel uP_table[431] = { // Value of -1 typically means unknown
   //ATxmega64A4                             avrdude, from ATxmega32A4 // Sources
   {"ATxmega64A4",      251, F_XMEGA, {0x1E, 0x96, 0x46}, // ID
   /*ATxmega64A4*/        0, 0x11000, 0x100,  1, 0x1000,       0, 0x0800, 32, 0x2000, 0x1000, // Mem
-  /*ATxmega64A4*/        6,  1,   0, NULL,                 16, cfgtab_atxmega16a4, // ISRs, Config
+  /*ATxmega64A4*/        6,  1,  94, vtab_atxmega16a4,     16, cfgtab_atxmega16a4, // ISRs, Config
   /*ATxmega64A4*/      553, rgftab_atxmega16a4,     5,        UART_XMEGA,  5, uarts_atxmega16a4, // Register file, UART
   /*ATxmega64A4*/        6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
   //ATxmega128A4                            avrdude, from ATxmega32A4 // Sources
   {"ATxmega128A4",     263, F_XMEGA, {0x1E, 0x97, 0x46}, // ID
   /*ATxmega128A4*/       0, 0x22000, 0x100,  1, 0x2000,       0, 0x0800, 32, 0x2000, 0x2000, // Mem
-  /*ATxmega128A4*/       6,  1,   0, NULL,                 16, cfgtab_atxmega16a4, // ISRs, Config
+  /*ATxmega128A4*/       6,  1,  94, vtab_atxmega16a4,     16, cfgtab_atxmega16a4, // ISRs, Config
   /*ATxmega128A4*/     553, rgftab_atxmega16a4,     5,        UART_XMEGA,  5, uarts_atxmega16a4, // Register file, UART
   /*ATxmega128A4*/       6, ports_atxmega16a4, WDT_XMEGA}, // Ports, WDT
 
@@ -5531,7 +5531,7 @@ const char * const vtab_ata6285[vts_ata6285] = {
   "SPM_RDY",                    //  26: Store Program Memory Ready
 };
 
-// ATxmega64A1 ATxmega128A1 ATxmega128A1revD
+// ATxmega64A1 ATxmega128A1 ATxmega128A1revD ATxmega192A1 ATxmega256A1
 const char * const vtab_atxmega64a1[vts_atxmega64a1] = {
   "RESET",                      //   0: Reset (various reasons)
   "OSC_OSCF",                   //   1: Oscillator Failure NMI
@@ -6305,7 +6305,7 @@ const char * const vtab_atxmega256a3bu[vts_atxmega256a3bu] = {
   "USB_TRNCOMPL",               // 126: USB Transaction Complete
 };
 
-// ATxmega16A4 ATxmega32A4
+// ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4
 const char * const vtab_atxmega16a4[vts_atxmega16a4] = {
   "RESET",                      //   0: Reset (various reasons)
   "OSC_OSCF",                   //   1: Oscillator Failure NMI

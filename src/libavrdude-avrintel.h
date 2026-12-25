@@ -11,8 +11,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.63
- * 17.12.2026
+ * v 1.65
+ * 25.12.2026
  *
  */
 
@@ -821,6 +821,8 @@ extern const Avrintel uP_table[431];
 #define vts_atxmega64a1     125
 #define vts_atxmega128a1    125
 #define vts_atxmega128a1revd 125
+#define vts_atxmega192a1    125
+#define vts_atxmega256a1    125
 #define vts_atxmega64a1u    127
 #define vts_atxmega128a1u   127
 #define vts_atxmega64a3     122
@@ -835,6 +837,8 @@ extern const Avrintel uP_table[431];
 #define vts_atxmega256a3u   127
 #define vts_atxmega16a4      94
 #define vts_atxmega32a4      94
+#define vts_atxmega64a4      94
+#define vts_atxmega128a4     94
 #define vts_atxmega16a4u    127
 #define vts_atxmega32a4u    127
 #define vts_atxmega64a4u    127
@@ -1239,6 +1243,8 @@ extern const Avrintel uP_table[431];
 #define vbu_atxmega64a1     102 // Unused vector
 #define vbu_atxmega128a1    102 // Unused vector
 #define vbu_atxmega128a1revd 102 // Unused vector
+#define vbu_atxmega192a1    102 // Unused vector
+#define vbu_atxmega256a1    102 // Unused vector
 #define vbu_atxmega64a1u    102 // Unused vector
 #define vbu_atxmega128a1u   102 // Unused vector
 #define vbu_atxmega64a3      75 // Unused vector
@@ -1253,6 +1259,8 @@ extern const Avrintel uP_table[431];
 #define vbu_atxmega256a3u    75 // Unused vector
 #define vbu_atxmega16a4      36 // Unused vector
 #define vbu_atxmega32a4      36 // Unused vector
+#define vbu_atxmega64a4      36 // Unused vector
+#define vbu_atxmega128a4     36 // Unused vector
 #define vbu_atxmega16a4u     36 // Unused vector
 #define vbu_atxmega32a4u     36 // Unused vector
 #define vbu_atxmega64a4u     36 // Unused vector
@@ -1736,6 +1744,8 @@ extern const char * const    vtab_ata6285[27];
 extern const char * const    vtab_atxmega64a1[125];
 #define vtab_atxmega128a1    vtab_atxmega64a1
 #define vtab_atxmega128a1revd vtab_atxmega64a1
+#define vtab_atxmega192a1    vtab_atxmega64a1
+#define vtab_atxmega256a1    vtab_atxmega64a1
 
 extern const char * const    vtab_atxmega64a1u[127];
 #define vtab_atxmega128a1u   vtab_atxmega64a1u
@@ -1756,6 +1766,8 @@ extern const char * const    vtab_atxmega256a3bu[127];
 
 extern const char * const    vtab_atxmega16a4[94];
 #define vtab_atxmega32a4     vtab_atxmega16a4
+#define vtab_atxmega64a4     vtab_atxmega16a4
+#define vtab_atxmega128a4    vtab_atxmega16a4
 
 extern const char * const    vtab_atxmega16a4u[127];
 #define vtab_atxmega32a4u    vtab_atxmega16a4u
