@@ -45,6 +45,22 @@ static int has_alt_spec(int nu, const Uart_conf *uap) {
   return 0;
 }
 
+// Return uart number from data sheet name dsname (eg, c0 or d1)
+static int xmega_uartn(const char *dsname, int nu, const Uart_conf *uap) {
+  for(int i = 0; i < nu; i++)
+    if(str_casestarts(uap[i].dsname, dsname) && !uap[i].alt)
+      return uap[i].uart;
+  return -1;
+}
+
+// Return data sheet name given uart number
+static const char *xmega_uartdsname(int uartn, int nu, const Uart_conf *uap) {
+  for(int i = 0; i < nu; i++)
+    if(uap[i].uart == uartn && !uap[i].alt)
+      return uap[i].dsname;
+  return NULL;
+}
+
 static void autogen_help(const Avrintel *up) {
   AVRPART *part = up? locate_part(part_list, up->name): NULL;
   int has_dual = part? !is_classic(part) || urbootexists(part->id, "swio10", "dual", 0): 0;
@@ -62,16 +78,23 @@ static void autogen_help(const Avrintel *up) {
     "         autobaud  Bootloader adapts to host baud rate within MCU capability\n"
     "          uart<n>  Hardware UART number, eg, uart0 (default), uart1, ...\n"
     );
+  if(up && up->numuarts > 0 && up->avrarch == F_XMEGA)
+    msg_error("%s",
+    "   usart[c-f][01]  XMEGA name usartc0 ... usartf1\n"
+    );
   if(up && up->uarts && has_alt_spec(up->nuartconfs, up->uarts))
     msg_error("%s",
-    "           alt<n>  Alternative UART I/O lines\n"
+    "           alt<n>  Alternative UART I/O lines (just alt means n=1)\n"
     );
   msg_error("%s",
     "         9.6kbaud  Or other reasonable baud rates; also accepting baud unit\n"
-    "            16MHz  Or other f_cpu; also accepting kHz and Hz units\n"
-    "      x,i,a-h,j-q  Optional F_cpu prefix designator, eg, i8MHz\n"
+    "            16MHz  Or other F_cpu; also accepting kHz and Hz units\n"
   );
-  if(verbose > 0)
+  if(up->avrarch == F_AVR8)
+    msg_error("%s",
+    "      x,i,a-h,j-q  Optional F_cpu prefix designator, eg, i8MHz\n"
+    );
+  if(up->avrarch == F_AVR8 && verbose > 0)
     msg_error("%s",
     "                   x: external oscillator (default)\n"
     "                   i: internal oscillator\n"
@@ -90,6 +113,10 @@ static void autogen_help(const Avrintel *up) {
     msg_error("%s",
     "             dual  Dual boot; must specify CS pin for external SPI flash\n"
     "     cs[a-h][0-7]  Chip select pin for dual boot, eg, csd5\n"
+    );
+  if(up->avrarch == F_XMEGA)
+    msg_error("%s",
+    "           spi<c>  SPI interface for dual boot, eg, spif (default spic)\n"
     );
   if(up && up->nboots > 0)
     msg_error("%s",
@@ -132,10 +159,10 @@ static void autogen_help(const Avrintel *up) {
 }
 
 typedef struct {
-  int wdt_idx;
+  int wdt_idx, quick_wdt;
   int autobaud, setuart, uart, alt, swio, tx, rx, baudrate, fcpu, fcpu_type;
   int gotbaud, b_value, b_extra, linlbt, linbrrlo, brr;
-  int lednop, dual, cs;
+  int lednop, dual, cs, spi;
   int led, ledpolarity;
   int req_feats, req_ulevel, vecnum, save, tags, configs, show, list, best;
   FILEFMT savefmt;
@@ -188,7 +215,7 @@ static int is_baudrate_k(const char *s) {
   return !*s && pre && post;
 }
 
-// Is ch a F_cpu type letter?
+// Is ch an F_cpu type letter?
 static int is_fcpu_type(char ch) {
   return ch == 'x' || (ch >= 'a' && ch <= 'q');
 }
@@ -347,12 +374,11 @@ static int swio_b_value(int cpb, int b_off, int is_xmega, int pc_22bit) {
   if(!is_xmega)
     return (cpb-18-9+b_off+60)/6-10;  // Classic MCU with 22-bit PC
   if(!!pc_22bit)
-    return (cpb-12-9+b_off+60)/6-10;  // XMEGA with 16-bit PC
-
-  return (cpb-16-9+b_off+60)/6-10;    // XMEGA with 22-bit PC
+    return (cpb-12-8+b_off+60)/6-10;  // XMEGA with 16-bit PC
+  return (cpb-16-8+b_off+60)/6-10;    // XMEGA with 22-bit PC
 }
 
-// Is the baud rate br achievable through SWIO given f_cpu?
+// Is the baud rate br achievable through SWIO given F_cpu?
 static int swio_in_range(const Avrintel *up, long f_cpu, long br) {
   int is_xmega = up->avrarch == F_XMEGA, pc_22bit = up->flashsize > (1<<17);
   long min_br = f_cpu/swio_cpb(256, is_xmega, pc_22bit);
@@ -379,7 +405,12 @@ static int set_swio_params(Urbootparams *ppp, long f_cpu, long brate, int rethel
   int pc_22bit = up->flashsize > (1<<17);
   // Cycles per tx/rx bit
   long cpb = (f_cpu+brate/2)/brate;
-  // Delay loop has granularity of 6 cycles - want around 1% accuracy
+
+  /*
+   * The delay loop has granularity of 6 cycles - want around 1% accuracy.
+   * If the cycles per bit exceed 600 (slow baud rates), do not pad code
+   * with nop and rjmp .+0. Instead centre error at +/- 3 cycles.
+  */
   int b_off = cpb > 600?
     3: // 3 centres the error: max error is +/- 3 cycles
     0; // Underestimate b_value and insert opcodes for extra cycles (0..5)
@@ -394,7 +425,7 @@ static int set_swio_params(Urbootparams *ppp, long f_cpu, long brate, int rethel
   if(b_value == 0)              // @@@ Only because there are no swio0x bootloader templates
      Return("no bootloader template with that SWIO baud rate (compile from source)");
   if(b_extra > 5 || b_extra < 0)
-    Return("baud rate incompatible with F_CPU for SWIO");
+    Return("baud rate incompatible with F_cpu for SWIO");
 
   ppp->b_value = b_value;
   ppp->b_extra = b_extra;
@@ -656,10 +687,18 @@ const Uart_conf *getuartsigs(const Avrintel *up, int uart, int alt) {
   return NULL;
 }
 
-static const char *ccuartnum(const Urbootparams *ppp) {
-  if(ppp->up && ppp->up->avrarch == F_XMEGA)
-    return str_ccprintf("%c%d", 'c'+ppp->uart/2, ppp->uart%2);
-  return str_ccprintf("%d", ppp->uart);
+static const char *ccuartname(const Urbootparams *ppp) {
+  const char *dsname;
+  char ret[128];
+  if(ppp->up && ppp->up->uarts && ppp->up->avrarch == F_XMEGA &&
+      (dsname = xmega_uartdsname(ppp->uart, ppp->up->nuartconfs, ppp->up->uarts))) {
+    sprintf(ret, "usart%c%c%s", tolower(dsname[0]), dsname[1], ppp->alt? "_alt": "");
+  } else {
+    sprintf(ret, "uart%d", ppp->uart);
+    if(ppp->alt)
+      sprintf(ret+strlen(ret), "_alt%d", ppp->alt);
+  }
+  return str_ccprintf("%s", ret);
 }
 
 static char *urboot_filename(const Urbootparams *ppp, const char *ext) {
@@ -677,9 +716,7 @@ static char *urboot_filename(const Urbootparams *ppp, const char *ext) {
   }
 
   if(!ppp->swio) {
-    sprintf((p+=strlen(p)), "_uart%s", ccuartnum(ppp));
-    if(ppp->alt)
-      sprintf((p+=strlen(p)), "_alt%d", ppp->alt);
+    sprintf((p+=strlen(p)), "_%s", ccuartname(ppp));
 
     const Uart_conf *usigs = getuartsigs(ppp->up, ppp->uart, ppp->alt);
     if(usigs && usigs->rxd != (uint8_t) PNA)
@@ -884,6 +921,20 @@ static int urmatch(Urboot_template *ut, int req_feats, int req_ulevel) {
   return ru <= 0 || ru == 4? 1: ut->update_level == ru;
 }
 
+// Return whether or not selected USART is known to exists on XMEGA part
+static int xmega_uartexists(Urbootparams *ppp) {
+  if(!ppp->up || !ppp->up->uarts || ppp->up->avrarch != F_XMEGA)
+    return 0;
+
+  int nu = ppp->up->nuartconfs;
+  const Uart_conf *uap = ppp->up->uarts;
+  for(int i = 0; i < nu; i++)
+    if(uap[i].uart == ppp->uart && uap[i].alt == ppp->alt)
+      return 1;
+
+  return 0;
+}
+
 static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *ppp, int silent) {
   char *p, *q, *tok;
   int idx, factor, ns, pnum, beyond = 0, rethelp = 0;
@@ -891,6 +942,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
   memset(ppp, 0, sizeof *ppp);
   ppp->wdt_idx = 2;             // Default to 1 s WDT timeout
+  ppp->quick_wdt = 3;           // XMEGA default for quick exit wdt
   ppp->fcpu_type = 'x';         // Default to external oscillator
   ppp->rx = ppp->tx = PNA;      // Invalidate rx/tx pins
   ppp->cs = PNA;                // Invalidate cs pin
@@ -951,7 +1003,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
       if(factor == 1000*1000)   // ms (not Megaseconds)
         tm /= 1000;
-      for(size_t i=0; i<sizeof wdtopts/sizeof*wdtopts; i++)
+      for(size_t i = 0; i < sizeof wdtopts/sizeof*wdtopts; i++)
         if(tm > wdtopts[i].timeout*0.9 && tm < wdtopts[i].timeout*1.1)
           wdt_idx = i;
       if(wdt_idx == -1)
@@ -971,21 +1023,30 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       continue;
     }
 
+    // Treat usart and uart the same
+    int isuart = str_starts(tok, "uart") || str_starts(tok, "usart");
+    if(isuart && tok[1] == 's')
+      tok++;
+
     size_t tlen = strlen(tok);
 #define tk(n) (tlen >= (n)? tok[n]: 0)
     int t2 = tk(2), t3 = tk(3), t4 = tk(4), t5 = tk(5), t6 = tk(6);
 #undef tk
-    if(str_starts(tok, "uart") && t4 >= '0' && t4 <= '9' && !t5) {
+
+    if(isuart && t4 >= '0' && t4 <= '9' && !t5) {
       ppp->setuart = 1;
       ppp->uart = t4 - '0';
       continue;
     }
 
-    if(is_pdi(part)) {          // XMEGAs number uarts UARTC0, UARTC1, UARTD0, ... UARTF1
+    if(isuart && is_pdi(part)) { // XMEGAs number uarts UARTC0, UARTC1, UARTD0, ... UARTF1
       int l4 = _ok(t4)? tolower(t4): '?';
-      if(str_starts(tok, "uart") && l4 >= 'c' && l4 <= 'f' && t5 >= '0' && t5 <= '1' && !t6) {
+      if(l4 >= 'c' && l4 <= 'f' && t5 >= '0' && t5 <= '1' && !t6) {
+        int uartn;
+        if(!up->uarts || !up->uarts || (uartn = xmega_uartn(tok+4, up->nuartconfs, up->uarts)) < 0)
+          Return("USART %c%c not available in part", toupper(tok[4]), tok[5]);
         ppp->setuart = 1;
-        ppp->uart = (l4 - 'c')*2 + t5 - '0';
+        ppp->uart = uartn;
         continue;
       }
     }
@@ -993,6 +1054,12 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     if(str_starts(tok, "alt") && t3 >= '0' && t3 <= '9' && !t4) {
       ppp->setuart = 1;
       ppp->alt = t3 - '0';
+      continue;
+    }
+
+    if(str_starts(tok, "alt") && !t3) { // Default _alt without number to _alt1
+      ppp->setuart = 1;
+      ppp->alt = 1;
       continue;
     }
 
@@ -1009,6 +1076,13 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     if(str_starts(tok, "cs") && (pnum = portnum(t2)) >= 0 && t3 >= '0' && t3 <= '7' && !t4) {
       ppp->cs = pnum*16 + t3 - '0';
       continue;
+    }
+
+    if(is_pdi(part) && str_starts(tok, "spi")) { // XMEGA SPI interface SPIC ... SPIF
+      int l3 = _ok(t3)? tolower(t3): '?';
+      if(l3 >= 'c' && l3 <= 'f' && !t4) {
+        ppp->spi = l3 - 'c';
+      }
     }
 
     if(str_starts(tok, "led") && (t3 == '+' || t3 == '-') &&
@@ -1228,7 +1302,8 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
   else if(ppp->req_ulevel == 0)
     ppp->req_feats |= URFEATURE_U0;
 
-  if(ppp->req_feats & URFEATURE_HW)
+  // Remove reset protection for classic parts with h/w-supported bootloader
+  if(is_classic(part) && (ppp->req_feats & URFEATURE_HW))
     ppp->req_feats &= ~URFEATURE_PR;
 
   if(ppp->vectorstr) {
@@ -1280,6 +1355,22 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
   // Compute I/O type of template bootloader
 
+  if(is_pdi(part)) {
+    if(ppp->fcpu_type != 'x' && ppp->fcpu_type != 'i')
+      Return("XMEGA bootloaders must use internal F_cpu without F_cpu type adjustment %c", ppp->fcpu_type);
+    ppp->fcpu_type = 0;
+
+    if(!ppp->fcpu)              // Default to 2 Mhz F_cpu
+      ppp->fcpu = 2*1000*1000;
+
+    double fq = ppp->fcpu/1e6;
+    if(is_pdi(part) && fq != 1 && fq != 2 && fq != 4 && fq != 8 && fq != 16 && fq != 32)
+      Return("XMEGA F_cpu %s must be 1, 2, 4, 8, 16 or 32 MHz", tok);
+
+    if(!xmega_uartexists(ppp))
+      Return("part %s does not seem to have %s", part->desc, ccuartname(ppp));
+  }
+
   long f_cpu = ppp->fcpu, brate = ppp->baudrate;
   if(f_cpu && ppp->fcpu_type >= 'a' && ppp->fcpu_type <= 'q') // Adjust F_cpu in 1.25% steps
     f_cpu = (f_cpu * (10000LL + 125*(ppp->fcpu_type - 'i')))/10000;
@@ -1291,18 +1382,15 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
   if(!ppp->swio || ppp->setuart) {
     const Uart_conf *usigs = getuartsigs(up, ppp->uart, ppp->alt);
     if(up && up->nuartconfs > 0 && up->uarts && !usigs)
-      Return("unknown uart%s%s for %s",
-       ccuartnum(ppp), ppp->alt? str_ccprintf("_alt%d", ppp->alt): "", part->desc);
+      Return("unknown %s for %s", ccuartname(ppp), part->desc);
     if(usigs && usigs->rxd != (uint8_t) PNA) {
       if(ppp->rx != PNA && usigs->rxd != ppp->rx)
-        Return("uart%s%s expects rx%s not rx%s",
-          ccuartnum(ppp), ppp->alt? str_ccprintf("_alt%d", ppp->alt): "",
-          ccportname(usigs->rxd), ccportname(ppp->rx));
+        Return("%s expects rx%s not rx%s", ccuartname(ppp), ccportname(usigs->rxd), ccportname(ppp->rx));
       ppp->rx = usigs->rxd;
     }
     if(usigs && usigs->txd != (uint8_t) PNA) {
       if(ppp->tx != PNA && usigs->txd != ppp->tx)
-        Return("UART expects tx%s not tx%s", ccportname(usigs->txd), ccportname(ppp->tx));
+        Return("%s expects tx%s not tx%s", ccuartname(ppp), ccportname(usigs->txd), ccportname(ppp->tx));
       ppp->tx = usigs->txd;
     }
   }
@@ -1311,13 +1399,12 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     if(up->numuarts <= 0)
       Return("autobaud requires the part to have UART I/O, but %s doesn't", part->desc);
     if(ppp->swio)
-      Return("Cannot use SW I/O with autobaud bootloaders");
-    snprintf(ppp->iotype, sizeof ppp->iotype, "autobaud_uart%d%s",
-      ppp->uart, ppp->alt? str_ccprintf("_alt%d", ppp->alt): "");
+      Return("cannot use SW I/O with autobaud bootloaders");
+    snprintf(ppp->iotype, sizeof ppp->iotype, "autobaud_%s", ccuartname(ppp));
   } else if(ppp->swio) {
     if(set_swio_params(ppp, f_cpu, brate, rethelp, silent) == -1)
       return -1;
-  } else { // UART
+  } else { // UART fixed baud rate
     if(!ppp->baudrate)
       Return("missing autobaud or a baud rate, eg, 115k2 or 19200baud");
     if(!f_cpu)
@@ -1345,12 +1432,38 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       snprintf(ppp->iotype, sizeof ppp->iotype, "u%dx%d_uart%d%s",
         smp == 8? 2: 1, raw > 255? 12: 8,
         ppp->uart, ppp->alt? str_ccprintf("_alt%d", ppp->alt): "");
+    } else if(up->uarttype == UARTTYPE_XMEGA) {
+      if(8*brate > f_cpu)
+        Return("XMEGA baud rate too high; use a maximum of F_cpu/8");
+      if((f_cpu + 4*brate)/(8*brate) > 4096)
+        Return("XMEGA baud rate too slow; use a minimum of F_cpu/32764");
+
+      unsigned q, cycles16;
+      if((q = (16ULL*f_cpu + brate/2)/brate) <= 4223) {
+        cycles16 = q;
+        ppp->brr = q == 128? 0: 0x9000 | (q-128);
+        ppp->gotbaud = q? 16ULL*f_cpu/q: 0;
+      } else if( (q = (f_cpu + brate/2)/brate) <= 4103) {
+        cycles16 = 16*q;
+        ppp->brr = 0xd000 | (q-8);
+        ppp->gotbaud = q? f_cpu/q: 0;
+      } else {
+        q = (f_cpu + 4*brate)/(8*brate);
+        cycles16 = 128*q;
+        ppp->brr = q - 1;
+        ppp->gotbaud = q? f_cpu/q/8: 0;
+      }
+      // Set WDTO for quick exit (need to wait until USART registers are empty)
+      for(q = 0; q < 7 && 20ULL*cycles16*1500 > ((8u << q)-1) * 16ULL * f_cpu; q++)
+        continue;
+      ppp->quick_wdt = 3 | (q << 2);
+      snprintf(ppp->iotype, sizeof ppp->iotype, "%s", ccuartname(ppp));
     } else
       Return("%s UART not (yet) implemented", part->desc);
   }
 
-  // Analyse baud rate error and switch to SWIO if possible
-  if(ppp->fcpu && ppp->baudrate && ppp->gotbaud) {
+  // Analyse baud rate error and switch to SWIO if possible (classic parts only)
+  if(is_classic(part) && ppp->fcpu && ppp->baudrate && ppp->gotbaud) {
     double signerr = 100.0*(ppp->gotbaud - ppp->baudrate)/ppp->baudrate, bauderr = fabs(signerr);
     int warned = 0;
 
@@ -1391,8 +1504,8 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
   Urboot_template **urlist;
   int nut = 0;
 
-  urlist = urboottemplate(up, ppp->mcu, ppp->iotype, cfg, ppp->req_feats, ppp->req_ulevel,
-    ppp->list || ppp->best, &nut, silent);
+  int showall = ppp->list || ppp->best;
+  urlist = urboottemplate(up, ppp->mcu, ppp->iotype, cfg, ppp->req_feats, ppp->req_ulevel, showall, &nut, silent);
 
   if(!urlist || nut == 0)
     return -1;
@@ -1553,7 +1666,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
   ppp->start = up->flashsize - usage;
 
   int loc, locok;
-  // Parametrise the bootloader
+  // Parametrise the classic bootloader
   for(int i=0; i < UL_PARAMETERS_N; i++) {
     if((loc = locations[i])) {
       switch(i) {
