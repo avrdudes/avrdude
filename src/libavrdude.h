@@ -1889,6 +1889,8 @@ extern "C" {
   int urboot_has_contents(const AVRPART *part, const char *filename);
   Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char *io, const char *blt,
     int req_feat, int req_ulevel, int showall, int *np, int silent);
+  Urboot_template **urbootxtemplate(const Avrintel *up, const char *mcu, const char *fcpu, const char *io,
+    const char *blt, int req_feats, int req_ulevel, int showall, int *np, int silent);
 
   int dryautogen(const AVRPART *part, const AVRMEM *mem, const char *filename);
   int dry_has_contents(const AVRPART *part, const char *filename);
