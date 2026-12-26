@@ -121,4 +121,7 @@ enum mcp2210_eeprom_status {
 #define MCP2210_PAYLOAD              60
 #define MCP2210_MAX_SPI_BITRATE 3000000
 
+// Amount of GPIO's on chip
+#define MCP2210_GIO_AMOUNT 8
+
 #endif // mcp2210_private_h

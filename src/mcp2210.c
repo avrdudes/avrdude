@@ -72,15 +72,22 @@
 static int mcp2210_run_query(const PROGRAMMER *pgm, const unsigned char *request, unsigned char *response, const char *caller);
 static int mcp2210_cancel_transfer(const PROGRAMMER *pgm);
 
+struct gpio {
+  enum mcp2210_pin_mode pin_mode;
+  enum mcp2210_gpio_direction direction;
+};
+
 struct mcp {
   hid_device *handle;
   uint8_t bitclock[4];
+  int resetgpio;
 };
 
 #define mine ((struct mcp *)(pgm->cookie))
 
 static void mcp2210_setup(PROGRAMMER *pgm) {
   pgm->cookie = mmt_malloc(sizeof *mine);
+  mine->resetgpio = -1;
 }
 
 static int mcp2210_set_settings(const PROGRAMMER *pgm, unsigned short len) {
@@ -99,6 +106,28 @@ static int mcp2210_set_settings(const PROGRAMMER *pgm, unsigned short len) {
     else
       pmsg_error("unknown error code 0x%02x\n", settings_response[2]);
 
+    return -1;
+  }
+
+  return 0;
+}
+
+static int set_gpio(const PROGRAMMER *pgm, struct gpio gpios[8]) {
+  unsigned char gpio_request[HID_REPORT_LENGTH] = {0x00, MCP2210_CMD_SET_CHIP_CONFIG}, gpio_response[HID_REPORT_LENGTH] = {0};
+  unsigned int direction = 0;
+
+  for(int g = 0; g < MCP2210_GIO_AMOUNT; g++) {
+    gpio_request[5 + g] = gpios[g].pin_mode;
+    direction = direction | (gpios[g].direction << g);
+  }
+
+  gpio_request[16] = direction;
+
+  if(mcp2210_run_query(pgm, gpio_request, gpio_response, "set gpios") == -1)
+    return -1;
+
+  if(gpio_response[2] != MCP2210_STATUS_SUCCESS) {
+    pmsg_error("unknown error code 0x%02x\n", gpio_response[2]);
     return -1;
   }
 
@@ -178,6 +207,9 @@ static void mcp2210_close(PROGRAMMER *pgm) {
 }
 
 static int mcp2210_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
+  int resetgpio = mine->resetgpio;
+  struct gpio gpios[8] = {0};
+
   if(pgm->bitclock > 0 && !(pgm->extra_features & HAS_BITCLOCK_ADJ))
     pmsg_warning("setting bitclock despite HAS_BITCLOCK_ADJ missing in pgm->extra_features\n");
 
@@ -190,6 +222,24 @@ static int mcp2210_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
   }
 
   uint32tobuf(mine->bitclock, frequency);
+
+  // Make sure there are no running transfers. It can happen if a segfault happens during transfer
+  mcp2210_cancel_transfer(pgm);
+
+  if(resetgpio != -1) {
+    // Set reset pin to HIGH (run mode)
+    gpios[resetgpio].direction = MCP2210_GPIO_INPUT;
+    if(set_gpio(pgm, gpios) == -1)
+      return -1;
+
+    // Wait 2 CPU cycles as defined in AVR datasheet
+    usleep(1/frequency * 2);
+
+    // Set reset pin to LOW (programming mode)
+    gpios[resetgpio].direction = MCP2210_GPIO_OUTPUT;
+    if(set_gpio(pgm, gpios) == -1)
+      return -1;
+  }
 
   pgm->program_enable(pgm, p);
   return 0;
@@ -211,6 +261,13 @@ static int mcp2210_cancel_transfer(const PROGRAMMER *pgm) {
 }
 
 static void mcp2210_disable(const PROGRAMMER *pgm) {
+  struct gpio gpios[8] = {0};
+  int resetgpio = mine->resetgpio;
+
+  // Set reset pin to HIGH (run mode)
+  gpios[resetgpio].direction = MCP2210_GPIO_INPUT;
+  set_gpio(pgm, gpios);
+
   return;
 }
 
@@ -480,6 +537,49 @@ static int mcp2210_run_query(const PROGRAMMER *pgm, const unsigned char *request
   return 0;
 }
 
+static int mcp2210_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) {
+  int rv = 0;
+  bool help = false;
+
+  for(LNODEID ln = lfirst(extparms); ln; ln = lnext(ln)) {
+    const char *extended_param = ldata(ln), *errstr;
+    int32_t reset = -1;
+
+    if(str_starts(extended_param, "reset=")) {
+      if((errstr = str_int32(extended_param, strlen("reset="), &reset))) {
+        pmsg_error("invalid -x %s: %s\n", extended_param, errstr);
+        rv = -1;
+        break;
+      }
+
+      if(reset < 0 || reset > 7) {
+        pmsg_error("Reset pin can only be set on pin 0 through 7, 8 is digital input only");
+        rv = -1;
+        break;
+      }
+
+      mine->resetgpio = reset;
+      continue;
+    }
+
+    if(str_eq(extended_param, "help")) {
+      help = true;
+      rv = LIBAVRDUDE_EXIT_OK;
+    }
+
+    if(!help) {
+      pmsg_error("invalid extended parameter -x %s\n", extended_param);
+      rv = -1;
+    }
+    msg_error("%s -c %s extended options:\n", progname, pgmid);
+    msg_error("  -x reset=<n>     Set the reset gpio to <n>\n");
+    msg_error("  -x help          Show this help menu and exit\n");
+    return rv;
+  }
+
+  return rv;
+}
+
 void mcp2210_initpgm(PROGRAMMER *pgm) {
   pgm->ptyp = "MCP2210";
 
@@ -502,6 +602,7 @@ void mcp2210_initpgm(PROGRAMMER *pgm) {
   pgm->read_byte = avr_read_byte_default;
   pgm->write_byte = avr_write_byte_default;
 
+
   /*
    * Optional functions - these are checked to make sure they are
    * assigned before they are called
@@ -513,6 +614,7 @@ void mcp2210_initpgm(PROGRAMMER *pgm) {
   pgm->paged_load = mcp2210_paged_load;
   pgm->setup = mcp2210_setup;
   pgm->teardown = mcp2210_teardown;
+  pgm->parseextparams = mcp2210_parseextparms;
 }
 
 #else
