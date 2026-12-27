@@ -1989,6 +1989,14 @@ useful in backward-compatibility mode (or when the urboot bootloader does
 not offer flash read). Specifying a vector number in these circumstances
 implies a vector bootloader whilst the default assumption would be a
 hardware-supported bootloader.
+.Pp
+On an ATxmega with a hardware-supported urboot loader, reset enters the
+first page of the boot section.  The urclock programmer restores the jump
+from there to the loader immediately after a chip erase, even for
+.Fl e
+alone or an application-only upload.  It reserves the first two bytes
+of boot sections up to 4 KiB (rjmp) or four bytes of larger sections
+(jmp). The application keeps its own reset vector at address zero.
 .It Ar eepromrw
 Manual override for asserting EEPROM read/write capability. Not normally
 needed for urboot bootloaders, but useful for in backward-compatibility
@@ -2011,6 +2019,8 @@ input file will not be written to the AVR for which the reset vector does not po
 to the vector bootloader. This is to avoid writing an input file to the
 device that would render the vector bootloader not functional as it would
 not be reached after reset.
+For a hardware-supported ATxmega urboot loader, even a restore preserves
+the jump at the start of the boot section.
 .It Ar initstore
 On writing to flash fill the store space between the flash application and
 the metadata section with 0xff.
