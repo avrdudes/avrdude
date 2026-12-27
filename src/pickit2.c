@@ -193,6 +193,16 @@ static int pickit2_open(PROGRAMMER *pgm, const char *port) {
   if(!str_caseeq(port, "usb"))
     pmsg_warning("option -P %s ignored\n", port);
 
+    pmsg_notice2("using %s for USB communication\n",
+#if defined(PK2_USE_HIDAPI)
+    "libhidapi"
+#elif defined(WIN32)
+    "Windows HID API"
+#else
+    "libusb"
+#endif
+    );
+
 #if defined(PK2_USE_HIDAPI)
   if(hid_init() < 0) {
     pmsg_error("cannot initialise hidapi\n");
