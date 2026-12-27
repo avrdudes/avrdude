@@ -17454,18 +17454,15 @@ part parent ".xmega-cd" # x128d4
 
     memory "application"
         size               = 0x20000;
-        page_size          = 512;
     ;
 
     memory "apptable"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x81e000;
     ;
 
     memory "boot"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x820000;
     ;
 
@@ -17746,18 +17743,15 @@ part parent ".xmega-ab" # x128a4
 
     memory "application"
         size               = 0x20000;
-        page_size          = 512;
     ;
 
     memory "apptable"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x81e000;
     ;
 
     memory "boot"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x820000;
     ;
 
