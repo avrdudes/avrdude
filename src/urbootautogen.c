@@ -989,6 +989,10 @@ static int set_xmega_usart_params(Urbootparams *ppp, int rethelp, int silent) {
   ppp->quick_wdt = 3 | (period << 2);
 
   snprintf(ppp->iotype, sizeof ppp->iotype, "%s_%s", ppp->autobaud? "autobaud": "fixed", ccuartname(ppp));
+
+  if(ppp->gotbaud && ppp->baudrate)
+    pmsg_notice("baud rate error %.2f%% for internal oscillator\n", 100.0*(ppp->gotbaud - ppp->baudrate)/ppp->baudrate);
+
   return 0;
 }
 
@@ -1145,7 +1149,8 @@ static int urbootautogen_check(const AVRPART *part, Urbootparams *ppp, const cha
     if(!warned)
       pmsg_notice("baud rate error %.2f%% for %s oscillator OK\n",
         signerr, ppp->fcpu_type == 'x'? "external": "internal");
-  }
+  } else if(ppp->gotbaud && ppp->baudrate)
+    pmsg_notice("baud rate error %.2f%% for internal oscillator\n", 100.0*(ppp->gotbaud - ppp->baudrate)/ppp->baudrate);
 
   return 0;
 }
