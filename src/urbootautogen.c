@@ -46,7 +46,7 @@ static int has_alt_spec(int nu, const Uart_conf *uap) {
   return 0;
 }
 
-// Return uart number from data sheet name dsname (eg, c0 or d1)
+// Map a datasheet name (eg, C0 or D1) to this part's consecutive urboot UARTNUM
 static int xmega_uartn(const char *dsname, int nu, const Uart_conf *uap) {
   for(int i = 0; i < nu; i++)
     if(!uap[i].alt && uap[i].dsname && str_caseeq(uap[i].dsname, dsname))
@@ -54,7 +54,7 @@ static int xmega_uartn(const char *dsname, int nu, const Uart_conf *uap) {
   return -1;
 }
 
-// Return data sheet name given uart number
+// UARTNUM counts only installed USARTs. Alternate pins share the same number
 static const char *xmega_uartdsname(int uartn, int nu, const Uart_conf *uap) {
   for(int i = 0; i < nu; i++)
     if(uap[i].uart == uartn && !uap[i].alt)
@@ -74,20 +74,25 @@ static void autogen_help(const Avrintel *up) {
     "               2s  WDT timeout: 250ms, 500ms, 1s (default) or 2s\n":
     "               2s  WDT timeout: 250ms, 500ms, 1s (default), 2s, 4s or 8s\n"
   );
-  if(up && up->numuarts > 0)
-    msg_error("%s",
-    "         autobaud  Bootloader adapts to host baud rate within MCU capability\n"
-    "          uart<n>  Hardware UART number, eg, uart0 (default), uart1, ...\n"
-    );
-  if(up && up->numuarts > 0 && up->avrarch == F_XMEGA)
-    msg_error("%s",
-    "   usart[c-f][01]  XMEGA port and instance, eg, usartd0 or usartd0_alt\n"
-    "                   UART numbers run from C0 = 0 through F1 = 7, skipping absent ports\n"
-    );
+  if(up && up->numuarts > 0) {
+    msg_error("         autobaud  Bootloader adapts to host baud rate within MCU capability\n");
+    if(up->avrarch == F_XMEGA) {
+      msg_error("          uart<n>  USARTs numbered consecutively from 0 as in urboot UARTNUM\n"
+                "   usart[c-f][01]  Equivalent names for %s (default uart0)\n", up->name);
+      for(int i = 0; i < up->numuarts; i++) {
+        const Uart_conf *uart = getuartsigs(up, i, 0);
+        if(uart && uart->dsname)
+          msg_error("%suart%d=usart%c%c%s%s", i%4? " ": "                   ", i,
+            tolower(uart->dsname[0]), uart->dsname[1], getuartsigs(up, i, 1)? "*": "",
+            i%4 == 3 || i+1 == up->numuarts? "\n": "");
+      }
+    } else
+      msg_error("          uart<n>  Hardware UART number, eg, uart0 (default), uart1, ...\n");
+  }
   if(up && up->uarts && has_alt_spec(up->nuartconfs, up->uarts))
-    msg_error("%s",
-    "           alt<n>  Alternative UART I/O lines (just alt means n=1)\n"
-    );
+    msg_error("%s", up->avrarch == F_XMEGA?
+      "              alt  Alternate pins for * entries, eg, uart0_alt or usartc0_alt\n":
+      "           alt<n>  Alternative UART I/O lines (just alt means n=1)\n");
   msg_error("%s",
     "         9.6kbaud  Or other reasonable baud rates; also accepting baud unit\n"
     "            16MHz  Or other F_cpu; also accepting kHz and Hz units\n"
@@ -95,7 +100,6 @@ static void autogen_help(const Avrintel *up) {
   if(up && up->avrarch == F_XMEGA)
     msg_error("%s",
     "                   XMEGA internal clock only, 1, 2 (default), 4, 8, 16 or 32 MHz\n"
-    "                   Pin letters A-H, J-N and P-R where present on the device\n"
     );
   if(up && up->avrarch == F_AVR8)
     msg_error("%s",
@@ -984,9 +988,7 @@ static int set_xmega_usart_params(Urbootparams *ppp, int rethelp, int silent) {
     period++;
   ppp->quick_wdt = 3 | (period << 2);
 
-  // Only the template key uses a representative USART. Preserve the real route for patching
-  snprintf(ppp->iotype, sizeof ppp->iotype, "%s_usart%c0%s", ppp->autobaud? "autobaud": "fixed",
-    ppp->uart < 2? 'c': 'd', ppp->alt? "_alt": "");
+  snprintf(ppp->iotype, sizeof ppp->iotype, "%s_%s", ppp->autobaud? "autobaud": "fixed", ccuartname(ppp));
   return 0;
 }
 
@@ -1042,7 +1044,7 @@ static int urbootautogen_check(const AVRPART *part, Urbootparams *ppp, const cha
   if(up->numuarts <= 0)         // Default to SWIO in absence of UARTS
     ppp->swio = 1;
 
-  // Check and/or set rx/tx pins from uart<n>
+  // Resolve uart<n> and the optional alternate pin pair using the selected part's table
   if(!ppp->swio || ppp->setuart) {
     const Uart_conf *usigs = getuartsigs(up, ppp->uart, ppp->alt);
     if(!usigs && (is_pdi(part) || (up->nuartconfs > 0 && up->uarts)))
@@ -1795,7 +1797,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       continue;
     }
 
-    // Use the actual USART number here, even when a different instance supplies the stub
+    // Named and numbered selectors both use urboot's per-part UARTNUM
     if(str_casestarts(tok, "uart") || str_casestarts(tok, "usart")) {
       const char *suffix = tok + (str_casestarts(tok, "usart")? 5: 4);
       int uart;

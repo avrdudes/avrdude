@@ -11,8 +11,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.65
- * 25.12.2026
+ * v 1.66
+ * 27.12.2026
  *
  */
 
@@ -61,8 +61,8 @@ typedef struct {
 } Port_bits;
 
 typedef struct {
-  uint8_t uart;                 // UART interface number
-  uint8_t alt;                  // Alternative pin configuaration
+  uint8_t uart;                 // Consecutive UART number 0, 1, ... irrespective of data sheet
+  uint8_t alt;                  // Alternative pin configuration
   uint8_t rxd, txd, xck;        // Port pins of signals
   uint8_t xdir, usck;
   uint8_t rts, cts;

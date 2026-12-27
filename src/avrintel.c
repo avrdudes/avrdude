@@ -8,8 +8,8 @@
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.65
- * 25.12.2026
+ * v 1.66
+ * 27.12.2026
  *
  */
 
@@ -60892,7 +60892,7 @@ const Uart_conf uarts_atxmega256a3b[6] = {
   { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
   { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
   { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
+  { 5, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
 };
 
 // ATxmega64A3U ATxmega128A3U ATxmega192A3U ATxmega256A3U
@@ -60919,8 +60919,8 @@ const Uart_conf uarts_atxmega256a3bu[9] = {
   { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
   { 3, 0, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D1" },
   { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
-  { 6, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
-  { 6, 1, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA, "F0_alt" },
+  { 5, 0, PF2, PF3, PF1, PNA, PNA, PNA, PNA, PNA, PNA, "F0" },
+  { 5, 1, PF6, PF7, PNA, PNA, PNA, PNA, PNA, PNA, PNA, "F0_alt" },
 };
 
 // ATxmega16A4 ATxmega32A4 ATxmega64A4 ATxmega128A4
@@ -60947,8 +60947,8 @@ const Uart_conf uarts_atxmega16a4u[7] = {
 const Uart_conf uarts_atxmega64b1[4] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
-  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
+  { 1, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 1, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
 };
 
 // ATxmega64B3 ATxmega128B3
@@ -60964,10 +60964,10 @@ const Uart_conf uarts_atxmega64b3[2] = {
 const Uart_conf uarts_atxmega32c3[6] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
-  { 4, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
-  { 4, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
+  { 1, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 1, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 2, 0, PE2, PE3, PE1, PNA, PNA, PNA, PNA, PNA, PNA, "E0" },
+  { 2, 1, PE6, PE7, PE5, PNA, PNA, PNA, PNA, PNA, PNA, "E0_alt" },
 };
 
 // ATxmega16C4 ATxmega32C4
@@ -60983,8 +60983,8 @@ const Uart_conf uarts_atxmega16c4[5] = {
 const Uart_conf uarts_atxmega16d4[4] = {
   { 0, 0, PC2, PC3, PC1, PNA, PNA, PNA, PNA, PNA, PNA, "C0" },
   { 0, 1, PC6, PC7, PC5, PNA, PNA, PNA, PNA, PNA, PNA, "C0_alt" },
-  { 2, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
-  { 2, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
+  { 1, 0, PD2, PD3, PD1, PNA, PNA, PNA, PNA, PNA, PNA, "D0" },
+  { 1, 1, PD6, PD7, PD5, PNA, PNA, PNA, PNA, PNA, PNA, "D0_alt" },
 };
 
 // ATtiny202 ATtiny402 ATtiny212 ATtiny412

@@ -55,26 +55,28 @@ static const char *iotypes[12] = { // Representative I/O types
   "swio10", "swio11", "swio12", "swio13",
 };
 
-static const char *iotypesets[22+12] = { // Partition of I/O types for all parts except E5
-  "autobaud_usartc0", NULL,
+// On non-E5 parts USARTC0 and USARTC1 can reuse YH = 8 to enable EEPROM mapping
+static const char *iotypesets[] = {
+  "autobaud_usartc0", "autobaud_usartc1", NULL,
   "autobaud_usartc0_alt", NULL,
-  "autobaud_usartd0",  "autobaud_usarte0",  "autobaud_usartf0", NULL,
-  "autobaud_usartd0_alt",  "autobaud_usarte0_alt",  "autobaud_usartf0_alt", NULL,
-  "fixed_usartc0", NULL,
+  "autobaud_usartd0", "autobaud_usartd1", "autobaud_usarte0", "autobaud_usarte1",
+  "autobaud_usartf0", "autobaud_usartf1", NULL,
+  "autobaud_usartd0_alt", "autobaud_usarte0_alt", "autobaud_usartf0_alt", NULL,
+  "fixed_usartc0", "fixed_usartc1", NULL,
   "fixed_usartc0_alt", NULL,
-  "fixed_usartd0",  "fixed_usarte0",  "fixed_usartf0", NULL,
-  "fixed_usartd0_alt",  "fixed_usarte0_alt",  "fixed_usartf0_alt", NULL,
+  "fixed_usartd0", "fixed_usartd1", "fixed_usarte0", "fixed_usarte1", "fixed_usartf0", "fixed_usartf1", NULL,
+  "fixed_usartd0_alt", "fixed_usarte0_alt", "fixed_usartf0_alt", NULL,
   "swio10", NULL,
   "swio11", NULL,
   "swio12", "swio14", NULL,
   "swio13", "swio15", NULL,
 };
 
-static const char *iotypesetse5[22+8] = { // Partition of I/O types for E5 parts
-  "autobaud_usartc0", "autobaud_usartd0", "autobaud_usarte0", "autobaud_usartf0", NULL,
-  "autobaud_usartc0_alt", "autobaud_usartd0_alt", "autobaud_usarte0_alt", "autobaud_usartf0_alt", NULL,
-  "fixed_usartc0", "fixed_usartd0", "fixed_usarte0", "fixed_usartf0", NULL,
-  "fixed_usartc0_alt", "fixed_usartd0_alt", "fixed_usarte0_alt", "fixed_usartf0_alt", NULL,
+static const char *iotypesetse5[] = { // E5 only has USARTC0 and USARTD0 and always maps EEPROM
+  "autobaud_usartc0", "autobaud_usartd0", NULL,
+  "autobaud_usartc0_alt", "autobaud_usartd0_alt", NULL,
+  "fixed_usartc0", "fixed_usartd0", NULL,
+  "fixed_usartc0_alt", "fixed_usartd0_alt", NULL,
   "swio10", NULL,
   "swio11", NULL,
   "swio12", "swio14", NULL,
