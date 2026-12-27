@@ -220,8 +220,10 @@ static int pickit2_open(PROGRAMMER *pgm, const char *port) {
 
       if(dlen)
         strcpy(cbuf, pgm->desc);
-      for(size_t i = 0; i < sizeof wbuf/sizeof *wbuf && wbuf[i]; i++)
+      size_t i;
+      for(i = 0; i < sizeof wbuf/sizeof *wbuf && wbuf[i]; i++)
         cbuf[i] = wbuf[i] < 128? (char) wbuf[i]: '?';
+      cbuf[i] = '\0';
       pgm->desc = cache_string(cbuf);
       mmt_free(cbuf);
     }
@@ -244,8 +246,10 @@ static int pickit2_open(PROGRAMMER *pgm, const char *port) {
       strcpy(cbuf, pgm->desc);
 
     // Convert from wide chars and overlay over initial part of desc
-    for(size_t i = 0; i < sizeof wbuf/sizeof *wbuf && wbuf[i]; i++)
+    size_t i;
+    for(i = 0; i < sizeof wbuf/sizeof *wbuf && wbuf[i]; i++)
       cbuf[i] = (char) wbuf[i]; // TODO what about little/big endian???
+    cbuf[i] = '\0';
     pgm->desc = cache_string(cbuf);
     mmt_free(cbuf);
   }
