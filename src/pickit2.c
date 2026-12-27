@@ -305,7 +305,7 @@ static int pickit2_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
     unsigned char report[65] = { 0 };
     // memset(report, 0, sizeof(report));
     if((errorCode = pickit2_read_report(pgm, report)) >= 4) {
-      pmsg_notice2("%s firmware version %d.%d.%d\n", pgm->desc, report[1], report[2], report[3]);
+      pmsg_notice("FW version            : %d.%d.%d\n", report[1], report[2], report[3]);
 
       // Set the pins, apply reset. TODO: apply vtarget (if requested though -x option)
       unsigned char report[65] = {
