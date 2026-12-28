@@ -250,7 +250,6 @@ typedef struct {
 
   bool initialised;             // Is this structure initialised?
   bool bleepromrw;              // Bootloader has EEPROM r/w support
-  bool emulate_ce;              // Emulate chip erase when bootloader cannot and user wants it
   bool done_ce;                 // Flash erased apart from the bootloader and its entry jump
 
   int sync_silence;             // Temporarily set during start of synchronisation
@@ -525,14 +524,35 @@ int set_resetvector(int blstart, int flsize, uint8_t *reset, int vecsz, int isur
   return 4;
 }
 
-// Called after the input file has been read for writing or verifying flash
+static int urclock_prepare_pages(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *flm,
+  int size, int firstbeg);
+
+// Called after loading a file for a flash write, before programming or verification
 static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *flm,
   const char *fname, int size) { // Size is max memory address + 1
 
   pmsg_debug("%s(%s, %s, %s, %s, %d)\n", __func__, pgmid, p->desc, flm->desc, fname, size);
 
-  int nmdata, maxsize, firstbeg, firstlen;
+  int nmdata, maxsize = ur.pfend + 1, firstbeg, firstlen;
   const int vecsz = ur.uP.flashsize <= 8192? 2: 4; // Small parts use rjmp, large a 4-byte jmp
+
+  // Keep file offsets relative to the selected memory until the file has
+  // been read. From here on, use flash addresses for all entry and erase logic.
+  bool subflash = !mem_is_flash(flm);
+  if(subflash) {
+    const AVRMEM *src = flm;
+    flm = avr_locate_flash(p);
+    if(!flm || src->offset < flm->offset || size < 0 || size > src->size ||
+      size > flm->size || src->offset - flm->offset > (unsigned) (flm->size - size))
+      Return("invalid %s region in flash", src->desc);
+
+    int off = src->offset - flm->offset;
+    memset(flm->buf, 0xff, flm->size);
+    memset(flm->tags, 0, flm->size);
+    memcpy(flm->buf + off, src->buf, size);
+    memcpy(flm->tags + off, src->tags, size);
+    size += off;
+  }
 
   set_date_filename(pgm, fname);
 
@@ -540,8 +560,6 @@ static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const
   ur.mcode = ur.nometadata || ur.nostore? 0xff:
     ur.nodate? 0: ur.nofilename? 1: strlen(ur.filename)+1;
   nmdata = ur.nometadata? 0: nmeta(ur.mcode, ur.uP.flashsize);
-
-  maxsize = ur.pfend+1;
 
   // Compute begin and length of first contiguous block in input
   for(firstbeg=0; firstbeg < size; firstbeg++)
@@ -580,7 +598,7 @@ static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const
     Return("input [0x%04x, 0x%04x] extends programmable area [0x%04x, 0x%04x]",
       firstbeg, size-1, ur.pfstart, ur.pfend);
 
-  if(!ur.nometadata) {
+  if(!subflash && !ur.nometadata) {
     if(size == maxsize)
       Return("input [0x%04x, 0x%04x] overlaps metadata byte at 0x%04x, consider -x nometadata",
         firstbeg, size-1, ur.pfend);
@@ -680,6 +698,10 @@ static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const
 
 nopatch:
 
+  // An explicit application, apptable or boot write must leave metadata alone
+  if(subflash)
+    return urclock_prepare_pages(pgm, p, flm, size, firstbeg);
+
   if(nmdata) {
     int32_t nfree = maxsize - size;
 
@@ -739,7 +761,7 @@ nopatch:
 nopatch_nometa:
 
   // Delete metadata on device (if any) that's between new input and metadata
-  if(!ur.urprotocol || (ur.urfeatures & UB_READ_FLASH)) { // Flash readable?
+  if(!subflash && (!ur.urprotocol || (ur.urfeatures & UB_READ_FLASH))) {
     uint8_t devmcode;           // Metadata marker on the device
     if(ur_readEF(pgm, p, &devmcode, ur.pfend, 1, 'F') == 0) {
       int devnmeta=nmeta(devmcode, ur.uP.flashsize);
@@ -752,23 +774,13 @@ nopatch_nometa:
     }
   }
 
-  // Emulate chip erase if bootloader unable to: mark all bytes for programming on first -U flash:w:...
-  if(ur.emulate_ce) {
-    for(int ai = 0; ai < maxsize; ai++)
-      flm->tags[ai] = TAG_ALLOCATED;
-    if(ur.hw.len)              // Include the hardware entry even for a short -x restore file
-      size = maxsize;
-    ur.emulate_ce = 0;
-  }
+  return urclock_prepare_pages(pgm, p, flm, size, firstbeg);
+}
 
-  // Keep the input used for verification in sync with the protected boot entry
-  for(int i = 0; i < ur.hw.len; i++)
-    if(flm->tags[ur.hw.addr+i] & TAG_ALLOCATED) {
-      memcpy(flm->buf + ur.hw.addr, ur.hw.jump, ur.hw.len);
-      memset(flm->tags + ur.hw.addr, TAG_ALLOCATED, ur.hw.len);
-      size = maxm(size, (int) ur.hw.addr + ur.hw.len);
-      break;
-    }
+static int urclock_prepare_pages(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *flm,
+  int size, int firstbeg) {
+
+  int maxsize = ur.pfend + 1, vecsz = ur.uP.flashsize <= 8192? 2: 4;
 
   // Ensure that vector bootloaders have correct r/jmp at address 0
   if(ur.boothigh && ur.blstart && ur.vbllevel == 1) {
@@ -782,7 +794,7 @@ nopatch_nometa:
       unsigned char jmptoboot[4];
       int resetsize = set_resetvector(ur.blstart, ur.uP.flashsize, jmptoboot, vecsz, ur.urprotocol);
 
-      if(!ur.urprotocol || (ur.urfeatures & UB_READ_FLASH)) { // Flash readable?
+      if(!cx->avr_ce_delayed && (!ur.urprotocol || (ur.urfeatures & UB_READ_FLASH))) {
         int resetdest;
 
         if(set != vecsz) {
@@ -803,7 +815,7 @@ nopatch_nometa:
             flm->tags[i] |= TAG_ALLOCATED;
           }
         }
-      } else {                  // Flash not readable: patch reset vector unconditionally
+      } else {                  // Erasing or unable to read flash, install the reset vector
         for(int i=0; i < resetsize; i++) {
           flm->buf[i] = jmptoboot[i];
           flm->tags[i] |= TAG_ALLOCATED;
@@ -822,6 +834,28 @@ nopatch_nometa:
           resetdest, ur.blstart);
     }
   }
+
+  // Merge a pending erase into the first flash write, including short
+  // restores. Never pick up stale buffer bytes or erase a later upload.
+  if(cx->avr_ce_delayed) {
+    for(int ai = ur.pfstart; ai < maxsize; ai++) {
+      if(!(flm->tags[ai] & TAG_ALLOCATED))
+        flm->buf[ai] = 0xff;
+      flm->tags[ai] = TAG_ALLOCATED;
+    }
+    size = maxsize;
+    cx->avr_ce_delayed = false;
+    ur.done_ce = true;
+  }
+
+  // Keep the input used for verification in sync with the protected boot entry
+  for(int i = 0; i < ur.hw.len; i++)
+    if(flm->tags[ur.hw.addr+i] & TAG_ALLOCATED) {
+      memcpy(flm->buf + ur.hw.addr, ur.hw.jump, ur.hw.len);
+      memset(flm->tags + ur.hw.addr, TAG_ALLOCATED, ur.hw.len);
+      size = maxm(size, (int) ur.hw.addr + ur.hw.len);
+      break;
+    }
 
   // Effective page size, can be 4*pagesize for 4-page erase parts
   int pgsize = p->n_page_erase > 0? p->n_page_erase*ur.uP.pagesize: ur.uP.pagesize;
@@ -1397,6 +1431,11 @@ static int ur_initstruct(const PROGRAMMER *pgm, const AVRPART *p) {
 
             if(ur.xvectornum != -1) {
               if(ur.vblvectornum != vectnum) {
+                if(urver >= 0100 && !ovsigck && (!vectnum || !ur.xvectornum))
+                  Return("-x vectornum=%d contradicts the %s bootloader footer, use -F to override",
+                    ur.xvectornum, vectnum? "vector": "hardware");
+                if(urver >= 0100)
+                  hwboot = !ur.xvectornum;
                 pmsg_warning("urboot vector number %d overwritten by -x vectornum=%d; the\n",
                   vectnum, ur.xvectornum);
                 imsg_warning("application might not start correctly\n");
@@ -2213,6 +2252,23 @@ static int urclock_restore_entry(const PROGRAMMER *pgm, const AVRPART *p, bool e
   return rc < 0? -1: 0;         // A failed restore must never signal a delayed erase (-3)
 }
 
+// A standalone -e or a terminal command cannot merge an erase into a
+// file upload. Run the same page preparation with an empty input image.
+int urclock_flush_erase(const PROGRAMMER *pgm, const AVRPART *p) {
+  if(pgm->initpgm != urclock_initpgm || !is_pdi(p) || !cx->avr_ce_delayed)
+    return 0;
+
+  AVRMEM *flm = avr_locate_flash(p);
+  if(!flm || ur.blend <= ur.blstart)
+    Return("cannot emulate chip erase without a known bootloader size");
+
+  memset(flm->tags, 0, flm->size);
+  int size = urclock_prepare_pages(pgm, p, flm, 0, 0);
+  if(size < 0 || avr_write_mem(pgm, p, flm, size, 0) < 0)
+    Return("cannot emulate chip erase");
+  return 0;
+}
+
 // Either emulate chip erase or send appropriate command to bootloader
 static int urclock_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
   unsigned char buf[16];
@@ -2228,7 +2284,6 @@ static int urclock_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
     ur.bloptiversion || (ur.blurversion && ur.blurversion < 076)) {
 
     // Bootloader does not implement chip erase: don't send command to bootloader
-    ur.emulate_ce = 1;
     emulated = 1;
 
   } else if(ur.urprotocol) {    // Urprotocol uses chip erase command directly
@@ -2264,7 +2319,7 @@ static int urclock_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
   }
 
   serial_recv_timeout = bak_timeout;
-  ur.done_ce = 1;
+  ur.done_ce = !emulated;
 
   // A standalone -e or an application-only write may never send this page again
   if(!emulated && (ur.hw.len || (ur.boothigh && ur.blstart && ur.vbllevel == 1)))
@@ -2457,24 +2512,6 @@ static int urclock_paged_load(const PROGRAMMER *pgm, const AVRPART *p, const AVR
         return -3;
       if(urclock_res_check(pgm, __func__, 0, &m->buf[addr], chunk) < 0)
         return -4;
-
-      if(addr + offset == 0 && mchr == 'F') { // Point reset vector to bootloader if needed and possible
-        int vecsz = ur.uP.flashsize <= 8192? 2: 4;
-        if(chunk == ur.uP.pagesize && ur.boothigh && ur.blstart && ur.vbllevel == 1) {
-          unsigned char jmptoboot[4];
-          int resetsize = set_resetvector(ur.blstart, ur.uP.flashsize, jmptoboot, vecsz, ur.urprotocol);
-          int resetdest;
-
-          if(reset2addr(m->buf, vecsz, ur.uP.flashsize, &resetdest) < 0 || resetdest != ur.blstart) {
-            memcpy(m->buf, jmptoboot, resetsize);
-            pmsg_info("en passant forcing reset vector to point to vector bootloader\n");
-            if(urclock_paged_rdwr(pgm, p, Cmnd_STK_PROG_PAGE, 0, chunk, mchr, (char *) m->buf) < 0)
-              return -5;
-            if(urclock_res_check(pgm, __func__, 0, NULL, 0) < 0)
-              return -6;
-          }
-        }
-      }
     }
   }
 

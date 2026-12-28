@@ -1783,6 +1783,17 @@ int segment_normalise(const AVRMEM *mem, Segment *segp) {
   return 0;
 }
 
+// Check earlier stream errors and failures writing the last buffered bytes
+int fileio_close_output(FILE *f, const char *fname) {
+  int failed = ferror(f);
+
+  if((f == stdout? fflush(f): fclose(f)) == EOF || failed) {
+    pmsg_ext_error("unable to write to %s: %s\n", fname, strerror(errno? errno: EIO));
+    return -1;
+  }
+  return 0;
+}
+
 static int fileio_segments_normalise(int oprwv, const char *filename, FILEFMT format,
   const AVRPART *p, const AVRMEM *mem, int n, Segment *seglist) {
 
@@ -1891,7 +1902,8 @@ static int fileio_segments_normalise(int oprwv, const char *filename, FILEFMT fo
       break;
 #else
       pmsg_error("cannot handle ELF file %s, ELF file support was not compiled in\n", fname);
-      return -1;
+      thisrc = -1;
+      break;
 #endif
 
     case FMT_IMM:
@@ -1908,10 +1920,13 @@ static int fileio_segments_normalise(int oprwv, const char *filename, FILEFMT fo
 
     default:
       pmsg_error("invalid %s file format: %d\n", fio.iodesc, format);
-      return -1;
+      thisrc = -1;
+      break;
     }
-    if(thisrc < 0)
-      return thisrc;
+    if(thisrc < 0) {
+      rc = thisrc;
+      break;
+    }
     if(thisrc > rc)
       rc = thisrc;
   }
@@ -1924,7 +1939,10 @@ static int fileio_segments_normalise(int oprwv, const char *filename, FILEFMT fo
       rc = hiaddr;
   }
 
-  if(format != FMT_IMM && !using_stdio)
+  if(fio.op == FIO_WRITE && f && rc >= 0) {
+    if(fileio_close_output(f, fname) < 0)
+      return -1;
+  } else if(f && !using_stdio)
     fclose(f);
 
   return rc;

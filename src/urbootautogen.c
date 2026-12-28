@@ -77,7 +77,8 @@ static void autogen_help(const Avrintel *up) {
   if(up && up->numuarts > 0) {
     msg_error("         autobaud  Bootloader adapts to host baud rate within MCU capability\n");
     if(up->avrarch == F_XMEGA) {
-      msg_error("          uart<n>  USARTs numbered consecutively from 0 as in urboot UARTNUM\n"
+      msg_error("                   At low baud rates use the default 1s timeout for autobaud\n"
+                "          uart<n>  USARTs numbered consecutively from 0 as in urboot UARTNUM\n"
                 "   usart[c-f][01]  Equivalent names for %s (default uart0)\n", up->name);
       for(int i = 0; i < up->numuarts; i++) {
         const Uart_conf *uart = getuartsigs(up, i, 0);
@@ -764,11 +765,11 @@ static int symaddrcmp(const void *p1, const void *p2) {
   return ((Tagsym *) p1)->addr - ((Tagsym *) p2)->addr;
 }
 
-static void urboot_write_tagsfile(const Urbootparams *ppp) {
+static int urboot_write_tagsfile(const Urbootparams *ppp) {
   if(!ppp || !ppp->tagsfname || !ppp->ut || !ppp->up) {
     pmsg_error("unexpectedly missing %s\n",
       !ppp? "ppp": !ppp->tagsfname? "tagsfname": !ppp->ut? "ut": "up");
-    return;
+    return -1;
   }
 
   Tagsym classic[] = {
@@ -833,7 +834,7 @@ static void urboot_write_tagsfile(const Urbootparams *ppp) {
 
   if(remain < 0) {
     pmsg_error("unexpected bootloader size %d and usage %d\n", bsize, usage);
-    return;
+    return -1;
   }
 
   nserial = 0;                  // Serial number has priority over filling unused area
@@ -859,7 +860,7 @@ static void urboot_write_tagsfile(const Urbootparams *ppp) {
   FILE *fp = str_eq(ppp->tagsfname, "-")? stdout: fopen(ppp->tagsfname, "w");
   if(!fp) {
     pmsg_ext_error("unable to open %s: %s\n", ppp->tagsfname, strerror(errno));
-    return;
+    return -1;
   }
 
   // Vector table usage by the bootloader
@@ -898,8 +899,7 @@ static void urboot_write_tagsfile(const Urbootparams *ppp) {
   fprintf(fp,   "0x%0*x P B %*d features_version Encodes %s\n", awd, top-1, nwd, 2,
     ppp->ut->urversion);
 
-  if(!str_eq(ppp->tagsfname, "-"))
-    fclose(fp);
+  return fileio_close_output(fp, ppp->tagsfname);
 }
 
 // Return temporary buffer with features that the user needs to add for this selection
@@ -979,7 +979,10 @@ static int set_xmega_usart_params(Urbootparams *ppp, int rethelp, int silent) {
       cycles16 = 128*q;
       ppp->brr = q - 1;
     }
-    ppp->gotbaud = 16ULL*f_cpu/cycles16;
+    if(!silent) {
+      double gotbaud = 16.0*f_cpu/cycles16;
+      pmsg_notice("baud rate error %.4f%% for internal oscillator\n", 100.0*(gotbaud - brate)/brate);
+    }
   }
 
   // Allow two 8N1 characters with the watchdog running at 1.5 kHz and one tick lost to phase
@@ -989,9 +992,6 @@ static int set_xmega_usart_params(Urbootparams *ppp, int rethelp, int silent) {
   ppp->quick_wdt = 3 | (period << 2);
 
   snprintf(ppp->iotype, sizeof ppp->iotype, "%s_%s", ppp->autobaud? "autobaud": "fixed", ccuartname(ppp));
-
-  if(ppp->gotbaud && ppp->baudrate)
-    pmsg_notice("baud rate error %.2f%% for internal oscillator\n", 100.0*(ppp->gotbaud - ppp->baudrate)/ppp->baudrate);
 
   return 0;
 }
@@ -2173,112 +2173,103 @@ int urboot_has_contents(const AVRPART *part, const char *filename) {
   return ret;
 }
 
-// Is the part configuration valid in principle?
-static int is_config_valid(int nc, const Configitem *cfg, const char *str) {
-  char *cs = mmt_strdup(str), *vs = NULL, *p;
-  int ret = 0;
+// Check the same fuse and lock memories that the terminal config command will use
+static int check_cfg(const Avrintel *up, const AVRPART *part, const char *cfg) {
+  const char *eq = strchr(cfg, '=');
+  const char *name = str_ccprintf("%.*s", (int) (eq-cfg), cfg);
+  const Configitem *c = avr_locate_config(up->cfgtable, up->nconfigs, name, str_eq);
 
-  if((p = strchr(cs, '=')))
-     *p = 0, vs = p+1;
-
-  for(int i = 0; i < nc; i++) {
-    if(str_eq(cfg[i].name, cs)) {
-      if(!vs || looks_like_number(vs))
-        ret = 1;
-      else
-        for(int j = 0; j < cfg[i].nvalues; j++)
-          if(str_eq(vs, cfg[i].vlist[j].label)) {
-            ret = 1;
-            break;
-          }
-      break;
-    }
+  if(!c) {
+    pmsg_error("(urboot) %s has no configuration item %s\n", part->desc, name);
+    return -1;
   }
+  if(!(str_starts(c->memstr, "lock")? avr_locate_lock(part): avr_locate_mem(part, c->memstr))) {
+    pmsg_error("(urboot) %s lacks memory %s required for %s\n", part->desc, c->memstr, cfg);
+    return -1;
+  }
+  if(looks_like_number(eq+1))
+    return 0;
+  for(int i = 0; i < c->nvalues; i++)
+    if(str_eq(c->vlist[i].label, eq+1))
+      return 0;
 
-  mmt_free(cs);
-  return ret;
+  pmsg_error("(urboot) %s has no setting %s\n", part->desc, cfg);
+  return -1;
 }
 
-static void handle_cfg(const PROGRAMMER *pgm, const AVRPART *part, const char *cfg) {
-  char line[200];
-  snprintf(line, sizeof line, "config %s%s", verbose > 0? "-c ": "", cfg);
+// Use one list for _configs, preflight and installation
+static int urboot_configuration(const PROGRAMMER *pgm, const AVRPART *part, const Urbootparams *pp, bool check) {
+  const Avrintel *up = pp->up;
+  int hwusage = pp->ut->features & URFEATURE_HW? pp->ut->usage: 0;
+  const char *cfg[7];
+  char bootsz[64];
+  int n = 0;
 
-  if(pgm)
-    terminal_line(pgm, part, line);
-  else
-    term_out("%s\n", line);
-}
-
-static void classic_configuration(const Avrintel *up, const PROGRAMMER *pgm, const AVRPART *part, int hwusage) {
-  /*
-   * Set configuration properties if they exist
-   *
-   * All classic bootloaders:
-   *   - config lb=no_lock
-   *   - config blb0=no_lock_in_app
-   *   - config rstdisbl=external_reset
-   *   - config selfprgen=spm_enabled
-   *
-   * Vector bootloaders:
-   *   - config blb1=no_lock_in_boot
-   *   - config bootrst=application
-   *   - config bootsz=3
-   *
-   * Hardware-supported bootloaders:
-   *   - config blb1=spm_disabled_in_boot
-   *   - config bootrst=boot_section
-   *   - config bootsz=bs_512w/256w/128w
-   */
-  handle_cfg(pgm, part, "lb=no_lock");
-  if(is_config_valid(up->nconfigs, up->cfgtable, "blb0"))
-    handle_cfg(pgm, part, "blb0=no_lock_in_app");
-  if(up->nboots > 0)
-    handle_cfg(pgm, part, hwusage? "blb1=spm_disabled_in_boot": "blb1=no_lock_in_boot");
-  if(is_config_valid(up->nconfigs, up->cfgtable, "rstdisbl"))
-    handle_cfg(pgm, part, "rstdisbl=external_reset");
-  if(is_config_valid(up->nconfigs, up->cfgtable, "selfprgen"))
-    handle_cfg(pgm, part, "selfprgen=spm_enabled");
-  if(up->nboots > 0) {
-    if(hwusage) {
-      handle_cfg(pgm, part, "bootrst=boot_section");
+  if(is_classic(part)) {
+    cfg[n++] = "lb=no_lock";
+    if(avr_locate_config(up->cfgtable, up->nconfigs, "blb0", str_eq))
+      cfg[n++] = "blb0=no_lock_in_app";
+    if(up->nboots > 0)
+      cfg[n++] = hwusage? "blb1=spm_disabled_in_boot": "blb1=no_lock_in_boot";
+    if(avr_locate_config(up->cfgtable, up->nconfigs, "rstdisbl", str_eq))
+      cfg[n++] = "rstdisbl=external_reset";
+    if(avr_locate_config(up->cfgtable, up->nconfigs, "selfprgen", str_eq))
+      cfg[n++] = "selfprgen=spm_enabled";
+    if(up->nboots > 0) {
+      cfg[n++] = hwusage? "bootrst=boot_section": "bootrst=application";
       if(up->nboots > 1) {
-        char bootsz[128];
         snprintf(bootsz, sizeof bootsz, "bootsz=bs_%dw", hwusage/2); // Words
-        handle_cfg(pgm, part, bootsz);
+        cfg[n++] = hwusage? bootsz: "bootsz=3";
       }
+    }
+  } else if(is_pdi(part)) {
+    // The loader must reconfigure the watchdog on startup and exit
+    if(check) {
+      int wdlock;
+      if(avr_get_config_value(pgm, part, "wdlock", &wdlock) < 0)
+        return -1;
+      if(!wdlock) {
+        pmsg_error("(urboot) watchdog locked on %s, requires wdlock=wd_unlocked\n", part->desc);
+        return -1;
+      }
+    }
+    cfg[n++] = "lb=nolock";
+    cfg[n++] = "blba=nolock_app";
+    cfg[n++] = "blbat=nolock_apptable";
+    cfg[n++] = "blbb=nolock_boot";
+    cfg[n++] = "rstdisbl=rst_enabled";
+    cfg[n++] = hwusage? "bootrst=boot_section": "bootrst=application";
+  } else
+    return -1;
+
+  for(int i = 0; i < n; i++) {
+    if(check) {
+      if(check_cfg(up, part, cfg[i]) < 0)
+        return -1;
     } else {
-      handle_cfg(pgm, part, "bootrst=application");
-      if(up->nboots > 1)
-        handle_cfg(pgm, part, "bootsz=3");
+      char line[200];
+      snprintf(line, sizeof line, "config %s%s", verbose > 0? "-c ": "", cfg[i]);
+      if(!pgm)
+        term_out("%s\n", line);
+      else if(terminal_line(pgm, part, line) < 0) {
+        pmsg_error("(urboot) cannot set %s on %s\n", cfg[i], part->desc);
+        return -1;
+      }
     }
   }
+  return 0;
 }
 
-static void xmega_configuration(const Avrintel *up, const PROGRAMMER *pgm, const AVRPART *part, int hwusage) {
-  handle_cfg(pgm, part, "lb=nolock");
-  handle_cfg(pgm, part, "blba=nolock_app");
-  handle_cfg(pgm, part, "blbat=nolock_apptable");
-  handle_cfg(pgm, part, "blbb=nolock_boot");
-  handle_cfg(pgm, part, "rstdisbl=rst_enabled");
-  handle_cfg(pgm, part, hwusage? "bootrst=boot_section": "bootrst=application");
-}
-
-// Show (pgm == NULL) or set (pgm != NULL) configurations for autogenerated urboot:... bootloaders
-int urbootfuses(const PROGRAMMER *pgm, const AVRPART *part, const char *filename) {
-  int ret = -1, rc;
+static int urboot_fuses(const PROGRAMMER *pgm, const AVRPART *part, const char *filename, bool check) {
+  int ret = -1;
   Urbootparams pp;
   char *urname = mmt_strdup(filename);
 
-  // Silently parse the urboot:... string
-  if((rc = urbootautogen_parse(part, urname, &pp, 1) < 0))
-    goto done;
+  if(urbootautogen_parse(part, urname, &pp, 1) == 0)
+    ret = check && (pp.show || pp.configs)? 0: urboot_configuration(pgm, part, &pp, check);
+  else
+    pmsg_error("(urboot) cannot determine configuration for %s\n", filename);
 
-  if(is_classic(part))
-    classic_configuration(pp.up, pgm, part, pp.ut->features & URFEATURE_HW? pp.ut->usage: 0);
-  else if(is_pdi(part))
-    xmega_configuration(pp.up, pgm, part, pp.ut->features & URFEATURE_HW? pp.ut->usage: 0);
-
-done:
   mmt_free(urname);
   mmt_free(pp.serialno);
   mmt_free(pp.fill);
@@ -2291,6 +2282,15 @@ done:
   }
 
   return ret;
+}
+
+int urboot_check_fuses(const PROGRAMMER *pgm, const AVRPART *part, const char *filename) {
+  return urboot_fuses(pgm, part, filename, true);
+}
+
+// Show (pgm == NULL) or set (pgm != NULL) configurations for autogenerated urboot:... bootloaders
+int urbootfuses(const PROGRAMMER *pgm, const AVRPART *part, const char *filename) {
+  return urboot_fuses(pgm, part, filename, false);
 }
 
 // Set memory to autogenerated urboot bootloader as if read from file
@@ -2429,15 +2429,18 @@ int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) 
       pp.savefname = urboot_filename(&pp, ".hex");
     pmsg_notice("writing autogenerated bootloader to %s\n", pp.savefname);
     AVRMEM *memwrite = avr_dup_mem(mem);
-    fileio_segments(FIO_WRITE, pp.savefname, pp.savefmt, part, memwrite, pp.n_ursegs, pp.ursegs);
+    int rc = fileio_segments(FIO_WRITE, pp.savefname, pp.savefmt, part, memwrite, pp.n_ursegs, pp.ursegs);
     avr_free_mem(memwrite);
+    if(rc < 0)
+      goto done;
   }
 
   if(pp.tags) {
     if(!pp.tagsfname)
       pp.tagsfname = urboot_filename(&pp, ".tag");
     pmsg_notice("writing symbols file to %s\n", pp.tagsfname);
-    urboot_write_tagsfile(&pp);
+    if(urboot_write_tagsfile(&pp) < 0)
+      goto done;
   }
 
   if(pp.show) {
@@ -2454,10 +2457,8 @@ int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) 
   }
 
   if(pp.configs) {
-    if(is_classic(part))
-      classic_configuration(pp.up, NULL, part, pp.ut->features & URFEATURE_HW? pp.ut->usage: 0);
-    else if(is_pdi(part))
-      xmega_configuration(pp.up, NULL, part, pp.ut->features & URFEATURE_HW? pp.ut->usage: 0);
+    if(urboot_configuration(NULL, part, &pp, false) < 0)
+      goto done;
     memset(mem->buf, 0xff, msize);
     memset(mem->tags, 0, msize);
   }

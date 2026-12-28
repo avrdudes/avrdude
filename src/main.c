@@ -654,7 +654,6 @@ int main(int argc, char *argv[]) {
   int ispdelay = 0;             // Specify the delay for ISP clock
   int init_ok = 0;              // Device initialization worked well
   int is_open = 0;              // Device open succeeded
-  int ce_delayed = 0;           // Chip erase delayed
   char *logfile = NULL;         // Use logfile rather than stderr for diagnostics
   int showversion = 0;          // Show version and exit
   enum updateflags uflags = UF_AUTO_ERASE | UF_VERIFY;  // Flags for do_op()
@@ -1657,10 +1656,19 @@ init_again:
       else
         pmsg_notice("-n specified, NOT erasing chip\n");
     } else {
+      // Check generated bootloader requirements before losing the existing application
+      for(LNODEID ln = lfirst(updates); ln; ln = lnext(ln)) {
+        UPDATE *upd = ldata(ln);
+        if(upd->op == DEVICE_WRITE && is_generated_fname_urboot(upd->filename) &&
+          urboot_check_fuses(mpgm, pt, upd->filename) < 0) {
+          exitrc = 1;
+          goto main_exit;
+        }
+      }
       exitrc = avr_chip_erase(mpgm, pt);
       if(exitrc == LIBAVRDUDE_SOFTFAIL) {
         pmsg_notice("delaying chip erase until first -U programming of flash\n");
-        ce_delayed = 1;
+        cx->avr_ce_delayed = true;
         exitrc = 0;
       } else if(exitrc) {
         pmsg_error("chip erase failed\n");
@@ -1681,6 +1689,13 @@ init_again:
     uflags |= UF_NOHEADING;
   for(LNODEID ln = lfirst(updates); ln; ln = lnext(ln)) {
     UPDATE *upd = ldata(ln);
+    // Honour an explicit erase before a terminal command can cache old
+    // flash or a read can return it. A write can merge the erase instead.
+    if(cx->avr_ce_delayed && (upd->cmdline || (upd->op != DEVICE_WRITE &&
+      upd->memstr && memlist_contains_flash(upd->memstr, pt))) && urclock_flush_erase(mpgm, pt) < 0) {
+      exitrc = 1;
+      break;
+    }
     if(upd->cmdline && wrmem) { // Invalidate cache if device was written to
       wrmem = 0;
       mpgm->reset_cache(mpgm, pt);
@@ -1691,15 +1706,16 @@ init_again:
     if((uflags & UF_NOWRITE) && upd->cmdline && !terminal++)
       pmsg_warning("the terminal ignores option -n, that is, it writes to the device\n");
 
-    const AVRMEM *m;
     int rc = do_op(mpgm, pt, upd, uflags);
     if(rc && rc != LIBAVRDUDE_SOFTFAIL) {
       exitrc = 1;
       break;
-    } else if(rc == 0 && upd->op == DEVICE_WRITE && (m = avr_locate_mem(pt, upd->memstr)) && mem_is_in_flash(m))
-      ce_delayed = 0;           // Redeemed chip erase promise
+    }
   }
   mpgm->flush_cache(mpgm, pt);
+
+  if(!exitrc && explicit_e && cx->avr_ce_delayed && urclock_flush_erase(mpgm, pt) < 0)
+    exitrc = 1;
 
   if(mpgm->end_programming && mpgm->end_programming(mpgm, pt) < 0)
     pmsg_error("could not end programming, aborting\n");
@@ -1728,5 +1744,5 @@ main_exit:
   msg_info("\n");
   pmsg_info("%s done.  Thank you.\n", progname);
 
-  return ce_delayed? 1: exitrc;
+  return cx->avr_ce_delayed? 1: exitrc;
 }

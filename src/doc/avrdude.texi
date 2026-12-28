@@ -1166,21 +1166,26 @@ contents at all. This behaviour can be overridden with the @option{-A} option.
 
 As an abbreviation, the form @option{-U} @var{file} is equivalent to
 @option{-U} @code{flash:w:}@var{file}@code{:a} unless @var{file} is an
-ordinary (not autgenerated) file for ATxmegas where the default
-destination is the @code{application} memory instead of @code{flash} and
-@option{-U} @var{file} is equivalent to @option{-U}
-@code{application:w:}@var{file}@code{:a}.
+ordinary file for an ATxmega, in which case it is equivalent to
+@option{-U} @code{application:w:}@var{file}@code{:a}.
 This will only work if @var{file} does not have a pair of colons in it
 that sandwich a single character as otherwise the first part might be
 interpreted as memory, and the single character as memory operation.
+
+On ATxmega, @code{urclock} relocates the reset vector for vector bootloaders
+with either @code{application} or @code{flash} writes. Use
+@option{-U} @code{flash:w:}@var{file}@code{:a} to include data above the
+application section or to add urclock metadata.
 
 A file name  used for writing to flash that starts with @code{urboot:}
 autogenerates a read-only urboot bootloader file. Try for example @option{-c
 dryrun -U urboot:help} for a list of features that determine the contents
 of the bootloader. @xref{Bootloader Files} for detailed documentation.
-Writing @code{urboot:...} files to flash using @option{-U} has the desired
-side-effect of also writing all necessary fuse configurations for the
-bootloader to work.
+Writing @code{urboot:...} to flash with @option{-U} also sets the required
+fuses and lock bits. With @option{-n}, AVRDUDE skips both operations.
+On ATxmega the watchdog must be unlocked (@code{wdlock=wd_unlocked}) so
+the bootloader can change its timeout. AVRDUDE reports a locked watchdog
+and stops the installation.
 
 A file name used for writing to the device that starts with @code{dry:}
 autogenerates a read-only multi-memory input file for testing purposes.
@@ -1790,6 +1795,9 @@ useful in backward-compatibility mode (or when the urboot bootloader does
 not offer flash read). Specifying a vector number in these circumstances
 implies a vector bootloader whilst the default assumption would be a
 hardware-supported bootloader.
+If the readable urboot 8.0 or later footer indicates the opposite boot
+mode, AVRDUDE rejects the override unless @option{-F} is supplied.
+Reading and verifying flash never repair a damaged boot entry.
 
 On an ATxmega with a hardware-supported urboot loader, reset enters the
 first page of the boot section.  The urclock programmer restores the jump
@@ -1812,6 +1820,9 @@ options, by filling the remainder of unused flash below the bootloader
 with 0xff. If this option is specified, the urclock programmer will assume
 that the bootloader cannot erase the chip itself. The option is useful
 for backwards-compatible bootloaders that do not implement chip erase.
+On ATxmega the first flash write, including a write to application,
+apptable or boot, incorporates the entire emulated erase. Later writes
+in the same invocation preserve earlier uploads.
 @cindex @code{flash}
 @item restore
 Write unchanged flash input files to the AVR and trim below the bootloader if
@@ -4867,7 +4878,10 @@ For details on urboot bootloaders and their features see @url{https://github.com
 Pin letters @code{<p>} refer to A-H, J-N and P-R where present on the device.
 @multitable {*8} {Only works with UART I/O where the RX port pin is bit-addressable lorem ipsum}
 @item *0 @tab Some parts do not provide @w{4 s} or @w{8 s} watchdog timeout
-@item *1 @tab @code{autobaud} only works with UART I/O where the RX port pin is bit-addressable
+@item *1 @tab @code{autobaud} only works with UART I/O where the RX port pin is bit-addressable.
+              On ATxmega at low baud rates, keep the default @w{1 s} watchdog timeout.
+              The bootloader measures the first sync byte and must wait for AVRDUDE to retry.
+              At 600 baud this wait alone can exceed @w{250 ms}.
 @item *2 @tab On ATxmega, @code{uart@var{n}} uses the same number as the urboot Makefile option
               @code{UARTNUM=@var{n}}: count the available USARTs consecutively from zero in the
               order C0, C1, D0, D1, E0, E1, F0, F1, omitting absent interfaces. For example,

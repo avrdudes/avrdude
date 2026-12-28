@@ -32,6 +32,7 @@
 
 #include "avrdude.h"
 #include "libavrdude.h"
+#include "urclock.h"
 
 // Is s a multi-memory string (comma-separated list, all, ALL, test, etc or list subtraction)?
 static int is_multimem(const char *s) {
@@ -483,9 +484,10 @@ int update_dryrun(const AVRPART *p, UPDATE *upd) {
   return ret;
 }
 
-static int update_avr_write(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
+static int update_avr_write(const PROGRAMMER *pgm, const AVRPART *p, AVRMEM **memory,
   const UPDATE *upd, enum updateflags flags, int size, int multiple) {
 
+  AVRMEM *mem = *memory;
   int rc = 0, pbar = (mem->size > 32 || verbose > 1) && update_progress;
   Filestats fs, fs_patched;
   const char *m_name = avr_mem_name(p, mem);
@@ -507,13 +509,17 @@ static int update_avr_write(const PROGRAMMER *pgm, const AVRPART *p, const AVRME
   }
   msg_notice("\n");
 
-  if(pgm->flash_readhook && mem_is_application(mem))
-    pmsg_notice("skipping flash_readhook() as the used memory is application not flash\n");
-  // Patch flash input, eg, for vector bootloaders
-  if(pgm->flash_readhook && mem_is_flash(mem)) {
+  // Urclock prepares XMEGA submemories in the full flash buffer. Verify that
+  // same image, including any pages added to emulate a pending chip erase.
+  bool subflash = pgm->initpgm == urclock_initpgm && is_pdi(p) && mem_is_in_flash(mem) && !mem_is_flash(mem);
+  if(pgm->flash_readhook && (mem_is_flash(mem) || subflash)) {
     if((size = pgm->flash_readhook(pgm, p, mem, upd->filename, size)) < 0) {
       pmsg_error("readhook for %s failed\n", str_inname(upd->filename));
       return -1;
+    }
+    if(subflash) {
+      *memory = mem = avr_locate_flash(p);
+      m_name = avr_mem_name(p, mem);
     }
     if(memstats_mem(p, mem, size, &fs_patched) < 0)
       return -1;
@@ -826,12 +832,13 @@ int do_op(const PROGRAMMER *pgm, const AVRPART *p, const UPDATE *upd, enum updat
           rwvsoftfail = 1;
           break;
         default:
-          if((ret = update_avr_write(pgm, p, m, upd, flags, size, 1)) < 0) {
+          if((ret = update_avr_write(pgm, p, &m, upd, flags, size, 1)) < 0) {
             pmsg_warning("unable to write %s (ret = %d), skipping...\n", avr_mem_name(p, m), ret);
             rwvproblem = 1;
             continue;
           }
-          // @@@ verify size could be too small if file was not a multi-file and had trailing 0xff
+          if(pgm->flash_readhook && mem_is_flash(m))
+            size = ret;
           if((flags & UF_VERIFY) && update_avr_verify(pgm, p, m, upd, size, rcap) < 0) {
             rwvproblem = 1;
             continue;
@@ -839,15 +846,21 @@ int do_op(const PROGRAMMER *pgm, const AVRPART *p, const UPDATE *upd, enum updat
         }
       }
     } else {
-      if((rc = update_avr_write(pgm, p, mem, upd, flags, allsize, 0)) < 0) {
+      // Also check before a page erase, or after earlier commands may have changed fuses
+      bool install_urboot = !(flags & UF_NOWRITE) && is_generated_fname_urboot(upd->filename);
+      if(install_urboot && urboot_check_fuses(pgm, p, upd->filename) < 0)
+        goto error;
+      if((rc = update_avr_write(pgm, p, &mem, upd, flags, allsize, 0)) < 0) {
         pmsg_error("unable to write %s (rc = %d)\n", mem_desc, rc);
         goto error;
       }
-      if((flags & UF_VERIFY) && update_avr_verify(pgm, p, mem, upd, fs.lastaddr + 1, rcap) < 0)
+      int vsize = pgm->flash_readhook && mem_is_flash(mem)? rc: fs.lastaddr + 1;
+      if((flags & UF_VERIFY) && update_avr_verify(pgm, p, mem, upd, vsize, rcap) < 0)
         goto error;
-      if(str_starts(upd->filename, "urboot:")) {
+      if(install_urboot) {
         pmsg_info("setting fuses for bootloader %s\n", upd->filename);
-        urbootfuses(pgm, p, upd->filename);
+        if(urbootfuses(pgm, p, upd->filename) < 0)
+          goto error;
       }
     }
     break;
