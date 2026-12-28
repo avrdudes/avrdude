@@ -5027,6 +5027,16 @@ L7ffe:  .byte   0xe6, 0x40           ; _@
 @end cartouche
 @end smallexample
 
+@page
+@noindent
+@strong{Limitations.} Revision B of the ATxmega64A3, ATxmega128A3,
+ATxmega192A3, ATxmega256A3, ATxmega256A3B, ATxmega32D3, ATxmega64D3,
+ATxmega128D3, ATxmega192D3 and ATxmega256D3 requires an NVM write workaround
+that urboot bootloaders do not implement.
+
+Alt USART routes for XMEGA parts may or may not exist in the actual
+silicon: for example, ATxmega16D4, ATxmega32D4, ATxmega64D3, ATxmega128D3,
+ATxmega192D3, ATxmega256D3 have revision-dependent REMAP registers.
 
 @page
 
