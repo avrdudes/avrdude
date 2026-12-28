@@ -1441,8 +1441,8 @@ static int urbootautogen_xmega_patch(const AVRPART *part, Urbootparams *ppp, int
     case UX_STS_CS_PULLUP_CLEAR:
       op[1] = 0x610 + 32*(cs >> 4) + (cs & 7);
       break;
-    case UX_STS_MISO_PULLUP:
-    case UX_STS_MISO_PULLUP_CLEAR:
+    case UX_STS_POCI_PULLUP:
+    case UX_STS_POCI_PULLUP_CLEAR:
       op[1] = 0x610 + 32*spi + 6;
       break;
     case UX_SBI_CS_INIT:
