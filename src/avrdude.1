@@ -180,6 +180,8 @@ Atmel's STK600 programmer is supported in ISP and high-voltage
 programming modes, and connects through the USB.
 The STK600 and AVRISP mkII are supported in TPI mode.
 For ATxmega devices, the STK600 is supported in PDI and JTAG mode.
+For classic parts with a JTAG interface, eg, ATmega2560,
+the STK600 is supported in JTAG mode.
 For megaAVR-0 and tinyAVR0/1/2 devices, the STK600 is supported in UPDI mode.
 TPI and high-voltage UPDI programming need the 12 V reset signal of the STK600.
 The socket card STK600-ATTINY10 and the routing cards STK600-RC014T-42,
@@ -1860,6 +1862,18 @@ requires a jumper wire, see the STK600 description above.
 .It Ar xtal=VALUE[MHz|M|kHz|k|Hz|H]
 Defines the XTAL frequency of the programmer if it differs from 7.3728 MHz of the
 original STK500. Used by avrdude for the correct calculation of fosc and sck.
+.It Ar jtagchain=UB,UA,BB,BA
+.Nm STK600 in JTAG mode, classic parts only
+.sp 0.5
+Setup the JTAG scan chain for
+.Ar UB
+units before,
+.Ar UA
+units after,
+.Ar BB
+bits before, and
+.Ar BA
+bits after the target AVR, respectively.
 .It Ar help
 Show help menu and exit.
 .El
