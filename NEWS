@@ -25,6 +25,8 @@ Changes since version 8.3:
     - Error reading files with − (minus) in path #2232
     - MinGW build complains about lack of flex #2238
     - AttributeError on PySide2: QStyleHints has no colorScheme #2241
+    - Test-avrdude: decimal-comma locales cause printf errors #2263
+    - Github action MSYS2 UCRT64 and CLANG64 binaries not working  #2261
 
   * Pull requests:
 
@@ -59,6 +61,13 @@ Changes since version 8.3:
     - Remove rstdisbl config from m165 and m169 #2253
     - Add STK600 UPDI and TPI support #2254
     - Update port/USART descriptions for XMEGAs #2255
+    - Use CLOCK_MONOTONIC for avr_ustimestamp() #2256
+    - Add STK600 "classic" AVR JTAG support #2257
+    - PICkit2: prefer hidapi over libusb #2258
+    - Avoid printf errors on decimal-comma locales #2266
+    - Tweak verbose output formatting #2268
+    - Support STK600 protocol over serial connections #2260
+    - Update preferred libraries for ncurses in CMakeLists #2269
 
   * Internals:
 
