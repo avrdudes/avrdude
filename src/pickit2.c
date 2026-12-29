@@ -192,15 +192,15 @@ static int pickit2_open(PROGRAMMER *pgm, const char *port) {
   pmsg_debug("%s(\"%s\")\n", __func__, port);
   if(!str_caseeq(port, "usb"))
     pmsg_warning("option -P %s ignored\n", port);
-    pmsg_notice2("USB driver            : %s\n",
+
 #if defined(PK2_USE_HIDAPI)
-    "libhidapi"
+  const char *usbdriver = "libhidapi";
 #elif defined(WIN32)
-    "Windows HID API"
+  const char *usbdriver = "Windows HID API";
 #else
-    "libusb"
+  const char *usbdriver = "libusb";
 #endif
-    );
+  pmsg_notice2("USB driver            : %s\n", usbdriver);
 
 #if defined(PK2_USE_HIDAPI)
   if(hid_init() < 0) {
