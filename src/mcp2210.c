@@ -41,7 +41,9 @@
  * lower capacitor (it is recommended to use capacitor between 0.22 and
  * 0.47 µF) between Pin 17 (Vusb) and ground.
  *
- * To set the AVR into ISP Programming Mode you will need to manually ground
+ * To set the AVR into ISP Programming Mode you can provide the
+ * argument -xreset=<gpio> as long as you have connected the selected GPIO
+ * to reset pin of the AVR otherwise you will need to manually ground
  * the AVR's RESET signal during powering up and keep RESET grounded until
  * programming is finished.
  *
@@ -261,12 +263,15 @@ static int mcp2210_cancel_transfer(const PROGRAMMER *pgm) {
 }
 
 static void mcp2210_disable(const PROGRAMMER *pgm) {
-  struct gpio gpios[8] = {0};
   int resetgpio = mine->resetgpio;
 
   // Set reset pin to HIGH (run mode)
-  gpios[resetgpio].direction = MCP2210_GPIO_INPUT;
-  set_gpio(pgm, gpios);
+  if(resetgpio != -1) {
+    struct gpio gpios[8] = {0};
+
+    gpios[resetgpio].direction = MCP2210_GPIO_INPUT;
+    set_gpio(pgm, gpios);
+  }
 
   return;
 }
@@ -553,7 +558,7 @@ static int mcp2210_parseextparms(const PROGRAMMER *pgm, const LISTID extparms) {
       }
 
       if(reset < 0 || reset > 7) {
-        pmsg_error("Reset pin can only be set on pin 0 through 7, 8 is digital input only");
+        pmsg_error("Reset can only be set on gpio 0 through 7, gpio 8 is digital input only");
         rv = -1;
         break;
       }
@@ -601,7 +606,6 @@ void mcp2210_initpgm(PROGRAMMER *pgm) {
 
   pgm->read_byte = avr_read_byte_default;
   pgm->write_byte = avr_write_byte_default;
-
 
   /*
    * Optional functions - these are checked to make sure they are
