@@ -1397,9 +1397,12 @@ int main(int argc, char *argv[]) {
   }
 
   if(verbose > 0 && quell_progress < 2) {
-    avr_display(stderr, mpgm, pt, "", verbose);
-    msg_notice2("\n");
+    avr_display(stderr, mpgm, pt, "", MSG_NOTICE);
     programmer_display(mpgm, "");
+    if(verbose >= MSG_NOTICE2) {
+      avr_mem_display(stderr, mpgm, pt, "");
+      avr_variants_display(stderr, pt, "");
+    }
   }
 
   lmsg_info("");
