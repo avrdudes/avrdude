@@ -4,13 +4,13 @@
  *
  * urbootlist.c
  *
- * List of template urboot bootloaders
+ * List of classic template urboot bootloaders
  *
  * Published under GNU General Public License, version 3 (GPL-3.0)
  * Meta-author Stefan Rueger <stefan.rueger@urclocks.com>
  *
- * v 1.32
- * 10.12.2026
+ * v 1.33
+ * 24.12.2026
  *
  */
 
@@ -277457,7 +277457,7 @@ static const uint64_t ur_usb1286_swio15_dual_ee_ce_u0_hw[] = {
 
 
 /*
- * This is a list of 92723 bootloader templates, each one described by a unique number
+ * This is a list of 92723 classic bootloader templates, each one described by a unique number
  *
  *   n = ((mcu*UL_IOTYPE_N + io)*UL_BLTYPE_N + blt)*UL_CONFIG_N + cfg,
  *
@@ -277477,7 +277477,8 @@ static const uint64_t ur_usb1286_swio15_dual_ee_ce_u0_hw[] = {
  *   - Size of the bootloader in bytes (number of code bytes incl 6 bytes for table at flash end)
  *   - Usage of the bootloader in bytes (smallest hardware boot section or multiple of page size)
  *   - Update flash level: extent to which flash is checked whether it needs writing/erasing
- *   - 39 word indices into the bootloader code where parameters can be set (0 if n/a)
+ *   - 21 word indices into the bootloader code for setting parameters (0 if n/a)
+ *   - 18 word offsets into the bootloader for generating tags (0 if n/a)
  *   - Size/2 - 3 words of bootloader code
  *   - 3 words of a version table to be put on top of flash
  *
@@ -370222,7 +370223,7 @@ static int huffsearch(const void *p1, const void *p2) {
   return h1 < h2? -1: h1 == h2? 0: 1;
 }
 
-// Returns malloc'd urboot template bootloader from Huffman encoded array
+// Returns malloc'd classic urboot template bootloader from Huffman encoded array
 static uint16_t *ul_urtemplate(const uint64_t *bl) {
   size_t end = 0, nn = 0;
   uint32_t hc = 0;
@@ -370414,7 +370415,7 @@ int urbootexists(const char *mcu, const char *io, const char *blt, int req_feats
   goto error; \
 } while (0)
 
-// Returns malloc'd list of *np urboot templates, NULL if nothing matches
+// Returns malloc'd list of *np matching classic urboot templates, NULL if nothing matches
 Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char *io, const char *blt,
   int req_feats, int req_ulevel, int showall, int *np, int silent) {
 
@@ -370425,19 +370426,19 @@ Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char
     if(str_eq(mcus[m], mcu))
       break;
   if(m >= UL_MCU_N)
-    Return("mcu id %s not available for urboot templates", mcu);
+    Return("mcu id %s not available for classic urboot templates", mcu);
 
   for(i=0; i < UL_IOTYPE_N; i++)
     if(str_eq(iotypes[i], io))
       break;
   if(i >= UL_IOTYPE_N)
-    Return("io type %s not available for urboot templates", io);
+    Return("io type %s not available for classic urboot templates", io);
 
   for(b=0; b < UL_BLTYPE_N; b++)
     if(str_eq(bltypes[b], blt))
       break;
   if(b >= UL_BLTYPE_N)
-    Return("bootloader type %s not available for urboot templates", blt);
+    Return("bootloader type %s not available for classic urboot templates", blt);
 
   if(req_feats < 0 || req_feats >= (int) (sizeof urfeat/sizeof*urfeat))
     Return("unexpected feature request");
@@ -370463,7 +370464,7 @@ Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char
             cfg = configs[c+1];
         }
         if(!res)
-          Return("no urboot template for (%s, %s, %s, %s)", mcu, io, blt, cfg);
+          Return("no classic urboot template for (%s, %s, %s, %s)", mcu, io, blt, cfg);
       }
       if(!res)
         continue;
@@ -370529,7 +370530,7 @@ Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char
   }
 
   if(!*np)
-    Return("no urboot template for (%s, %s, %s, 0x%02x, u%c)", mcu, io, blt, req_feats, req_ulevel >= 0? '0'+req_ulevel: '*');
+    Return("no classic urboot template for (%s, %s, %s, 0x%02x, u%c)", mcu, io, blt, req_feats, req_ulevel >= 0? '0'+req_ulevel: '*');
 
   if(*np == 1 || spec)
     return ret;
@@ -370543,11 +370544,11 @@ Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char
       ret[k]->match_req = 1, nmatches++;
 
   if(!nmatches)
-    Return("no urboot template matches (%s, %s, %s, 0x%02x, u%c)", mcu, io, blt, req_feats, req_ulevel >= 0? '0'+req_ulevel: '*');
+    Return("no classic urboot template matches (%s, %s, %s, 0x%02x, u%c)", mcu, io, blt, req_feats, req_ulevel >= 0? '0'+req_ulevel: '*');
 
   qsort(ret, *np, sizeof *ret, blcmp);
 
-  // Deduplicate list of bootloaders
+  // Deduplicate list of classic bootloaders
   Urboot_template **unq = mmt_malloc(sizeof *ret * nmatches);
   int u = 0;
   for(int k=0; k<nmatches; k++) {

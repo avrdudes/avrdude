@@ -12072,7 +12072,7 @@ part parent ".classic" # m165
     memory "efuse"
         size               = 1;
         initval            = 0xff;
-        bitmask            = 0x0f;
+        bitmask            = 0x0e;
         min_write_delay    = 4500;
         max_write_delay    = 4500;
         read               = "0101.0000--0000.1000--xxxx.xxxx--oooo.oooo";
@@ -12119,6 +12119,10 @@ part parent "m165" # m165p
         min_write_delay    = 3600;
         max_write_delay    = 3600;
     ;
+
+    memory "efuse"
+        bitmask            = 0x0f;
+    ;
 ;
 
 #------------------------------------------------------------
@@ -12146,6 +12150,10 @@ part parent "m165" # m165a
         min_write_delay    = 3600;
         max_write_delay    = 3600;
     ;
+
+    memory "efuse"
+        bitmask            = 0x0f;
+    ;
 ;
 
 #------------------------------------------------------------
@@ -12172,6 +12180,10 @@ part parent "m165" # m165pa
     memory "eeprom"
         min_write_delay    = 3600;
         max_write_delay    = 3600;
+    ;
+
+    memory "efuse"
+        bitmask            = 0x0f;
     ;
 ;
 
@@ -13412,7 +13424,7 @@ part parent ".classic" # m169
     memory "efuse"
         size               = 1;
         initval            = 0xff;
-        bitmask            = 0x0f;
+        bitmask            = 0x0e;
         min_write_delay    = 4500;
         max_write_delay    = 4500;
         read               = "0101.0000--0000.1000--xxxx.xxxx--oooo.oooo";
@@ -13472,6 +13484,10 @@ part parent "m169" # m169p
         readback           = 0x00 0x00;
         delay              = 10;
     ;
+
+    memory "efuse"
+        bitmask            = 0x0f;
+    ;
 ;
 
 #------------------------------------------------------------
@@ -13507,6 +13523,10 @@ part parent "m169" # m169a
     memory "flash"
         readback           = 0x00 0x00;
         delay              = 10;
+    ;
+
+    memory "efuse"
+        bitmask            = 0x0f;
     ;
 ;
 
@@ -13546,6 +13566,10 @@ part parent "m169" # m169pa
     memory "flash"
         readback           = 0x00 0x00;
         delay              = 10;
+    ;
+
+    memory "efuse"
+        bitmask            = 0x0f;
     ;
 ;
 
@@ -17206,7 +17230,7 @@ part parent ".xmega-ab" # x64a4
     mcuid                  = 251;
     archnum                = 104;
     instruction_set        = ISA_avrxmega4 | OP_DES;
-    n_interrupts           = 125;
+    n_interrupts           = 94;
     boot_section_size      = 4096;
     signature              = 0x1e 0x96 0x46;
 
@@ -17430,18 +17454,15 @@ part parent ".xmega-cd" # x128d4
 
     memory "application"
         size               = 0x20000;
-        page_size          = 512;
     ;
 
     memory "apptable"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x81e000;
     ;
 
     memory "boot"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x820000;
     ;
 
@@ -17712,6 +17733,7 @@ part parent ".xmega-ab" # x128a4
     mcuid                  = 263;
     archnum                = 107;
     instruction_set        = ISA_avrxmega7 | OP_DES;
+    n_interrupts           = 94;
     boot_section_size      = 8192;
     signature              = 0x1e 0x97 0x46;
 
@@ -17721,18 +17743,15 @@ part parent ".xmega-ab" # x128a4
 
     memory "application"
         size               = 0x20000;
-        page_size          = 512;
     ;
 
     memory "apptable"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x81e000;
     ;
 
     memory "boot"
         size               = 8192;
-        page_size          = 512;
         offset             = 0x820000;
     ;
 
@@ -18040,7 +18059,7 @@ part parent ".xmega-ab" # x192a1
     mcuid                  = 266;
     archnum                = 107;
     instruction_set        = ISA_avrxmega7 | OP_DES;
-    n_interrupts           = 127;
+    n_interrupts           = 125;
     boot_section_size      = 8192;
     signature              = 0x1e 0x97 0x4e;
 
@@ -18335,7 +18354,7 @@ part parent ".xmega-ab" # x256a1
     mcuid                  = 271;
     archnum                = 107;
     instruction_set        = ISA_avrxmega7 | OP_DES;
-    n_interrupts           = 127;
+    n_interrupts           = 125;
     boot_section_size      = 8192;
     signature              = 0x1e 0x98 0x46;
 

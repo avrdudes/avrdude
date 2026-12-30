@@ -223,6 +223,10 @@ libavrdude_la_SOURCES = \
 	updi_nvm_v6.h \
 	urbootlist.c \
 	urbootlist.h \
+	urbootmlists.c \
+	urbootmlists.h \
+	urbootxlist.c \
+	urbootxlist.h \
 	urbootautogen.c \
 	urclock.c \
 	urclock.h \

@@ -1308,7 +1308,12 @@ extern "C" {
   int mem_is_any(const AVRMEM *mem);
   unsigned fileio_mem_offset(const AVRPART *p, const AVRMEM *mem);
   FILE *fileio_fopenr(const char *fname);
+  int fileio_close_output(FILE *f, const char *fname);
   int is_generated_fname(const char *filename);
+  int is_generated_fname_dry(const char *fname);
+  int is_generated_fname_urboot(const char *fname);
+  int is_generated_dry(const AVRPART *p, const char *filename);
+  int is_generated_urboot(const AVRPART *p, const char *filename);
   int generated_file_has_contents(const AVRPART *part, const char *filename);
   int fileio_any2mem(const AVRPART *p, const AVRMEM *mem, const Segment *segp, const AVRMEM *any, int maxsize, const char *infile);
   int fileio_fmt_autodetect_fp(FILE *f);
@@ -1695,7 +1700,7 @@ extern const AVR_opcode avr_opcodes[164];
 
 typedef struct {
   int size, usage, update_level;
-  int features;                 // Above 5 bits of features the bootloader has
+  int features;                 // Above 6 bits of features the bootloader has
   uint16_t *tofree;             // This is the allocated space that needs freeing
   uint16_t *locs;               // Index list in code where parameters can be set
   uint16_t *code;               // size/2 - 3 words of 16-bit bootloader opcodes
@@ -1879,12 +1884,16 @@ extern "C" {
   void urbootPutVersion(char *buf, uint16_t *top6table);
 
   const Uart_conf *getuartsigs(const Avrintel *up, int uart, int alt);
+  int urclock_flush_erase(const PROGRAMMER *pgm, const AVRPART *p);
+  int urboot_check_fuses(const PROGRAMMER *pgm, const AVRPART *part, const char *filename);
   int urbootfuses(const PROGRAMMER *pgm, const AVRPART *part, const char *filename);
   int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename);
   int urbootexists(const char *mcu, const char *io, const char *blt, int req_feats);
   int urboot_has_contents(const AVRPART *part, const char *filename);
   Urboot_template **urboottemplate(const Avrintel *up, const char *mcu, const char *io, const char *blt,
     int req_feat, int req_ulevel, int showall, int *np, int silent);
+  Urboot_template **urbootxtemplate(const Avrintel *up, const char *mcu, const char *fcpu, const char *io,
+    const char *blt, int req_feats, int req_ulevel, int showall, int *np, int silent);
 
   int dryautogen(const AVRPART *part, const AVRMEM *mem, const char *filename);
   int dry_has_contents(const AVRPART *part, const char *filename);
@@ -1910,6 +1919,7 @@ typedef struct {
   char *avr_s, avr_space[32768 + AVR_SAFETY_MARGIN];
 
   // Static variables from avr.c
+  bool avr_ce_delayed;         // A pending chip erase can be combined with the first flash write
   int avr_disableffopt;         // Disables trailing 0xff flash optimisation
   uint64_t avr_epoch;           // Epoch for avr_ustimestamp()
   int avr_epoch_init;           // Whether above epoch is initialised

@@ -1162,21 +1162,30 @@ entire memory is unprogrammed, this will result in an output file that has no
 contents at all. This behaviour can be overridden with the @option{-A} option.
 
 @cindex @code{flash}
-As an abbreviation, the form @option{-U} @var{file}
-is equivalent to specifying
-@option{-U} @emph{flash:w:}@var{file}@emph{:a} or
-@option{-U} @emph{application:w:}@var{file}@emph{:a} for ATxmegas.
+@cindex @code{application}
+
+As an abbreviation, the form @option{-U} @var{file} is equivalent to
+@option{-U} @code{flash:w:}@var{file}@code{:a} unless @var{file} is an
+ordinary file for an ATxmega, in which case it is equivalent to
+@option{-U} @code{application:w:}@var{file}@code{:a}.
 This will only work if @var{file} does not have a pair of colons in it
 that sandwich a single character as otherwise the first part might be
 interpreted as memory, and the single character as memory operation.
 
-A file  name  used for writing to flash that starts with @code{urboot:}
+On ATxmega, @code{urclock} relocates the reset vector for vector bootloaders
+with either @code{application} or @code{flash} writes. Use
+@option{-U} @code{flash:w:}@var{file}@code{:a} to include data above the
+application section or to add urclock metadata.
+
+A file name  used for writing to flash that starts with @code{urboot:}
 autogenerates a read-only urboot bootloader file. Try for example @option{-c
 dryrun -U urboot:help} for a list of features that determine the contents
 of the bootloader. @xref{Bootloader Files} for detailed documentation.
-Writing @code{urboot:...} files to flash using @option{-U} has the desired
-side-effect of also writing all necessary fuse configurations for the
-bootloader to work.
+Writing @code{urboot:...} to flash with @option{-U} also sets the required
+fuses and lock bits. With @option{-n}, AVRDUDE skips both operations.
+On ATxmega the watchdog must be unlocked (@code{wdlock=wd_unlocked}) so
+the bootloader can change its timeout. AVRDUDE reports a locked watchdog
+and stops the installation.
 
 A file name used for writing to the device that starts with @code{dry:}
 autogenerates a read-only multi-memory input file for testing purposes.
@@ -1741,7 +1750,8 @@ Urclock ID can be between 1 and 8 bytes.
 Show the last-modified date of the input file for the flash application,
 then exit. If the input file was stdin, the date will be that of the
 programming. Date and filename are part of the metadata that the urclock
-programmer stores by default in high flash just under the bootloader; see also
+programmer stores by default at the top of programmable flash, above the
+application on UPDI parts and just below the bootloader elsewhere. See also
 @cindex @code{flash}
 @option{-x nometadata}.
 @item showfilename
@@ -1756,7 +1766,7 @@ Show the size of the programmed application, then exit.
 @item showstore
 Show the size of the unused flash between the application and metadata, then exit.
 @item showmeta
-Show the size of the metadata just below the bootloader, then exit.
+Show the size of the metadata at the top of programmable flash, then exit.
 @item showboot
 Show the size of the bootloader, then exit.
 @item showversion
@@ -1777,6 +1787,7 @@ i.e., typically top of flash, so the urclock programmer can look up the
 bootloader size itself. In backward-compatibility mode, when programming
 via other bootloaders, this option can be used to tell the programmer the
 size, and therefore the location, of the bootloader.
+For UPDI urboot this value must match the size determined from the fuse.
 @cindex @code{flash}
 @item vectornum=@var{n}
 Manual override for vector number. Urboot bootloaders put the vector
@@ -1786,30 +1797,48 @@ useful in backward-compatibility mode (or when the urboot bootloader does
 not offer flash read). Specifying a vector number in these circumstances
 implies a vector bootloader whilst the default assumption would be a
 hardware-supported bootloader.
+If the readable urboot 8.0 or later footer indicates the opposite boot
+mode, AVRDUDE rejects the override unless @option{-F} is supplied.
+Reading and verifying flash never repair a damaged boot entry.
+
+On an ATxmega with a hardware-supported urboot loader, reset enters the
+first page of the boot section.  The urclock programmer restores the jump
+from there to the loader immediately after a chip erase, even for
+@option{-e} alone or an application-only upload.  It reserves the first
+two bytes of boot sections up to 4@w{ }KiB (@code{rjmp}) or four bytes of
+larger sections (@code{jmp}).  The application keeps its own reset vector
+at address zero.
 @cindex @code{eeprom}
 @item eepromrw
 Manual override for asserting EEPROM read/write capability. Not normally
 needed for urboot bootloaders, but useful for in backward-compatibility
 mode if the bootloader offers EEPROM read/write.
+This option cannot enable writes on a read-only UPDI urboot EEPROM.
 @cindex @code{flash}
 @item emulate_ce
 If an urboot bootloader does not offer a chip erase command it will tell
 the urclock programmer so during handshake. In this case the urclock
 programmer emulates a chip erase, if warranted by user command line
-options, by filling the remainder of unused flash below the bootloader
+options, by filling the remainder of unused programmable flash
 with 0xff. If this option is specified, the urclock programmer will assume
 that the bootloader cannot erase the chip itself. The option is useful
 for backwards-compatible bootloaders that do not implement chip erase.
+On ATxmega the first flash write, including a write to application,
+apptable or boot, incorporates the entire emulated erase. Later writes
+in the same invocation preserve earlier uploads.
 @cindex @code{flash}
 @item restore
-Write unchanged flash input files to the AVR and trim below the bootloader if
-needed. This is most useful when one has a backup of the full flash and
+Write unchanged flash input files to the AVR, skipping the bootloader.
+On UPDI urboot, this preserves the entire BOOT prefix at address zero.
+This is most useful when one has a backup of the full flash and
 wants to play that back onto the device. No metadata are written in this
 case and no vector patching happens either if it is a vector bootloader.
 However, for vector bootloaders, even under the option @option{-x restore} an
 input file will not be written to the AVR for which the reset vector does not point
 to the vector bootloader. This is to avoid loading an input file onto the
 device that would render the vector bootloader becoming unreachable after reset.
+For a hardware-supported ATxmega urboot loader, even a restore preserves
+the jump at the start of the boot section.
 @cindex @code{flash}
 @item initstore
 On writing to flash fill the store space between the flash application and
@@ -2989,14 +3018,14 @@ auto-detect the file format.
 A file name that starts with @code{urboot:} autogenerates a read-only
 urboot bootloader file. Try for example the terminal command @code{write
 flash urboot:help} for a list of features that determine the contents of
-the bootloader. @xref{Autogenerated Files} for detailed documentation. It
+the bootloader. @xref{Bootloader Files} for detailed documentation. It
 is worth noting here that writing @code{urboot:...} files to flash in the
 terminal does @emph{not} write the necessary fuses for the bootloader to
 work (in contrast to @option{-U} operations).
 
 A file name that starts with @code{dry:} autogenerates a read-only
 multi-memory file, normally with non-trivial random contents.
-@xref{Autogenerated Files} for detailed documentation.
+@xref{Test Files} for detailed documentation.
 
 For integers, an optional case-insensitive suffix specifies the data size:
 
@@ -4795,13 +4824,18 @@ OK
 @end smallexample
 
 @noindent
-Like the urboot project AVRDUDE currently only provides bootloaders for classic parts.
+AVRDUDE provides urboot bootloaders for classic AVRs, ATxmega devices and
+modern AVRs with UPDI. Use @code{urboot:help} with the selected part to see
+its available features.
+
+@noindent
 The following table lists possible features.
 
 @multitable {@code{led[+-][a-h][0-7]}} {Bootloader adapts to host baud rate within MCU capability (*2)}
 @item                @code{2s} @tab WDT timeout: @code{250ms}, @code{500ms}, @code{1s} (default), @code{2s}, @code{4s} or @code{8s} (*0)
 @item          @code{autobaud} @tab Bootloader adapts to host baud rate within MCU capability (*1)
-@item           @code{uart<n>} @tab Hardware UART number, eg, @code{uart0} (default), @code{uart1}, ...
+@item           @code{uart<n>} @tab Hardware UART number, eg, @code{uart0} (default), @code{uart1}, ... (*2)
+@item    @code{usart[c-f][01]} @tab ATxmega USART by datasheet name, eg, @code{usartd0} (*2)
 @item            @code{alt<n>} @tab Alternative UART I/O lines (*2)
 @item          @code{9.6kbaud} @tab Or other reasonable baud rates; also accepting @code{baud} unit
 @item             @code{16MHz} @tab Or other CPU frequencies; also accepting @code{kHz} and @code{Hz} units
@@ -4811,13 +4845,14 @@ The following table lists possible features.
                                @*@w{@ @ - @code{[a-h]}}: internal oscillator that is 10% (@code{a}) to 1.25% (@code{h}) slow
                                @*@w{@ @ - @code{[j-q]}}: internal oscillator that is 1.25% (@code{j}) to 10% (@code{q}) fast
 @item              @code{swio} @tab Software I/O, must specify @code{rx} and @code{tx} pins
-@item      @code{rx[a-h][0-7]} @tab MCU receive pin for @code{swio}, eg, @code{rxb0}
-@item      @code{tx[a-h][0-7]} @tab MCU transfer pin for @code{swio}, eg, @code{txb1}
+@item        @code{rx<p>[0-7]} @tab MCU receive pin for @code{swio}, eg, @code{rxb0}
+@item        @code{tx<p>[0-7]} @tab MCU transfer pin for @code{swio}, eg, @code{txb1}
 @item            @code{lednop} @tab If no LED is specified generate template bootloader
 @item      @code{no-led/noled} @tab Drop blinking code unless a LED is specified
-@item @code{led[+-][a-h][0-7]} @tab Generate code for activity LED with polarity +/-, eg, @code{led+b5}
+@item   @code{led[+-]<p>[0-7]} @tab Generate code for activity LED with polarity +/-, eg, @code{led+b5}
 @item              @code{dual} @tab Dual boot; must specify CS pin for external SPI flash (*4)
-@item      @code{cs[a-h][0-7]} @tab Chip select pin for dual boot, eg, @code{csd5}
+@item        @code{cs<p>[0-7]} @tab Chip select pin for dual boot, eg, @code{csd5}
+@item          @code{spi[c-f]} @tab On ATxmegas the native SPI interface for dual boot (default @code{spic})
 @item                @code{hw} @tab Generate bootloader with hardware boot section (*5)
 @item              @code{v<n>} @tab Optional vector for vector bootloader, eg, @code{v25} or @code{vspmready}
 @item                @code{ee} @tab Generate bootloader with EEPROM r/w support
@@ -4845,27 +4880,53 @@ The following table lists possible features.
 @noindent
 @strong{Notes.} Features can also be specified like in elements of a canonical file name.
 For details on urboot bootloaders and their features see @url{https://github.com/stefanrueger/urboot}.
+Pin letters @code{<p>} refer to A-H, J-N and P-R where present on the device.
 @multitable {*8} {Only works with UART I/O where the RX port pin is bit-addressable lorem ipsum}
 @item *0 @tab Some parts do not provide @w{4 s} or @w{8 s} watchdog timeout
-@item *1 @tab @code{autobaud} only works with UART I/O where the RX port pin is bit-addressable
-@item *2 @tab From classic parts, only ATtiny441/841 have alternate UART signals
+@item *1 @tab @code{autobaud} only works with UART I/O where the RX port pin is bit-addressable.
+              On ATxmega at low baud rates, keep the default @w{1 s} watchdog timeout.
+              The bootloader measures the first sync byte and must wait for AVRDUDE to retry.
+              At 600 baud this wait alone can exceed @w{250 ms}.
+@item *2 @tab On ATxmega, @code{uart@var{n}} uses the same number as the urboot Makefile option
+              @code{UARTNUM=@var{n}}: count the available USARTs consecutively from zero in the
+              order C0, C1, D0, D1, E0, E1, F0, F1, omitting absent interfaces. For example,
+              @code{usartd0} is @code{uart1} on ATxmega32D3 and @code{uart2} on ATxmega32A4U. An
+              asterisk in ATxmega @code{urboot:help} marks interfaces that accept alternate pin
+              mappings with @code{alt}. Among classic parts, only ATtiny441/841 have alternate
+              UART signals.
 @item *3 @tab There is a subtle difference between external oscillators (@code{x}), which are
               reasonably accurate, and internal oscillators (@code{a}...@code{h}, @code{i},
               @code{j}...@code{q}), which tend to be inaccurate for classic parts. The former can
               afford higher baud rate errors up to 2.2% while for the latter AVRDUDE warns at the
               lower threshold of 0.7% baud rate error. Cassic UARTs have integer baud rate
-              divisors, which can lead to high baud rate quantisation errors. Used with the feature
-              @code{best} AVRDUDE can automagically replace UART I/O code with @code{swio} I/O code
-              when the former exhibits too high baud rate errors. For that, AVRDUDE better knows
-              the type of oscillator (@code{x} or @code{i}) that drives a board. For lowest baud
-              rate errors on an individual board that runs on internal oscillators it is best to
-              measure F_CPU and use the measured value with the @code{i} prefix. Alternatively, one
-              can use the nominal internal F_CPU (say @w{8 MHz}) and use prefix letters that make
-              the bootloader work: depending on the letter AVRDUDE subtracts from or adds to the
-              nominal F_CPU multiples of 1.25%.
+              divisors, which can lead to high baud rate quantisation errors. Used with the
+              feature @code{best} AVRDUDE can automagically replace UART I/O code with @code{swio}
+              I/O code when the former exhibits too high baud rate errors. For that, AVRDUDE
+              better knows the type of oscillator (@code{x} or @code{i}) that drives a board. For
+              lowest baud rate errors on an individual board that runs on internal oscillators it
+              is best to measure F_CPU and use the measured value with the @code{i} prefix.
+              Alternatively, one can use the nominal internal F_CPU (say @w{8 MHz}) and use prefix
+              letters that make the bootloader work: depending on the letter AVRDUDE subtracts
+              from or adds to the nominal F_CPU multiples of 1.25%. On ATxmegas the internal
+              oscillators 1@w{ }MHz, 2@w{ }MHz, 4@w{ }MHz, ... 32@w{ }MHz are reasonably accurate;
+              therefore only these internal oscillator frequencies are supported.
 @item *4 @tab Dual boot is not supported for parts that lack standard SPI communication
-@item *5 @tab Not all parts provide hardware bootloader support; @code{hw} renders @code{pr} meaningless
-@item *6 @tab Reset vector protection is only available if flash size is a power of 2 (not ATmega406)
+@item *5 @tab Not all classic parts provide hardware bootloader support; on classic parts,
+              whenever a @code{hw} bootloader uses the same space as the corresponding vector
+              bootloader it is normally better to use the @code{hw} bootloader as they do not need
+              to protect the reset vector (in fact, on classic parts @code{hw} renders @code{pr}
+              meaningless).
+@item *5 @tab On ATxmegas, generally vector bootloaders are preferable to @code{hw} bootloaders,
+              as sketches can be enlarged beyond the application section. ATxmega @code{hw}
+              bootloaders sit at the top of the boot section and have a single @code{r/jmp}
+              instruction at the start of the boot section to the start of the urboot code freeing
+              up the space in between. This freed space for Atxmega @code{hw} bootloaders can be
+              useful for tables but the @code{r/jmp} instruction blocks sketches from enlarging
+              beyond the application section.
+@item *6 @tab For classic parts reset vector protection is only available if flash size is a power
+              of 2 (not ATmega406); for ATxmegas, @code{pr} bootloaders protect the reset vector
+              in vector bootloaders, while @code{pr_hw} bootloaders protect the @code{r/jmp}
+              instruction at the beginning of the boot section to the start of the bootloader code.
 @item *7 @tab @code{u1}...@code{u3} is only advisory, ie, can result in any of @code{u1}...@code{u4}
 @item *8 @tab @code{u1}...@code{u4} is not available for parts with the 4-page-erase quirk
 @item *9 @tab The file is still written to disk in connection with @code{configs}, @code{show} or
@@ -4877,8 +4938,6 @@ For details on urboot bootloaders and their features see @url{https://github.com
 @end multitable
 
 
-
-@page
 @*@noindent
 @strong{Baud rate} quantification errors are displayed with @option{-v}. A 0.79% baud
 rate error is considered OK for external oscillators but too high for
@@ -4987,6 +5046,47 @@ L7ffe:  .byte   0xe6, 0x40           ; _@
 @end cartouche
 @end smallexample
 
+@page
+@noindent
+@strong{Modern UPDI devices.} The hardware BOOT section starts at zero.
+The @code{Use} column gives the application start address in bytes. For a
+512-byte reservation, link the application with
+@code{-Wl,--section-start=.text=0x200}. Dual boot may reserve more.
+The following command saves a loader and shows the required configuration
+without programming a device.
+
+@smallexample
+@cartouche
+avrdude -pm4809 -cdryrun -U urboot:autobaud_ee_ce_u4_show_configs_save=loader.hex
+@end cartouche
+@end smallexample
+
+Use a UPDI programmer to install the loader. A generated @option{-U}
+flash write sets the clock and partition fuses, leaving the reset pin and
+lock settings alone. Disable both watchdog fuse fields before installation.
+A separately saved HEX file contains no fuses. Subsequent application uploads
+use the serial @code{urclock} programmer. Mapped reads include EEPROM, fuses
+and other CPU-readable NVM. The @code{ee} option enables EEPROM writes.
+
+Hardware boot is implicit. Omit @code{pr} and vector selectors.
+@code{uart1_alt2} selects USART1 on alternative route 2. Only the internal
+oscillator is supported. The default is 5 MHz on tinyAVR, megaAVR, EA, EB
+and LA, or 4 MHz for automotive tinyAVR, DA, DB, DD, DU and SD. SD accepts
+only a 250 ms watchdog timeout. Use at least 48 CPU cycles per bit for
+continuous software serial writes. For @code{dual}, supply @code{cs} and
+put the linked application at external SPI0 flash offset zero, omitting BOOT
+and filling unused application bytes with 0xff.
+
+
+@noindent
+@strong{Limitations.} Revision B of the ATxmega64A3, ATxmega128A3,
+ATxmega192A3, ATxmega256A3, ATxmega256A3B, ATxmega32D3, ATxmega64D3,
+ATxmega128D3, ATxmega192D3 and ATxmega256D3 requires an NVM write workaround
+that urboot bootloaders do not implement.
+
+Alt USART routes for XMEGA parts may or may not exist in the actual
+silicon: for example, ATxmega16D4, ATxmega32D4, ATxmega64D3, ATxmega128D3,
+ATxmega192D3, ATxmega256D3 have revision-dependent REMAP registers.
 
 @page
 
