@@ -1951,7 +1951,8 @@ Urclock ID can be between 1 and 8 bytes.
 Show the last-modified date of the input file for the flash application,
 then exit. If the input file was stdin, the date will be that of the
 programming.  Date and filename are part of the metadata that the urclock
-programmer stores by default in high flash just under the bootloader; see also
+programmer stores by default at the top of programmable flash, above the
+application on UPDI parts and just below the bootloader elsewhere. See also
 -x nometadata.
 .It Ar showfilename
 Show the input filename (or title) of the last flash writing session, then exit.
@@ -1964,7 +1965,7 @@ Show the size of the programmed application, then exit.
 .It Ar showstore
 Show the size of the unused flash between the application and metadata, then exit.
 .It Ar showmeta
-Show the size of the metadata just below the bootloader, then exit.
+Show the size of the metadata at the top of programmable flash, then exit.
 .It Ar showboot
 Show the size of the bootloader, then exit.
 .It Ar showversion
@@ -1984,6 +1985,7 @@ i.e., typically top of flash, so the urclock programmer can look up the
 bootloader size itself. In backward-compatibility mode, when programming
 via other bootloaders, this option can be used to tell the programmer the
 size, and therefore the location, of the bootloader.
+For UPDI urboot this value must match the size determined from the fuse.
 .It Ar vectornum=<n>
 Manual override for vector number. Urboot bootloaders put the vector
 number used by a vector bootloader into a table at the top of flash, so
@@ -2007,11 +2009,12 @@ of boot sections up to 4 KiB (rjmp) or four bytes of larger sections
 Manual override for asserting EEPROM read/write capability. Not normally
 needed for urboot bootloaders, but useful for in backward-compatibility
 mode if the bootloader offers EEPROM read/write.
+This option cannot enable writes on a read-only UPDI urboot EEPROM.
 .It Ar emulate_ce
 If an urboot bootloader does not offer a chip erase command it will tell
 the urclock programmer so during handshake. In this case the urclock
 programmer emulates a chip erase, if warranted by user command line
-options, by filling the remainder of unused flash below the bootloader
+options, by filling the remainder of unused programmable flash
 with 0xff. If this option is specified, the urclock programmer will assume
 that the bootloader cannot erase the chip itself. The option is useful
 for backwards-compatible bootloaders that do not implement chip erase.
@@ -2019,8 +2022,9 @@ On ATxmega the first flash write, including a write to application,
 apptable or boot, incorporates the entire emulated erase. Later writes
 in the same invocation preserve earlier uploads.
 .It Ar restore
-Write unchanged flash input files and trim below the bootloader if
-needed. This is most useful when one has a backup of the full flash and
+Write unchanged flash input files, skipping the bootloader.
+On UPDI urboot, this preserves the entire BOOT prefix at address zero.
+This is most useful when one has a backup of the full flash and
 wants to play that back onto the device. No metadata are written in this
 case and no vector patching happens either if it is a vector bootloader.
 However, for vector bootloaders, even under the option -x restore an

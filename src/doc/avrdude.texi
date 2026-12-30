@@ -1750,7 +1750,8 @@ Urclock ID can be between 1 and 8 bytes.
 Show the last-modified date of the input file for the flash application,
 then exit. If the input file was stdin, the date will be that of the
 programming. Date and filename are part of the metadata that the urclock
-programmer stores by default in high flash just under the bootloader; see also
+programmer stores by default at the top of programmable flash, above the
+application on UPDI parts and just below the bootloader elsewhere. See also
 @cindex @code{flash}
 @option{-x nometadata}.
 @item showfilename
@@ -1765,7 +1766,7 @@ Show the size of the programmed application, then exit.
 @item showstore
 Show the size of the unused flash between the application and metadata, then exit.
 @item showmeta
-Show the size of the metadata just below the bootloader, then exit.
+Show the size of the metadata at the top of programmable flash, then exit.
 @item showboot
 Show the size of the bootloader, then exit.
 @item showversion
@@ -1786,6 +1787,7 @@ i.e., typically top of flash, so the urclock programmer can look up the
 bootloader size itself. In backward-compatibility mode, when programming
 via other bootloaders, this option can be used to tell the programmer the
 size, and therefore the location, of the bootloader.
+For UPDI urboot this value must match the size determined from the fuse.
 @cindex @code{flash}
 @item vectornum=@var{n}
 Manual override for vector number. Urboot bootloaders put the vector
@@ -1811,12 +1813,13 @@ at address zero.
 Manual override for asserting EEPROM read/write capability. Not normally
 needed for urboot bootloaders, but useful for in backward-compatibility
 mode if the bootloader offers EEPROM read/write.
+This option cannot enable writes on a read-only UPDI urboot EEPROM.
 @cindex @code{flash}
 @item emulate_ce
 If an urboot bootloader does not offer a chip erase command it will tell
 the urclock programmer so during handshake. In this case the urclock
 programmer emulates a chip erase, if warranted by user command line
-options, by filling the remainder of unused flash below the bootloader
+options, by filling the remainder of unused programmable flash
 with 0xff. If this option is specified, the urclock programmer will assume
 that the bootloader cannot erase the chip itself. The option is useful
 for backwards-compatible bootloaders that do not implement chip erase.
@@ -1825,8 +1828,9 @@ apptable or boot, incorporates the entire emulated erase. Later writes
 in the same invocation preserve earlier uploads.
 @cindex @code{flash}
 @item restore
-Write unchanged flash input files to the AVR and trim below the bootloader if
-needed. This is most useful when one has a backup of the full flash and
+Write unchanged flash input files to the AVR, skipping the bootloader.
+On UPDI urboot, this preserves the entire BOOT prefix at address zero.
+This is most useful when one has a backup of the full flash and
 wants to play that back onto the device. No metadata are written in this
 case and no vector patching happens either if it is a vector bootloader.
 However, for vector bootloaders, even under the option @option{-x restore} an
@@ -4820,8 +4824,9 @@ OK
 @end smallexample
 
 @noindent
-AVRDUDE provides urboot bootloaders for classic AVRs and ATxmega devices.
-Use @code{urboot:help} with the selected part to see its available features.
+AVRDUDE provides urboot bootloaders for classic AVRs, ATxmega devices and
+modern AVRs with UPDI. Use @code{urboot:help} with the selected part to see
+its available features.
 
 @noindent
 The following table lists possible features.
@@ -5042,6 +5047,37 @@ L7ffe:  .byte   0xe6, 0x40           ; _@
 @end smallexample
 
 @page
+@noindent
+@strong{Modern UPDI devices.} The hardware BOOT section starts at zero.
+The @code{Use} column gives the application start address in bytes. For a
+512-byte reservation, link the application with
+@code{-Wl,--section-start=.text=0x200}. Dual boot may reserve more.
+The following command saves a loader and shows the required configuration
+without programming a device.
+
+@smallexample
+@cartouche
+avrdude -pm4809 -cdryrun -U urboot:autobaud_ee_ce_u4_show_configs_save=loader.hex
+@end cartouche
+@end smallexample
+
+Use a UPDI programmer to install the loader. A generated @option{-U}
+flash write sets the clock and partition fuses, leaving the reset pin and
+lock settings alone. Disable both watchdog fuse fields before installation.
+A separately saved HEX file contains no fuses. Subsequent application uploads
+use the serial @code{urclock} programmer. Mapped reads include EEPROM, fuses
+and other CPU-readable NVM. The @code{ee} option enables EEPROM writes.
+
+Hardware boot is implicit. Omit @code{pr} and vector selectors.
+@code{uart1_alt2} selects USART1 on alternative route 2. Only the internal
+oscillator is supported. The default is 5 MHz on tinyAVR, megaAVR, EA, EB
+and LA, or 4 MHz for automotive tinyAVR, DA, DB, DD, DU and SD. SD accepts
+only a 250 ms watchdog timeout. Use at least 48 CPU cycles per bit for
+continuous software serial writes. For @code{dual}, supply @code{cs} and
+put the linked application at external SPI0 flash offset zero, omitting BOOT
+and filling unused application bytes with 0xff.
+
+
 @noindent
 @strong{Limitations.} Revision B of the ATxmega64A3, ATxmega128A3,
 ATxmega192A3, ATxmega256A3, ATxmega256A3B, ATxmega32D3, ATxmega64D3,
