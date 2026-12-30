@@ -25,6 +25,8 @@ extern "C" {
 
 extern const char urclock_desc[];
 void urclock_initpgm (PROGRAMMER *pgm);
+int urclock_data_mem(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *m);
+int urboot_modern_footer(const AVRMEM *flash, const uint8_t *footer, int size);
 
 #ifdef __cplusplus
 }

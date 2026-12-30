@@ -39,6 +39,7 @@
 
 #include "dryrun.h"
 #include "dryrun_private.h"
+#include "urclock.h"
 
 #define random() rand()         // For platform independence
 #define srandom(n) srand(n)
@@ -141,12 +142,34 @@ static int dryrun_init_ur(const PROGRAMMER *pgm, const AVRPART *p) {
         }
       }
     }
-  } else {                      // @@@ Fixme: todo when UPDI urboot bootloaders available
+  } else {
+    // Use the simulated device, not the input buffer of the next -U command.
+    // A plain HEX file carries no fuse settings. Only in that case look for
+    // a self-consistent footer at the possible BOOT boundaries.
+    const AVRMEM *boot = avr_locate_fuse8(dry.dp), *flash = avr_locate_flash(dry.dp);
+    int unit = p->boot_section_size;
+    if(!boot || !flash || unit < (int) sizeof top || unit >= flash->size)
+      return 0;
+    int blocks = boot->buf[0];
+    for(int n = blocks? blocks: 1; n <= (blocks? blocks: 255) && n*unit < flash->size; n++) {
+      int size = n*unit;
+      memcpy(top, flash->buf + size - sizeof top, sizeof top);
+      if(urboot_modern_footer(flash, top, size)) {
+        ur.blstart = 0;
+        ur.blend = size - 1;
+        ur.pfstart = dry.bootsize = size;
+        ur.pfend = flash->size - 1;
+        ur.vectornum = 0;
+        ur.urversion = top[5];
+        break;
+      }
+    }
   }
 
   if(ur.urversion) {
     char buf[20];
-    urbootPutVersion(buf, (uint16_t *) top);
+    uint16_t words[] = {buf2uint16(top), buf2uint16(top+2), buf2uint16(top+4)};
+    urbootPutVersion(buf, words);
     pmsg_info("detected urboot bootloader %s in [0x%04x, 0x%04x] with vector=%d\n",
       buf, ur.blstart, ur.blend, ur.vectornum);
   }

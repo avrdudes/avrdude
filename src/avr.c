@@ -1681,8 +1681,9 @@ int avr_mem_exclude(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *m) {
   return is_type(pgm, dryrun)? 0: // Never exclude dryrun memories
     // debugWIRE only allows eeprom/flash/signature
     (both_debugwire(pgm, p) && !(mem_is_in_flash(m) || mem_is_eeprom(m) || mem_is_signature(m))) ||
-    // urclock type only allows eeprom/flash/signature
-    (both_spm(pgm, p) && is_type(pgm, urclock) && !(mem_is_in_flash(m) || mem_is_eeprom(m) || mem_is_signature(m))) ||
+    // UPDI urboot also exposes NVM in the CPU data address space
+    (both_spm(pgm, p) && is_type(pgm, urclock) &&
+      !(mem_is_in_flash(m) || mem_is_signature(m) || urclock_data_mem(pgm, p, m))) ||
     // jtag2updi cannot deal with sib
     (mem_is_sib(m) && is_type(pgm, jtagmkII_updi)) ||
     // jtag3 JTAG i/fce cannot read beyond addr 6 on classic prodsig, so exclude this

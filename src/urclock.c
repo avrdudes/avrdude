@@ -83,8 +83,8 @@
  * valid length for EEPROM writes is 256 or the *flash* page size, whichever is higher. EEPROM
  * write page commands should never exceed the size of half of SRAM though. The other two (read)
  * paged-access commands are free to request any length between 1 and 256, and 1 and 65536,
- * respectively. However, the programmer must never ask for an address block that would access
- * bytes outside the range of EEPROM or flash on the device. Whilst  the number of parameter bytes
+ * respectively. UPDI urboot limits all transfers to one flash page. Never request an address
+ * block outside the selected memory on the device. Whilst the number of parameter bytes
  * differs between bootloaders, for a particular bootloader the address and length is given always
  * in the same way. This means that the EEPROM address on an MCU with a  large flash will be a
  * 24-bit address even though the EEPROM might only have 8192 bytes. Even though the write flash
@@ -137,6 +137,10 @@
  *
  *  - **UR_PROG_PAGE_EE** (optional) writes n=length bytes to the EEPROM at the given address
  *
+ *    On UPDI parts using urprotocol the two EE commands take CPU data addresses. The flash
+ *    read capability includes mapped data reads. The EEPROM capability enables mapped writes,
+ *    currently limited to EEPROM. STK500v1 bootloaders still take EEPROM-relative addresses.
+ *
  *  - **UR_PAGE_ERASE** (optional) erases to 0xff a page at the given address (length must be given
  *    but is ignored)
  *
@@ -161,9 +165,9 @@
  *
  *
  * **Implicit communication** of further bootloader properties happens through a small table
- * located at the top of flash. Normally, the programmer can read this table after establishing the
- * MCU id, and therefore the location of top flash of the part for which the bootloader was
- * compiled. The 6-byte table contains (top to bottom):
+ * at the end of BOOT. On UPDI the programmer reads the BOOT size from mapped fuse 8 after
+ * identifying the MCU. On classic and XMEGA devices the table ends at the top of flash.
+ * The 6-byte table contains (top to bottom):
  *   - Version number: one byte, minor version 0..7 in three lsb, major version 0..31 in the 5 msb
  *   - Capabilities byte detailing, eg, whether the bootloader supports EEPROM r/w, dual boot etc
  *   - Two-byte rjmp to a writepage(ram, flash) function or a ret opcode if not implemented
@@ -186,10 +190,9 @@
  * provide code to ignore these requests, even if they operate in the backwards compatibility mode.
  *
  *
- * **Limitations.** Urprotocol has only provisions for reading EEPROM and flash, for writing EEPROM
- * and for writing flash other than the bootloader area. In particular, urprotocol has no
- * provisions for reading other memories such as the signature (other than in backward
- * compatibility mode), calibration bytes, locks or fuses, and neither for writing lock bytes. The
+ * **Limitations.** Classic and XMEGA urprotocol bootloaders only read EEPROM and flash.
+ * UPDI urboot also reads other CPU-mapped NVM such as calibration bytes, locks and fuses.
+ * Writes are limited to EEPROM and flash outside the bootloader on all three families. The
  * protocol does not consider sub-page flash writes, which are shifted to the programmer. If the
  * bootloader's flash write does *not* look like NOR programming *and* if the bootloader does *not*
  * provide flash read, then sub-page modifications simply cannot be done. Installing a bootloader
@@ -332,6 +335,26 @@ typedef struct {
 #define ur (*(Urclock_data *)(pgm->cookie))
 
 #define Return(...) do { pmsg_error(__VA_ARGS__); msg_error("\n"); return -1; } while (0)
+
+
+// Only the combination of urprotocol and a UPDI MCU selects mapped data addressing
+static bool urclock_modern(const PROGRAMMER *pgm, const AVRPART *p) {
+  return pgm->cookie && ur.urprotocol && is_updi(p);
+}
+
+// CPU-readable NVM only. SIB is a UPDI command and I/O reads can have side effects.
+int urclock_data_mem(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *m) {
+  if(!urclock_modern(pgm, p))
+    return mem_is_eeprom(m);
+  return m->offset >= 0x1000 && m->offset < 0x1600 &&
+    m->size > 0 && (unsigned) m->size <= 0x1600 - m->offset &&
+    (mem_is_eeprom(m) || mem_is_in_fuses(m) || mem_is_lock(m) || mem_is_in_sigrow(m) || mem_is_user_type(m));
+}
+
+// Flash always uses offsets from flash byte zero, even when mapped at 0x800000 for UPDI
+static unsigned urclock_offset(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *m, unsigned addr) {
+  return mem_is_in_flash(m)? (unsigned) avr_flash_offset(p, m, addr): urclock_modern(pgm, p)? m->offset: 0;
+}
 
 
 // Return how many bytes metadata are needed given the mcode byte just below bootloader
@@ -576,6 +599,8 @@ static int urclock_flash_readhook(const PROGRAMMER *pgm, const AVRPART *p, const
   if(ur.restore) {
     if(size > maxsize)
       size = maxsize;
+    if(urclock_modern(pgm, p))
+      memset(flm->tags, 0, ur.pfstart); // Trim the BOOT prefix of a full flash backup
 
     goto nopatch_nometa;
   }
@@ -766,7 +791,7 @@ nopatch_nometa:
     if(ur_readEF(pgm, p, &devmcode, ur.pfend, 1, 'F') == 0) {
       int devnmeta=nmeta(devmcode, ur.uP.flashsize);
       for(int addr=ur.pfend+1-devnmeta; addr < ur.pfend+1; addr++) {
-        if(addr >= 0 && addr < flm->size && !(flm->tags[addr] & TAG_ALLOCATED)) {
+        if(addr >= ur.pfstart && addr < flm->size && !(flm->tags[addr] & TAG_ALLOCATED)) {
           flm->tags[addr] |= TAG_ALLOCATED;
           flm->buf[addr] = 0xff;
         }
@@ -1252,7 +1277,9 @@ static int urclock_read_sig_bytes(const PROGRAMMER *pgm, const AVRPART *p, const
   }
 
   if(ur.urprotocol) {           // Urprotocol's STK_INSYNC/STK_OK have already identified the part
-    // Got the signature already
+    // Subsequent explicit UPDI signature reads use the actual signature row
+    if(ur.initialised && urclock_data_mem(pgm, p, sigmem))
+      return ur_readEF(pgm, p, sigmem->buf, sigmem->offset, 3, 'E') < 0? -1: 3;
     memcpy(sigmem->buf, ur.uP.sigs, 3);
   } else {
     // Have to ask the bootloader directly
@@ -1292,7 +1319,53 @@ static int urclock_read_sig_bytes(const PROGRAMMER *pgm, const AVRPART *p, const
     }
   }
 
-  return ur_initstruct(pgm, p);
+  int rc = ur_initstruct(pgm, p);
+  // Even -F needs a validated BOOT boundary before writing
+  if(urclock_modern(pgm, p) && rc < 0 && rc != LIBAVRDUDE_EXIT_OK)
+    return LIBAVRDUDE_EXIT_FAIL;
+  return rc;
+}
+
+// The footer must describe this exact BOOT prefix, including a valid write-page entry
+int urboot_modern_footer(const AVRMEM *flash, const uint8_t *footer, int size) {
+  uint16_t op = buf2uint16(footer + 2);
+  int dest = size - 4 + dist_rjmp(op, flash->size);
+  return size >= 6 && size < flash->size && footer[0] <= 127 && footer[0]*flash->page_size == size &&
+    footer[1] == 0 && footer[5] >= 0102 && footer[5] <= 0147 &&
+    (isop(op, ret) || (isop(op, rjmp) && dest >= 0 && dest < size - 6));
+}
+
+// BOOT starts at flash byte zero. Fuse 8 counts BOOT blocks, not necessarily flash pages.
+static int urclock_modern_boot(const PROGRAMMER *pgm, const AVRPART *p, uint8_t *footer) {
+  const AVRMEM *code = avr_locate_fuse7(p), *boot = avr_locate_fuse8(p);
+  int unit = p->boot_section_size;
+  uint8_t fuses[2];
+
+  if(!(ur.urfeatures & UB_READ_FLASH))
+    Return("UPDI urboot requires flash and mapped data reads");
+  if(!code || !boot || !urclock_data_mem(pgm, p, code) || !urclock_data_mem(pgm, p, boot) ||
+    code->offset + 1 != boot->offset || unit < 6 || unit > ur.uP.flashsize)
+    Return("invalid boot fuse layout or boot section size for %s", p->desc);
+
+  if(ur_readEF(pgm, p, fuses, code->offset, sizeof fuses, 'E') < 0)
+    Return("cannot read UPDI boot fuses");
+  int size = fuses[1]*unit;
+  if(!size || size >= ur.uP.flashsize || size % ur.uP.pagesize || (fuses[0] && fuses[0] <= fuses[1]))
+    Return("no valid application at BOOT boundary for fuse7=0x%02x, fuse8=0x%02x", fuses[0], fuses[1]);
+  if(ur.xbootsize && ur.xbootsize != size)
+    Return("-x bootsize=%d contradicts the %d-byte BOOT section", ur.xbootsize, size);
+
+  if(ur_readEF(pgm, p, footer, size - 6, 6, 'F') < 0)
+    Return("cannot read UPDI urboot footer at 0x%04x", size - 6);
+  if(!urboot_modern_footer(avr_locate_flash(p), footer, size) ||
+    ishas_ce_cap(footer[4]) != !!(ur.urfeatures & UB_CHIP_ERASE))
+    Return("invalid UPDI urboot footer at 0x%04x for %d-byte BOOT section", size - 6, size);
+
+  ur.blend = size - 1;
+  ur.pfstart = size;
+  ur.blurversion = footer[5];
+  ur.bleepromrw = iseeprom_cap(footer[4]);
+  return 0;
 }
 
 static int ur_initstruct(const PROGRAMMER *pgm, const AVRPART *p) {
@@ -1345,7 +1418,7 @@ static int ur_initstruct(const PROGRAMMER *pgm, const AVRPART *p) {
   ur.boothigh = !is_updi(p);
 
   // Manual provision of above bootloader parameters
-  if(ur.xbootsize) {
+  if(ur.xbootsize && !urclock_modern(pgm, p)) {
     if(ur.boothigh && ur.xbootsize % ur.uP.pagesize)
       Return("-x bootsize=%d size not a multiple of flash page size %d",
         ur.xbootsize, ur.uP.pagesize);
@@ -1376,7 +1449,7 @@ static int ur_initstruct(const PROGRAMMER *pgm, const AVRPART *p) {
     Return("UPDI part %s does not support vector bootloaders", ur.uP.name);
   }
 
-  if(ur.urprotocol && !(ur.urfeatures & UB_READ_FLASH)) // Bootloader that cannot read flash?
+  if(ur.urprotocol && !(ur.urfeatures & UB_READ_FLASH) && ur.boothigh) // Cannot read flash?
     if(ur.blend <= ur.blstart)
       Return("please specify -x bootsize=<num> and, if needed, %s-x eepromrw",
         ur.boothigh? "-x vectornum=<num> or ": "");
@@ -1547,7 +1620,11 @@ static int ur_initstruct(const PROGRAMMER *pgm, const AVRPART *p) {
           ur.bloptiversion>>8, ur.bloptiversion & 255);
       Return("unknown bootloader ... please specify -x bootsize=<num>\n");
     }
-  } else if(!ur.boothigh) { // @@@ Fixme: guess bootloader size from low flash
+  } else if(urclock_modern(pgm, p)) {
+    if(urclock_modern_boot(pgm, p, spc) < 0)
+      return -1;
+    rjmpwp = buf2uint16(spc + 2);
+    v16 = buf2uint16(spc + 4);
   }
 
 vblvecfound:
@@ -1591,7 +1668,7 @@ vblvecfound:
 
         // Check plausibility of metadata header just below bootloader
         havemetadata = 0;
-        if(storestart > 0 && storestart == ur.pfend+1-nmdata-storesize) {
+        if(storestart > ur.pfstart && storesize >= 0 && storestart == ur.pfend+1-nmdata-storesize) {
           ur.storestart = storestart;
           ur.storesize = storesize;
           ur.mcode = mcode;
@@ -1653,7 +1730,10 @@ vblvecfound:
       first=0;
     }
     if(ur.showapp || ur.showall) {
-      term_out(&" %s%d"[first], single || *ur.filename? "": "application ", ur.storestart);
+      int appsize = ur.storestart;
+      if(urclock_modern(pgm, p) && appsize)
+        appsize -= ur.pfstart;
+      term_out(&" %s%d"[first], single || *ur.filename? "": "application ", appsize);
       first=0;
     }
     if(ur.showstore || ur.showall) {
@@ -1742,7 +1822,7 @@ static int urclock_load_baddr(const PROGRAMMER *pgm, const AVRPART *p, char memc
  * Send a paged cmd to device
  *  - rwop is Cmnd_STK_READ/PROG_PAGE
  *  - badd is the byte address, len the length of data
- *  - mchr is 'F' (flash) or 'E' (EEPROM)
+ *  - mchr is 'F' (flash) or 'E' (EEPROM, mapped data for UPDI urboot)
  *  - payload for bytes to write or NULL for read
  */
 static int urclock_paged_rdwr(const PROGRAMMER *pgm, const AVRPART *part, char rwop,
@@ -1839,7 +1919,7 @@ static int urclock_paged_rdwr(const PROGRAMMER *pgm, const AVRPART *part, char r
 
 
 /*
- * Read len bytes at byte address addr of EEPROM (mchr == 'E') or flash (mchr == 'F') from
+ * Read len bytes at byte address addr of EEPROM/mapped data ('E') or flash ('F') from
  * device fd into buffer buf, using extended addressing if needed (extd); returns 0 on success
  */
 static int ur_readEF(const PROGRAMMER *pgm, const AVRPART *p, uint8_t *buf, uint32_t badd, int len,
@@ -1848,12 +1928,12 @@ static int ur_readEF(const PROGRAMMER *pgm, const AVRPART *p, uint8_t *buf, uint
   int classic = !(p->prog_modes & (PM_UPDI | PM_PDI | PM_aWire));
 
   pmsg_debug("%s(%s, %s, %s, %p, 0x%06x, %d, %c)\n", __func__,
-    pgmid, p->desc, mchr=='F'? "flash": "eeprom", buf, badd, len, mchr);
+    pgmid, p->desc, mchr=='F'? "flash": urclock_modern(pgm, p)? "data": "eeprom", buf, badd, len, mchr);
 
   if(mchr == 'F' && ur.urprotocol && !(ur.urfeatures & UB_READ_FLASH))
     Return("bootloader does not have flash read capability");
 
-  if(mchr == 'E' && !ur.bleepromrw && !ur.xeepromrw)
+  if(mchr == 'E' && !urclock_modern(pgm, p) && !ur.bleepromrw && !ur.xeepromrw)
     Return("bootloader %s not have EEPROM access%s", ur.blurversion? "does": "might",
       ur.blurversion? " capability": "; try -x eepromrw if it has");
 
@@ -1871,6 +1951,8 @@ static int ur_readEF(const PROGRAMMER *pgm, const AVRPART *p, uint8_t *buf, uint
 
   // Read in chunks that the bootloader can send within 800 ms lest it triggers WDT
   int bd = pgm->baudrate <= 0? 115200: pgm->baudrate, rdchunk = maxm(4*bd/5/10 - 2, 2) & ~1;
+  if(urclock_modern(pgm, p))
+    rdchunk = minm(rdchunk, ur.uP.pagesize);
   while(len > 0) {
     int thislen = minm(len, rdchunk);
 
@@ -1971,8 +2053,15 @@ static int readUrclockID(const PROGRAMMER *pgm, const AVRPART *p, uint64_t *urcl
   }
 
   memset(spc, 0, sizeof spc);
-  if(mchr == 'E' && !ur.bleepromrw && !ur.xeepromrw)
-    return -2;
+  if(mchr == 'E') {
+    if(urclock_modern(pgm, p)) {
+      const AVRMEM *ee = avr_locate_eeprom(p);
+      if(!ee || !urclock_data_mem(pgm, p, ee) || addr + len > ee->size)
+        return -2;
+      addr += ee->offset;
+    } else if(!ur.bleepromrw && !ur.xeepromrw)
+      return -2;
+  }
 
   if(ur_readEF(pgm, p, spc, addr, len, mchr) < 0)
     return -1;
@@ -2031,7 +2120,7 @@ static int urclock_getsync(const PROGRAMMER *pgm) {
    *    rjmp  2
    *
    * The number of cycles in this loop must be the position of the least significant set bit of the
-   * first byte sent by AVRDUDE. For a 5-cycle loop (ATmega*) the fifth-lowest bit must be set and
+   * first byte sent by AVRDUDE. For a 5-cycle loop (Classic and UPDI) the fifth bit must be set and
    * the four least significant bit unset, eg, 0x30, which by coincidence is Cmnd_STK_GET_SYNC. For
    * ATxmega* parts, the sync byte could be 0x20. For LGT8F* parts this loop has three cycles, so
    * 0x1c would be appropriate. Care must be taken to not choose a sync byte that is an otherwise
@@ -2119,6 +2208,8 @@ static int urclock_getsync(const PROGRAMMER *pgm) {
     set_uP(pgm, part, mcuid, 1);
     if(!ur.uP.name)
       Return("cannot identify MCU");
+    if(part && is_updi(part) != (ur.uP.avrarch == F_AVR8X))
+      Return("connected %s and requested %s use different urprotocol memory models", ur.uP.name, part->desc);
     if(!partdesc)               // Provide partdesc info, so user does not have to set it
       partdesc = cache_string(ur.uP.name);
   } else {
@@ -2206,7 +2297,12 @@ static int urclock_program_page(const PROGRAMMER *pgm, const AVRPART *p, char mc
     memcpy(page, ur.hw.jump, ur.hw.len);
   if(urclock_paged_rdwr(pgm, p, Cmnd_STK_PROG_PAGE, addr, len, mchr, (char *) page) < 0)
     return -3;
-  if(urclock_res_check(pgm, __func__, 0, NULL, 0) < 0)
+  long saved = serial_recv_timeout;
+  if(mchr == 'F' && len == 512 && urclock_modern(pgm, p))
+    serial_recv_timeout += 4L*(len/2); // Allow an extra 4 ms for each individual word write
+  int rc = urclock_res_check(pgm, __func__, 0, NULL, 0);
+  serial_recv_timeout = saved;
+  if(rc < 0)
     return -4;
 
   // Ordinary file verification skips read-only locations and may end far below this page
@@ -2255,7 +2351,7 @@ static int urclock_restore_entry(const PROGRAMMER *pgm, const AVRPART *p, bool e
 // A standalone -e or a terminal command cannot merge an erase into a
 // file upload. Run the same page preparation with an empty input image.
 int urclock_flush_erase(const PROGRAMMER *pgm, const AVRPART *p) {
-  if(pgm->initpgm != urclock_initpgm || !is_pdi(p) || !cx->avr_ce_delayed)
+  if(pgm->initpgm != urclock_initpgm || !cx->avr_ce_delayed || !(is_pdi(p) || urclock_modern(pgm, p)))
     return 0;
 
   AVRMEM *flm = avr_locate_flash(p);
@@ -2274,8 +2370,13 @@ static int urclock_chip_erase(const PROGRAMMER *pgm, const AVRPART *p) {
   unsigned char buf[16];
   long bak_timeout = serial_recv_timeout;
 
+  if(urclock_modern(pgm, p) && !ur.initialised)
+    Return("cannot erase flash without a validated BOOT section");
+
   // Set timeout to 20 ms per page as chip erase may take a long time
   serial_recv_timeout = ur.uP.pagesize > 2? 500 + ur.uP.flashsize/ur.uP.pagesize * 20: 20000;
+  if(urclock_modern(pgm, p))
+    serial_recv_timeout = maxm(serial_recv_timeout, 20000L); // Also allow for scanning each page
 
   int emulated = 0;
 
@@ -2445,12 +2546,21 @@ static int urclock_paged_write(const PROGRAMMER *pgm, const AVRPART *p, const AV
     if(mchr == 'E' && !mem_is_eeprom(m))
       return -2;
 
-    if(mchr == 'E' && !ur.bleepromrw && !ur.xeepromrw)
+    if(urclock_modern(pgm, p)) {
+      if(!ur.initialised)
+        Return("cannot write without a validated BOOT section");
+      if(mchr == 'E' && (!ur.bleepromrw || !urclock_data_mem(pgm, p, m)))
+        Return("UPDI bootloader does not have EEPROM write capability");
+      if(addr >= (unsigned) m->size || n_bytes > (unsigned) m->size - addr)
+        Return("write outside %s memory", m->desc);
+      page_size = minm(page_size, (unsigned) ur.uP.pagesize);
+    } else if(mchr == 'E' && !ur.bleepromrw && !ur.xeepromrw)
       Return("bootloader %s not have paged EEPROM write%s", ur.blurversion? "does": "might",
         ur.blurversion? " capability": ", try -x eepromrw if it has");
 
-    unsigned int offset = avr_flash_offset(p, m, addr);
-    if(mchr == 'F' && is_pdi(p) && (addr + offset > (unsigned int) ur.pfend ||
+    unsigned int offset = urclock_offset(pgm, p, m, addr);
+    if(mchr == 'F' && (is_pdi(p) || urclock_modern(pgm, p)) &&
+      (addr + offset < (unsigned) ur.pfstart || addr + offset > (unsigned int) ur.pfend ||
       n_bytes > (unsigned int) ur.pfend + 1 - addr - offset))
       Return("flash write at 0x%04x extends into the bootloader", addr + offset);
 
@@ -2491,19 +2601,24 @@ static int urclock_paged_load(const PROGRAMMER *pgm, const AVRPART *p, const AVR
     page_size = rdchunk;
 
   if(n_bytes) {
-    // Paged reads only valid for flash and eeprom
+    // UPDI urboot can also read fuses and mapped NVM rows
     mchr = mem_is_in_flash(m)? 'F': 'E';
-    if(mchr == 'E' && !mem_is_eeprom(m))
+    if(mchr == 'E' && !urclock_data_mem(pgm, p, m))
       return -2;
 
     if(mchr == 'F' && ur.urprotocol && !(ur.urfeatures & UB_READ_FLASH))
       Return("bootloader does not have flash read capability");
 
-    if(mchr == 'E' && !ur.bleepromrw && !ur.xeepromrw)
+    if(mchr == 'E' && !urclock_modern(pgm, p) && !ur.bleepromrw && !ur.xeepromrw)
       Return("bootloader %s not have paged EEPROM read%s", ur.blurversion? "does": "might",
         ur.blurversion? " capability": "; try -x eepromrw if it has");
 
-    unsigned int offset = avr_flash_offset(p, m, addr);
+    unsigned int offset = urclock_offset(pgm, p, m, addr);
+    if(urclock_modern(pgm, p)) {
+      if(addr >= (unsigned) m->size || n_bytes > (unsigned) m->size - addr)
+        Return("read outside %s memory", m->desc);
+      page_size = minm(page_size, (unsigned) ur.uP.pagesize);
+    }
     n = addr + n_bytes;
     for(; addr < n; addr += chunk) {
       chunk = minm(n-addr, page_size);
@@ -2529,13 +2644,11 @@ int urclock_write_byte(const PROGRAMMER *pgm_uu, const AVRPART *p_uu, const AVRM
 int urclock_read_byte(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem,
   unsigned long addr, unsigned char *value) {
 
-  // Bytewise read only valid for flash and eeprom
   int mchr = mem_is_in_flash(mem)? 'F': 'E';
-  if(mchr == 'E' && !mem_is_eeprom(mem)) {
+  if(addr >= (unsigned long) mem->size)
+    return -1;
+  if(mchr == 'E' && !urclock_data_mem(pgm, p, mem)) {
     if(mem_is_signature(mem) && pgm->read_sig_bytes) {
-       if((int) addr < 0 || (int) addr >= mem->size) {
-         return -1;
-       }
        pgm->read_sig_bytes(pgm, p, mem);
        *value = mem->buf[(int) addr];
        return 0;
@@ -2544,7 +2657,7 @@ int urclock_read_byte(const PROGRAMMER *pgm, const AVRPART *p, const AVRMEM *mem
     return -1;
   }
 
-  return ur_readEF(pgm, p, value, addr + avr_flash_offset(p, mem, addr), 1, mchr);
+  return ur_readEF(pgm, p, value, addr + urclock_offset(pgm, p, mem, addr), 1, mchr);
 }
 
 // Periodic call in terminal mode to keep bootloader alive
@@ -2583,7 +2696,7 @@ static int urclock_readonly(const PROGRAMMER *pgm, const AVRPART *p, const AVRME
     if(addr < 4 && ur.boothigh && ur.vblvectornum > 0)
       if(addr < (ur.uP.flashsize <= 8192? 2u: 4u))
         return 1;
-  } else if(!mem_is_eeprom(mem))
+  } else if(!mem_is_eeprom(mem) || (urclock_modern(pgm, p) && !ur.bleepromrw))
     return 1;
 
   return 0;

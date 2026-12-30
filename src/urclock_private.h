@@ -48,6 +48,7 @@ typedef struct {
 
 // Urprotocol command extensions to STK500v1
 
+// On UPDI parts these commands take CPU data addresses, including the EEPROM offset
 #define Cmnd_UR_PROG_PAGE_EE    0x00
 #define Cmnd_UR_READ_PAGE_EE    0x01
 
@@ -68,7 +69,7 @@ typedef struct {
 // 5 bootloader features
 #define UB_RESERVED_1         1
 #define UB_RESERVED_2         2
-#define UB_READ_FLASH         4 // Bootloader can read flash
+#define UB_READ_FLASH         4 // Bootloader can read flash and, on UPDI, mapped data
 #define UB_FLASH_LL_NOR       8 // Bootloader flash programming looks like a NOR memory
 #define UB_CHIP_ERASE        16 // Bootloader has a flash-only chip erase that protects itself
 
@@ -78,7 +79,7 @@ typedef struct {
 
 
 /*
- * Urboot layout of top six bytes
+ * Urboot layout of top six bytes (substitute the last byte of BOOT for FLASHEND on UPDI)
  *
  * FLASHEND-5: numblpags, only from v7.5: 1 byte number 1..127 of bootloader flash pages
  * FLASHEND-4: vblvecnum, only from v7.5: 1 byte vector number 1..127 for vector bootloader
@@ -90,7 +91,7 @@ typedef struct {
 // Capability byte of bootloader from version 7.2 onwards
 #define UR_PGMWRITEPAGE     128 // pgm_write_page() can be called from application at FLASHEND+1-4
 #define UR_AUTOBAUD         128 // Bootloader has autobaud detection (from v7.7)
-#define UR_EEPROM            64 // EEPROM read/write support
+#define UR_EEPROM            64 // EEPROM read/write support (UPDI: mapped writes)
 #define UR_URPROTOCOL        32 // Using urprotocol (v7.6 and v7.7 only)
 #define UR_UPDATE_FL         32 // Check need to write flash first (from v8.0)
 #define UR_DUAL              16 // Dual boot

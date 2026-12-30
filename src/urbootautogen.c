@@ -26,6 +26,8 @@
 #include <libavrdude.h>
 #include "urbootlist.h"
 #include "urbootxlist.h"
+#include "urbootmlists.h"
+#include "urclock.h"
 #include "urclock_private.h"
 
 #define Return(...) do { \
@@ -70,7 +72,10 @@ static void autogen_help(const Avrintel *up) {
     "Bootloader features are specified in an underscore-separated list of the\n"
     "filename in arbitrary order, eg, \"urboot:autobaud_2s\". Features are, eg,\n"
   );
-  msg_error("%s", up && up->wdttype == WDT_CLASSIC3?
+  const UM_Device *modern = up? um_device(up->mcuid): NULL;
+  msg_error("%s", modern && modern->sd?
+    "            250ms  SD watchdog period (only supported choice)\n":
+    up && up->wdttype == WDT_CLASSIC3?
     "               2s  WDT timeout: 250ms, 500ms, 1s (default) or 2s\n":
     "               2s  WDT timeout: 250ms, 500ms, 1s (default), 2s, 4s or 8s\n"
   );
@@ -102,6 +107,18 @@ static void autogen_help(const Avrintel *up) {
     msg_error("%s",
     "                   XMEGA internal clock only, 1, 2 (default), 4, 8, 16 or 32 MHz\n"
     );
+  if(up && up->avrarch == F_AVR8X) {
+    msg_error("                   UPDI hardware BOOT at zero, application starts after BOOT\n");
+    if(modern && modern->nvm == 2)
+      msg_error("                   Internal clock 1, 2, 3, 4 (default), 8, 12, 16, 20%s MHz\n",
+        modern->sd? "": ", 24");
+    else if(modern && modern->auto16)
+      msg_error("                   Internal clock 1, 2, 4 (default), 8, 16 MHz\n");
+    else
+      msg_error("                   Internal clock 1, 2, 4, 5 (default), 8, 10, 16, 20 MHz or 3333333 Hz\n");
+    msg_error("                   uart<n> or usart<n>, optionally followed by _alt<n>\n"
+              "                   Mapped reads always available, ee enables EEPROM writes\n");
+  }
   if(up && up->avrarch == F_AVR8)
     msg_error("%s",
     "      x,i,a-h,j-q  Optional F_cpu prefix designator, eg, i8MHz\n"
@@ -134,16 +151,17 @@ static void autogen_help(const Avrintel *up) {
     msg_error("%s",
     "               hw  Generate bootloader with hardware boot section\n"
     );
-  msg_error("%s", up && up->avrarch == F_XMEGA?
-    "             v<n>  Optional vector, eg, v25 or vnvmspm (default first unused, NVM SPM on E5)\n":
-    "             v<n>  Optional vector for vector b/loader, eg, v25 or vspmready\n");
+  if(!up || up->avrarch != F_AVR8X)
+    msg_error("%s", up && up->avrarch == F_XMEGA?
+      "             v<n>  Optional vector, eg, v25 or vnvmspm (default first unused, NVM SPM on E5)\n":
+      "             v<n>  Optional vector for vector b/loader, eg, v25 or vspmready\n");
   msg_error("%s",
     "               ee  Generate bootloader with EEPROM r/w support\n"
     "               ce  Generate bootloader that can emulate a chip erase\n"
   );
   if(up && up->avrarch == F_XMEGA)
     msg_error("               pr  Protect the reset or hardware boot entry jump (always enabled)\n");
-  else if(up && (up->flashsize & (up->flashsize-1)) == 0) // Not ATmega406
+  else if(up && up->avrarch != F_AVR8X && (up->flashsize & (up->flashsize-1)) == 0) // Not ATmega406
     msg_error("%s",
     "               pr  Generate bootloader with reset vector protection\n"
     );
@@ -175,7 +193,7 @@ static void autogen_help(const Avrintel *up) {
 }
 
 typedef struct {
-  int wdt_idx, quick_wdt;
+  int wdt_idx, quick_wdt, clock;
   int autobaud, setuart, uart, alt, swio, tx, rx, baudrate, fcpu, fcpu_type;
   int gotbaud, b_value, b_extra, linlbt, linbrrlo, brr;
   int lednop, dual, cs, spi;
@@ -373,7 +391,7 @@ static int silent_assert_port(int port, int out, const Avrintel *up) {
 
 // Cycles outside the two three-cycle SWIO delay loops
 static int swio_overhead(const Avrintel *up) {
-  return (up->avrarch == F_XMEGA? 20: 23) + (up->flashsize > (1<<17)? 4: 0);
+  return (up->avrarch == F_XMEGA || up->avrarch == F_AVR8X? 20: 23) + (up->flashsize > (1<<17)? 4: 0);
 }
 
 // Used when falling back from a classic UART to software I/O
@@ -696,7 +714,7 @@ static char *urboot_filename(const Urbootparams *ppp, const char *ext) {
 
   sprintf(p, "urboot_%s_%s", ppp->mcu, wdtname(ppp));
   if(ppp->autobaud) {
-    if(ppp->up->avrarch == F_XMEGA && ppp->fcpu != 2000000)
+    if(ppp->up->avrarch == F_AVR8X || (ppp->up->avrarch == F_XMEGA && ppp->fcpu != 2000000))
       fcpuname((p+=strlen(p)), ppp);
     strcpy((p+=strlen(p)), "_autobaud");
   } else {
@@ -735,7 +753,7 @@ static char *urboot_filename(const Urbootparams *ppp, const char *ext) {
       strcpy((p+=strlen(p)), "_ee");
     if(ppp->ut->features & URFEATURE_CE)
       strcpy((p+=strlen(p)), "_ce");
-    if(ppp->ut->update_level || ppp->up->avrarch == F_XMEGA)
+    if(ppp->ut->update_level || ppp->up->avrarch != F_AVR8)
       sprintf((p+=strlen(p)), "_u%d", ppp->ut->update_level);
     if((ppp->ut->features & URFEATURE_PR) && (ppp->up->avrarch != F_AVR8 || !(ppp->ut->features & URFEATURE_HW)))
       strcpy((p+=strlen(p)), "_pr");
@@ -818,9 +836,31 @@ static int urboot_write_tagsfile(const Urbootparams *ppp) {
     { 0, UX_UB_RET,           "ub_ret",           NULL },
     { 0, UX_CHIP_ERASE,       "chip_erase",       NULL },
   };
-  int xm = ppp->up->avrarch == F_XMEGA;
-  Tagsym *sy = xm? xmega: classic;
-  size_t nsy = xm? sizeof xmega/sizeof *xmega: sizeof classic/sizeof *classic;
+  Tagsym modern[] = {
+    { 0, UM_COMMAND_LOOP,     "command_loop",     NULL },
+    { 0, UM_GETADDRLENGTH,    "getaddrlength",    NULL },
+    { 0, UM_GET_SYNC,         "get_sync",         NULL },
+    { 0, UM_GETCH,            "getch",            NULL },
+    { 0, UM_PUTCH,            "putch",            NULL },
+    { 0, UM_BITDELAY,         "bitDelay",         NULL },
+    { 0, UM_HALFBITDELAY,     "halfBitDelay",     NULL },
+    { 0, UM_WATCHDOGCONFIG,   "watchdogConfig",   NULL },
+    { 0, UM_READ_BYTES,       "read_bytes",       NULL },
+    { 0, UM_WRITE_SRAM,       "write_sram",       NULL },
+    { 0, UM_WRITE_EEPROM,     "write_eeprom",     NULL },
+    { 0, UM_WRITEBUFFERX,     "writebufferX",     NULL },
+    { 0, UM_PGM_WRITE_PAGE,   "pgm_write_page",   NULL },
+    { 0, UM_SCAN_PAGE,        "scan_page",        NULL },
+    { 0, UM_PROGRAM_PAGE,     "program_page",     NULL },
+    { 0, UM_ERASE_PAGE,       "erase_page",       NULL },
+    { 0, UM_CHIP_ERASE,       "chip_erase",       NULL },
+    { 0, UM_NVM_WAIT,         "nvm_wait",         NULL },
+    { 0, UM_SFM_BOOT,         "sfm_boot",         NULL },
+    { 0, UM_SPI_TRANSFER,     "spi_transfer",     NULL },
+  };
+  int xm = ppp->up->avrarch == F_XMEGA, um = ppp->up->avrarch == F_AVR8X;
+  Tagsym *sy = um? modern: xm? xmega: classic;
+  size_t nsy = um? sizeof modern/sizeof *modern: xm? sizeof xmega/sizeof *xmega: sizeof classic/sizeof *classic;
 
   int start = ppp->start, bsize = ppp->ut->size, usage = ppp->ut->usage;
   int fsz = ppp->up->flashsize, vecsz = fsz <= 8192? 2: 4;
@@ -864,7 +904,8 @@ static int urboot_write_tagsfile(const Urbootparams *ppp) {
   }
 
   // Vector table usage by the bootloader
-  fprintf(fp,   "0x%0*x L %*s __vector_reset\n", awd, 0, nwd+2, "");
+  if(!um)
+    fprintf(fp, "0x%0*x L %*s __vector_reset\n", awd, 0, nwd+2, "");
   if(xm && !vecnum)
     fprintf(fp, "0x%0*x L %*s jmp_bootloader   Hardware boot entry\n", awd, fsz-ppp->up->bootsize, nwd+2, "");
   if(vecnum && vecsz == 4 && usage < 4096 && (fsz & (fsz-1)) == 0)
@@ -996,6 +1037,82 @@ static int set_xmega_usart_params(Urbootparams *ppp, int rethelp, int silent) {
   return 0;
 }
 
+// Match the clock source and prescaler in ur_modern.h. On the fuse-selected
+// parts, configuration also selects 16 MHz or 20 MHz before the next reset.
+static int modern_params(Urbootparams *ppp, int rethelp, int silent) {
+  const Avrintel *up = ppp->up;
+  const UM_Device *dev = um_device(up->mcuid);
+  if(!dev)
+    Return("no modern bootloader for %s", up->name);
+  if(ppp->fcpu_type != 'i')
+    Return("UPDI loaders require the internal oscillator without frequency adjustment");
+  ppp->fcpu_type = 0;
+  if(dev->sd && ppp->wdt_idx)
+    Return("AVR SD supports only the 250ms watchdog timeout");
+  if(!ppp->fcpu)
+    ppp->fcpu = dev->nvm == 2 || dev->auto16? 4000000: 5000000;
+  int hz = ppp->fcpu;
+  if(dev->auto16 && (hz == 20000000 || hz == 10000000 || hz == 5000000 || hz == 3333333))
+    Return("automotive tinyAVRs require the 16 MHz oscillator");
+  if(dev->nvm == 2) {
+    static const int mhz[] = { 1, 2, 3, 4, 0, 8, 12, 16, 20, 24 };
+    int i = sizeof mhz/sizeof *mhz;
+    while(--i >= 0 && hz != mhz[i]*1000000)
+      continue;
+    if(i < 0 || (i == 9 && dev->sd))
+      Return("unsupported OSCHF frequency %d Hz for %s", hz, up->name);
+    ppp->clock = i*4;
+  } else {
+    switch(hz) {
+    case 20000000: case 16000000: ppp->clock = 0; break;
+    case 10000000: case  8000000: ppp->clock = 1; break;
+    case  5000000: case  4000000: ppp->clock = 3; break;
+    case  2000000: ppp->clock = 5; break;
+    case  1000000: ppp->clock = 7; break;
+    case  3333333: ppp->clock = 17; break;
+    default: Return("use 1, 2, 4, 5, 8, 10, 16 or 20 MHz, or 3333333 Hz for %s", up->name);
+    }
+  }
+  if(ppp->dual) {
+    int first = dev->spi < 2? PA1: dev->spi == 3? PD4: PA4;
+    if(ppp->cs >= first && ppp->cs <= first+2)
+      Return("CS pin P%s conflicts with SPI0", ccuportname(ppp->cs));
+  }
+  if(ppp->led != PNA && (ppp->led == ppp->rx || ppp->led == ppp->tx || ppp->lednop))
+    Return("LED pin conflicts with RX, TX or lednop");
+  if(ppp->autobaud && (ppp->swio || ppp->baudrate))
+    Return("autobaud requires hardware USART and no fixed baud rate");
+  if(ppp->swio) {
+    if(set_swio_params(ppp, hz, ppp->baudrate, rethelp, silent) < 0)
+      return -1;
+    if(!silent && 20 + 6*ppp->b_value + ppp->b_extra < 48)
+      pmsg_warning("(urboot) SWIO below 48 cycles per bit may miss back-to-back page data\n");
+    return 0;
+  }
+  const Uart_conf *uc = getuartsigs(up, ppp->uart, ppp->alt);
+  if(!uc || uc->rxd == (uint8_t) PNA || uc->txd == (uint8_t) PNA)
+    Return("%s needs a USART route with both RX and TX", up->name);
+  if(assert_port(ppp->rx, "rx", up->name, 0, up, rethelp, silent) < 0 ||
+     assert_port(ppp->tx, "tx", up->name, 1, up, rethelp, silent) < 0)
+    return -1;
+  unsigned divisor = 65535;      // Slowest possible autobaud for quick reset
+  if(!ppp->autobaud) {
+    int baud = ppp->baudrate;
+    if(!baud)
+      Return("specify autobaud or a fixed baud rate");
+    divisor = (8ULL*hz + baud/2)/baud;
+    if(baud*8 > hz || divisor > 65535)
+      Return("USART needs 8*F_cpu/65535 to F_cpu/8 baud");
+    ppp->brr = divisor;
+    if(!silent)
+      pmsg_notice("baud rate error %.4f%% for internal oscillator\n", 100.0*(8.0*hz/divisor - baud)/baud);
+  }
+  ppp->quick_wdt = 1;
+  while(ppp->quick_wdt < 6 && 30000ULL*divisor > ((4U << ppp->quick_wdt)-1)*8ULL*hz)
+    ppp->quick_wdt++;
+  return 0;
+}
+
 // Check validity of urboot bootloaders, set defaults, auxilliary values and bootloader type *bltp
 static int urbootautogen_check(const AVRPART *part, Urbootparams *ppp, const char **bltp, int rethelp, int silent) {
   const Avrintel *up = ppp->up;
@@ -1051,7 +1168,7 @@ static int urbootautogen_check(const AVRPART *part, Urbootparams *ppp, const cha
   // Resolve uart<n> and the optional alternate pin pair using the selected part's table
   if(!ppp->swio || ppp->setuart) {
     const Uart_conf *usigs = getuartsigs(up, ppp->uart, ppp->alt);
-    if(!usigs && (is_pdi(part) || (up->nuartconfs > 0 && up->uarts)))
+    if(!usigs && (is_pdi(part) || is_updi(part) || (up->nuartconfs > 0 && up->uarts)))
       Return("unknown %s for %s", ccuartname(ppp), part->desc);
     if(usigs && usigs->rxd != (uint8_t) PNA) {
       if(ppp->rx != PNA && usigs->rxd != ppp->rx)
@@ -1064,6 +1181,9 @@ static int urbootautogen_check(const AVRPART *part, Urbootparams *ppp, const cha
       ppp->tx = usigs->txd;
     }
   }
+
+  if(is_updi(part))
+    return modern_params(ppp, rethelp, silent);
 
   if(is_pdi(part)) {
     if(ppp->led != PNA && (ppp->led == ppp->rx || ppp->led == ppp->tx))
@@ -1511,6 +1631,115 @@ static int urbootautogen_xmega_patch(const AVRPART *part, Urbootparams *ppp, int
   return 0;
 }
 
+// UPDI catalogue order is fixed USART, autobaud, then four SWIO layouts.
+// The latter have an optional odd cycle and an optional one-word delay.
+static Urboot_template **modern_templates(const Urbootparams *ppp, int *nut) {
+  const UM_Device *dev = um_device(ppp->up->mcuid);
+  int io = ppp->swio? 2 + (ppp->b_extra & 1) + 2*(ppp->b_extra >= 2): ppp->autobaud;
+  int want = ppp->req_feats, group = ppp->dual? dev->dual: dev->single;
+  Urboot_template **list = mmt_malloc(8*sizeof *list);
+
+  // Prefer richer features within the same reservation. Only _best and
+  // _list may add EEPROM/CE, and u0 always excludes every update scan.
+  for(int cfg = 7; cfg >= 0; cfg--) {
+    int features = URFEATURE_HW | ((cfg & 3) << 1) | (cfg & 4? URFEATURE_U4: URFEATURE_U0);
+    if((features & want) != want || (ppp->req_ulevel > 0 && !(cfg & 4)))
+      continue;
+    if(!ppp->list && !ppp->best && ((features ^ want) & (URFEATURE_EE | URFEATURE_CE)))
+      continue;
+    int words;
+    uint16_t *data = um_template(group, io, cfg, &words);
+    if(!data)
+      continue;
+    Urboot_template *ut = mmt_malloc(sizeof *ut);
+    ut->tofree = ut->locs = data;
+    ut->code = data + UM_CODELOCS_N;
+    ut->table = ut->code + words - 3;
+    ut->size = 2*words;
+    ut->usage = ut->table[0]*ppp->up->pagesize;
+    ut->features = features;
+    ut->update_level = cfg & 4;
+    snprintf(ut->type, sizeof ut->type, "hardware-supported");
+    unsigned v = ut->table[2] >> 8;
+    snprintf(ut->urversion, sizeof ut->urversion, "u%d.%d w%c%c%chpr%c%c", v >> 3, v & 7,
+      cfg & 1? 'e': '-', cfg & 4? 'U': '-', ppp->dual? 'd': '-', ppp->autobaud? 'a': '-', cfg & 2? 'c': '-');
+    int i = (*nut)++;
+    while(i && list[i-1]->usage > ut->usage) {
+      list[i] = list[i-1];
+      i--;
+    }
+    list[i] = ut;
+  }
+  if(!*nut) {
+    mmt_free(list);
+    return NULL;
+  }
+  return list;
+}
+
+static int urbootautogen_modern_patch(const AVRPART *part, Urbootparams *ppp, int rethelp, int silent) {
+  const Avrintel *up = ppp->up;
+  const UM_Device *dev = um_device(up->mcuid);
+  Urboot_template *ut = ppp->ut;
+  if(part->boot_section_size != dev->unit || ut->usage % dev->unit ||
+     ut->size > ut->usage || ut->usage >= up->flashsize ||
+     (ut->table[1] & 0xf000) != 0xc000 || (ut->table[2] >> 8) != 0102)
+    Return("invalid BOOT layout for %s", part->desc);
+  ppp->start = 0;
+  int uart = ppp->uart, alt = ppp->alt, tx = ppp->tx, rx = ppp->rx;
+  int led = ppp->led, cs = ppp->cs;
+  int mux = dev->mux == 0? 0x201: 0x5e2 + (dev->mux == 1? uart/4: uart == 2);
+  int shift = dev->mux == 0? 0: dev->mux == 1? 2*(uart%4): uart == 1? 3: 0;
+  int info = UB_INFO((UB_READ_FLASH | (ut->features & URFEATURE_CE? UB_CHIP_ERASE: 0)), up->mcuid);
+  int insync = info/255, ok = info%255;
+  for(int i = 0; i < UM_PARAMETERS_N; i++) {
+    int loc = ut->locs[i];
+    if(!loc)
+      continue;
+    if(loc + (i == UM_STS_UART_ROUTE) >= ut->size/2-3)
+      Return("UPDI patch site %d outside bootloader code", i);
+    uint16_t *op = ut->code + loc;
+    switch(i) {
+    case UM_LDI_CLOCK: setimm(op, ppp->clock); break;
+    case UM_LDI_WDTO: setimm(op, dev->sd? 11: 6 + ppp->wdt_idx); break;
+    case UM_LDI_QUICK_WDTO: setimm(op, ppp->quick_wdt + 5*dev->sd); break;
+    case UM_LDI_STK_INSYNC: setimm(op, insync); break;
+    case UM_LDI_STK_OK: setimm(op, ok + (ok >= insync)); break;
+    case UM_LDI_UART_ROUTE: setimm(op, alt << shift); break;
+    case UM_STS_UART_ROUTE: op[1] = mux; break;
+    case UM_LDI_YUARTBASE_LO: setimm(op, 32*uart); break;
+    case UM_LDI_BRRLO: setimm(op, ppp->brr); break;
+    case UM_LDI_BRRHI: setimm(op, ppp->brr >> 8); break;
+    case UM_SBIC_AUTO_RX: case UM_SBIS_AUTO_RX: case UM_SBIC_RX_START: case UM_SBIC_RX:
+      setregbit(up, op, 4*(rx >> 4)+2, rx);
+      break;
+    case UM_SBI_DDRTX: case UM_SBI_TX:
+      setregbit(up, op, 4*(tx >> 4) + (i == UM_SBI_TX), tx);
+      break;
+    case UM_IN_TX: case UM_OUT_TX: setioaddr(op, 4*(tx >> 4)+1); break;
+    case UM_BLD_TX: *op |= tx & 7; break;
+    case UM_LDI_BVALUE: setimm(op, ppp->b_value); break;
+    case UM_RJMP_OR_NOP: *op = ppp->b_extra >= 4? 0xc000: 0; break;
+    case UM_LED_ON: case UM_LED_OFF: case UM_LED_SETUP:
+      if(led != PNA) {
+        int dir = i == UM_LED_SETUP;
+        *op = xmega_portop(dir || ((i == UM_LED_ON) != (ppp->ledpolarity < 0)), 4*(led >> 4)+!dir, led);
+      } else if(ppp->lednop)
+        *op = i == UM_LED_ON? 0x2c00: i == UM_LED_SETUP? 0x2ccc: 0x2c11;
+      break;
+    case UM_SBI_DDRCS: case UM_CBI_DDRCS:
+      *op = xmega_portop(i == UM_SBI_DDRCS, 4*(cs >> 4), cs);
+      break;
+    case UM_SBI_CS_INIT: case UM_SBI_CS_COMMAND: case UM_CBI_CS_COMMAND:
+    case UM_SBI_CS_DONE: case UM_SBI_CS_ABORT: case UM_CBI_CS_OUT:
+      *op = xmega_portop(i != UM_CBI_CS_COMMAND && i != UM_CBI_CS_OUT, 4*(cs >> 4)+1, cs);
+      break;
+    default: Return("unhandled UPDI patch site %d", i);
+    }
+  }
+  return 0;
+}
+
 // Process any list/show and patch urboot bootloader
 static int urbootautogen_patch(const AVRPART *part, Urbootparams *ppp, const char *blt, int rethelp, int silent) {
   const Avrintel *up = ppp->up;
@@ -1528,7 +1757,7 @@ static int urbootautogen_patch(const AVRPART *part, Urbootparams *ppp, const cha
   }
 
   int showall = ppp->list || ppp->best;
-  urlist = is_classic(part)?
+  urlist = is_updi(part)? modern_templates(ppp, &nut): is_classic(part)?
     urboottemplate(up, ppp->mcu, ppp->iotype, blt, ppp->req_feats, ppp->req_ulevel, showall, &nut, silent):
     urbootxtemplate(up, ppp->mcu, xfstr, ppp->iotype, blt, ppp->req_feats, ppp->req_ulevel, showall, &nut, silent);
 
@@ -1620,7 +1849,7 @@ static int urbootautogen_patch(const AVRPART *part, Urbootparams *ppp, const cha
         "Feature Bootloader capabilites\n"
       );
       if(sw)
-       term_out("  w provides pgm_write_page(sram, flash) for the application at FLASHEND-4+1\n");
+       term_out("  w provides pgm_write_page(sram, flash) at %s\n", is_updi(part)? "BOOT end - 4": "FLASHEND-4+1");
       if(se)
        term_out("  e supports EEPROM r/w\n");
       if(sU)
@@ -1639,7 +1868,7 @@ static int urbootautogen_patch(const AVRPART *part, Urbootparams *ppp, const cha
       if(sr)
        term_out("  r preserves reset flags for the application in the register R2\n");
       if(sa)
-       term_out("  a autobaud detection (%s)\n", is_pdi(part)?
+       term_out("  a autobaud detection (%s)\n", is_updi(part)? "8 to 8191 CPU cycles per bit": is_pdi(part)?
          "8 to 4103 CPU cycles per bit": "f_cpu/8n using discrete divisors, n = 1, 2, ..., 256");
       if(sc)
        term_out("  c bootloader provides chip erase functionality\n");
@@ -1691,6 +1920,8 @@ static int urbootautogen_patch(const AVRPART *part, Urbootparams *ppp, const cha
   if(up->flashsize <= 0)
     Return("unexpected flash size %d for %s", up->flashsize, part->desc);
 
+  if(is_updi(part) && urbootautogen_modern_patch(part, ppp, rethelp, silent) == -1)
+    return -1;
   if(is_classic(part) && urbootautogen_classic_patch(part, ppp, rethelp, silent) == -1)
     return -1;
   if(is_pdi(part) && urbootautogen_xmega_patch(part, ppp, rethelp, silent) == -1)
@@ -1719,7 +1950,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
   memset(ppp, 0, sizeof *ppp);
   ppp->wdt_idx = 2;             // Default to 1 s WDT timeout
   ppp->quick_wdt = 3;           // XMEGA default for quick exit wdt
-  ppp->fcpu_type = is_pdi(part)? 'i': 'x';
+  ppp->fcpu_type = is_pdi(part) || is_updi(part)? 'i': 'x';
   ppp->rx = ppp->tx = PNA;      // Invalidate rx/tx pins
   ppp->cs = PNA;                // Invalidate cs pin
   ppp->led = PNA;               // Invalidate led pin
@@ -1730,6 +1961,9 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     Return("part %s does not have uP_table entry", part->desc);
   up = uP_table + idx;
 
+  const UM_Device *modern = is_updi(part)? um_device(up->mcuid): NULL;
+  if(modern && modern->sd)
+    ppp->wdt_idx = 0;           // SD watchdog has a maximum timeout of 250 ms
   ppp->up = up;
   ppp->mcu = part->id;
 
@@ -1785,7 +2019,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       if(wdt_idx == -1)
         Return("%s wdt timeout not close to any of 250 ms ... 8 s", tok);
 
-      if(is_pdi(part) && setwdt && ppp->wdt_idx != wdt_idx)
+      if((is_pdi(part) || is_updi(part)) && setwdt && ppp->wdt_idx != wdt_idx)
         Return("conflicting watchdog timeouts");
       setwdt = 1;
       ppp->wdt_idx = wdt_idx;
@@ -1815,7 +2049,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       } else
         Return("invalid UART selection %s", tok);
 
-      if(is_pdi(part) && setuart && ppp->uart != uart)
+      if((is_pdi(part) || is_updi(part)) && setuart && ppp->uart != uart)
         Return("conflicting USART selections");
       setuart = ppp->setuart = 1;
       ppp->uart = uart;
@@ -1829,7 +2063,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
     if(str_casestarts(tok, "alt") && (!t3 || (t3 >= '0' && t3 <= '9' && !t4))) {
       int alt = t3? t3 - '0': 1;
-      if(is_pdi(part) && setalt && ppp->alt != alt)
+      if((is_pdi(part) || is_updi(part)) && setalt && ppp->alt != alt)
         Return("conflicting alternate UART routes");
       setalt = ppp->setuart = 1;
       ppp->alt = alt;
@@ -1837,21 +2071,21 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     }
 
     if(str_starts(tok, "tx") && (pnum = portnum(t2)) >= 0 && t3 >= '0' && t3 <= '7' && !t4) {
-      if(is_pdi(part) && ppp->tx != PNA && ppp->tx != pnum*16 + t3 - '0')
+      if((is_pdi(part) || is_updi(part)) && ppp->tx != PNA && ppp->tx != pnum*16 + t3 - '0')
         Return("conflicting TX pins");
       ppp->tx = pnum*16 + t3 - '0';
       continue;
     }
 
     if(str_starts(tok, "rx") && (pnum = portnum(t2)) >= 0 && t3 >= '0' && t3 <= '7' && !t4) {
-      if(is_pdi(part) && ppp->rx != PNA && ppp->rx != pnum*16 + t3 - '0')
+      if((is_pdi(part) || is_updi(part)) && ppp->rx != PNA && ppp->rx != pnum*16 + t3 - '0')
         Return("conflicting RX pins");
       ppp->rx = pnum*16 + t3 - '0';
       continue;
     }
 
     if(str_starts(tok, "cs") && (pnum = portnum(t2)) >= 0 && t3 >= '0' && t3 <= '7' && !t4) {
-      if(is_pdi(part) && ppp->cs != PNA && ppp->cs != pnum*16 + t3 - '0')
+      if((is_pdi(part) || is_updi(part)) && ppp->cs != PNA && ppp->cs != pnum*16 + t3 - '0')
         Return("conflicting CS pins");
       ppp->cs = pnum*16 + t3 - '0';
       continue;
@@ -1872,7 +2106,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     if(str_starts(tok, "led") && tlen == 5u+sign && (pnum = portnum(tok[3+sign])) >= 0 &&
       tok[4+sign] >= '0' && tok[4+sign] <= '7') {
       int pin = pnum*16 + tok[4+sign] - '0', polarity = t3 == '-'? -1: 1;
-      if(is_pdi(part) && ppp->led != PNA && (ppp->led != pin || ppp->ledpolarity != polarity))
+      if((is_pdi(part) || is_updi(part)) && ppp->led != PNA && (ppp->led != pin || ppp->ledpolarity != polarity))
         Return("conflicting LED specifications");
       ppp->led = pin;
       ppp->ledpolarity = polarity;
@@ -1893,7 +2127,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       if(bd < 0.0095 || bd >= 8000.0005)
         Return("baud rate %s out of bounds [0k01, 8000k0]", tok);
       bd *= 1000;
-      if(is_pdi(part) && ppp->baudrate && ppp->baudrate != (int) (bd+0.5))
+      if((is_pdi(part) || is_updi(part)) && ppp->baudrate && ppp->baudrate != (int) (bd+0.5))
         Return("conflicting baud rates");
       ppp->baudrate = bd+0.5;
       continue;
@@ -1910,7 +2144,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       bd *= factor;
       if(bd < 9.5 || bd >= 8000*1000+0.5)
         Return("baud rate %s out of bounds [0.01 kbaud, 8000 kbaud]", tok);
-      if(is_pdi(part) && ppp->baudrate && ppp->baudrate != (int) (bd+0.5))
+      if((is_pdi(part) || is_updi(part)) && ppp->baudrate && ppp->baudrate != (int) (bd+0.5))
         Return("conflicting baud rates");
       ppp->baudrate = bd+0.5;
       continue;
@@ -1934,7 +2168,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       if(fq < 0.0009995 || fq >= 64.0000005)
         Return("F_cpu %s out of bounds [0m001, 64m0]", tok);
 
-      if(is_pdi(part) && ppp->fcpu)
+      if((is_pdi(part) || is_updi(part)) && ppp->fcpu)
         Return("multiple CPU frequencies");
       ppp->fcpu = (10*1000*1000*fq+5)/10;
       continue;
@@ -1955,7 +2189,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
       if(fq < 999.5 || fq >= 64e6+0.5)
         Return("F_cpu %s out of bounds [1 kHz, 64 MHz]", tok);
 
-      if(is_pdi(part) && ppp->fcpu)
+      if((is_pdi(part) || is_updi(part)) && ppp->fcpu)
         Return("multiple CPU frequencies");
       ppp->fcpu = (10*fq+5)/10;
       continue;
@@ -2016,7 +2250,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     }
 
     if(*tok == 'u' && tlen == 2 && strchr("01234", tok[1])) {
-      if(is_pdi(part) && ppp->req_ulevel >= 0 && ppp->req_ulevel != tok[1] - '0')
+      if((is_pdi(part) || is_updi(part)) && ppp->req_ulevel >= 0 && ppp->req_ulevel != tok[1] - '0')
         Return("conflicting update levels");
       ppp->req_ulevel = tok[1] - '0';
       continue;
@@ -2095,7 +2329,7 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
     Return("unable to parse _%s segment", tok);
   }
 
-  if(is_pdi(part) && !ppp->dual && (setspi || ppp->cs != PNA))
+  if((is_pdi(part) || is_updi(part)) && !ppp->dual && (setspi || ppp->cs != PNA))
     Return("SPI and CS require dual boot");
 
   if(ppp->req_ulevel == 4)
@@ -2109,6 +2343,12 @@ static int urbootautogen_parse(const AVRPART *part, char *urname, Urbootparams *
 
   if(is_pdi(part))
     ppp->req_feats |= URFEATURE_PR; // All XMEGA stubs protect the entry jump
+
+  if(is_updi(part)) {
+    if(ppp->req_feats & URFEATURE_PR)
+      Return("UPDI uses protected BOOT at zero and has no entry jump to protect");
+    ppp->req_feats |= URFEATURE_HW;
+  }
 
   if(ppp->vectorstr) {
     if(ppp->req_feats & URFEATURE_HW)
@@ -2239,6 +2479,35 @@ static int urboot_configuration(const PROGRAMMER *pgm, const AVRPART *part, cons
     cfg[n++] = "blbb=nolock_boot";
     cfg[n++] = "rstdisbl=rst_enabled";
     cfg[n++] = hwusage? "bootrst=boot_section": "bootrst=application";
+  } else if(is_updi(part)) {
+    const UM_Device *dev = um_device(up->mcuid);
+    if(!dev || !hwusage || hwusage%dev->unit)
+      return -1;
+    if(check) {
+      if(pgm->initpgm == urclock_initpgm) {
+        pmsg_error("(urboot) install the loader with a UPDI programmer\n");
+        return -1;
+      }
+      int period, window;
+      if(avr_get_config_value(pgm, part, "wdtperiod", &period) < 0 ||
+         avr_get_config_value(pgm, part, "wdtwindow", &window) < 0)
+        return -1;
+      if(period || window) {
+        pmsg_error("(urboot) %s requires wdtperiod=0 and wdtwindow=0\n", part->desc);
+        return -1;
+      }
+    }
+    if(dev->nvm != 2) {
+      int src16 = pp->fcpu == 1000000 || pp->fcpu == 2000000 || pp->fcpu == 4000000 ||
+        pp->fcpu == 8000000 || pp->fcpu == 16000000;
+      if(dev->nvm == 1)
+        cfg[n++] = "osclock=0";
+      cfg[n++] = src16? "freqsel=fcpu_16mhz": "freqsel=fcpu_20mhz";
+    } else if(avr_locate_config(up->cfgtable, up->nconfigs, "clksel", str_eq))
+      cfg[n++] = "clksel=oschf";
+    cfg[n++] = dev->nvm == 1? "append=0": "codesize=0";
+    snprintf(bootsz, sizeof bootsz, "%s=%d", dev->nvm == 1? "bootend": "bootsize", hwusage/dev->unit);
+    cfg[n++] = bootsz;
   } else
     return -1;
 
@@ -2304,7 +2573,6 @@ int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) 
 
   int bsize = pp.ut->size, usage = pp.ut->usage;
   size_t remain = usage - bsize;
-  unsigned char *bloader = (unsigned char *) pp.ut->code;
 
   if(!mem_is_flash(mem)) {
     pmsg_error("(urboot) can only write bootloader to flash, not %s\n", mem->desc);
@@ -2377,7 +2645,8 @@ int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) 
   pp.ursegs[pp.n_ursegs].addr = pp.start;
   pp.ursegs[pp.n_ursegs].len = bsize - 6;
   pp.n_ursegs++;
-  memcpy(mem->buf + pp.start, bloader, bsize - 6);
+  for(int i = 0; i < bsize/2 - 3; i++)
+    uint16tobuf(mem->buf + pp.start + 2*i, pp.ut->code[i]);
   memset(mem->tags + pp.start, TAG_ALLOCATED, bsize - 6);
 
   // Filler section
@@ -2418,11 +2687,13 @@ int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) 
   }
 
   // Version and bootloader features table
-  pp.ursegs[pp.n_ursegs].addr = msize - 6;
+  int footer = pp.start + usage - 6;
+  pp.ursegs[pp.n_ursegs].addr = footer;
   pp.ursegs[pp.n_ursegs].len = 6;
   pp.n_ursegs++;
-  memcpy(mem->buf + msize - 6, bloader + bsize - 6, 6);
-  memset(mem->tags + msize - 6, TAG_ALLOCATED, 6);
+  for(int i = 0; i < 3; i++)
+    uint16tobuf(mem->buf + footer + 2*i, pp.ut->table[i]);
+  memset(mem->tags + footer, TAG_ALLOCATED, 6);
 
   if(pp.save) {
     if(!pp.savefname)
@@ -2463,7 +2734,7 @@ int urbootautogen(const AVRPART *part, const AVRMEM *mem, const char *filename) 
     memset(mem->tags, 0, msize);
   }
 
-  ret = pp.show || pp.configs? 0: msize;
+  ret = pp.show || pp.configs? 0: pp.start + usage;
 
 done:
   mmt_free(urname);
