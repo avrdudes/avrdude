@@ -312,6 +312,8 @@ set(SOURCES
     updi_state.h
     urbootlist.c
     urbootlist.h
+    urbootmlists.c
+    urbootmlists.h
     urbootxlist.c
     urbootxlist.h
     urbootautogen.c
