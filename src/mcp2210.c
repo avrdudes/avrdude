@@ -114,11 +114,11 @@ static int mcp2210_set_settings(const PROGRAMMER *pgm, unsigned short len) {
   return 0;
 }
 
-static int set_gpio(const PROGRAMMER *pgm, struct gpio gpios[8]) {
+static int set_gpio(const PROGRAMMER *pgm, struct gpio gpios[MCP2210_GIO_COUNT]) {
   unsigned char gpio_request[HID_REPORT_LENGTH] = {0x00, MCP2210_CMD_SET_CHIP_CONFIG}, gpio_response[HID_REPORT_LENGTH] = {0};
   unsigned int direction = 0;
 
-  for(int g = 0; g < MCP2210_GIO_AMOUNT; g++) {
+  for(int g = 0; g < MCP2210_GIO_COUNT; g++) {
     gpio_request[5 + g] = gpios[g].pin_mode;
     direction = direction | (gpios[g].direction << g);
   }
@@ -210,7 +210,7 @@ static void mcp2210_close(PROGRAMMER *pgm) {
 
 static int mcp2210_initialize(const PROGRAMMER *pgm, const AVRPART *p) {
   int resetgpio = mine->resetgpio;
-  struct gpio gpios[8] = {0};
+  struct gpio gpios[MCP2210_GIO_COUNT] = {0};
 
   if(pgm->bitclock > 0 && !(pgm->extra_features & HAS_BITCLOCK_ADJ))
     pmsg_warning("setting bitclock despite HAS_BITCLOCK_ADJ missing in pgm->extra_features\n");
@@ -267,7 +267,7 @@ static void mcp2210_disable(const PROGRAMMER *pgm) {
 
   // Set reset pin to HIGH (run mode)
   if(resetgpio != -1) {
-    struct gpio gpios[8] = {0};
+    struct gpio gpios[MCP2210_GIO_COUNT] = {0};
 
     gpios[resetgpio].direction = MCP2210_GPIO_INPUT;
     set_gpio(pgm, gpios);
