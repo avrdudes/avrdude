@@ -296,7 +296,7 @@ static int initCache(AVR_Cache *cp, const PROGRAMMER *pgm, const AVRPART *p) {
   cp->iscached = mmt_malloc(cp->size/cp->page_size);
 
   if(is_spm(pgm) && mem_is_in_flash(basemem)) {  // Could be vector bootloader
-    // Caching the vector page hands over to the progammer that then can patch the reset vector
+    // Caching the vector page hands over to the programmer that then can patch the reset vector
     if(loadCachePage(cp, pgm, p, basemem, 0, 0, 0) < 0)
       return LIBAVRDUDE_GENERAL_FAILURE;
   }
